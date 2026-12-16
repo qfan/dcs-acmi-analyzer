@@ -1648,6 +1648,8 @@ export const fr = {
       menu: "Menu",
       missed: "Manqué dans cette série",
       practise: "S'entraîner : {{name}}",
+      keysAgain: "Touches : Entrée recommencer · Échap menu.",
+      keysNext: "Touches : Entrée série suivante · Échap menu.",
     },
     picture: {
       promptPlace: "Cliquez où se trouve le groupe {{k}} sur {{n}} sur la page SA, dans l'ordre annoncé.",

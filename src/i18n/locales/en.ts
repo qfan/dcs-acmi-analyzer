@@ -1639,6 +1639,8 @@ export const en = {
       menu: "Menu",
       missed: "Missed this set",
       practise: "Practise {{name}}",
+      keysAgain: "Keys: Enter again · Esc menu.",
+      keysNext: "Keys: Enter next set · Esc menu.",
     },
     picture: {
       promptPlace: "Click where group {{k}} of {{n}} is on the SA page, in the order called.",

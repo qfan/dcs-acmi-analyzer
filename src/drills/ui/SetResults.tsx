@@ -1,4 +1,5 @@
 /** The end-of-set screen shared by every drill: score, what was missed, and what to do next. */
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { ItemResult, SetSummary } from "../scoring.ts";
 import { setMisses, type WeakDrill } from "../weakSpots.ts";
@@ -31,6 +32,20 @@ export function SetResults({
   const top = misses[0];
   const session = ctx.session;
   const next = session?.next;
+  const primary = next && session ? session.advance : onAgain;
+
+  // Enter takes the main action. A focused button handles its own Enter, and a key held down from
+  // the last item doesn't carry over.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat) return;
+      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement) return;
+      e.preventDefault();
+      primary();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [primary]);
   return (
     <div className="dr-results">
       <h2>{t("drills.results.title")}</h2>
@@ -89,6 +104,7 @@ export function SetResults({
           {t("drills.results.menu")}
         </button>
       </div>
+      <p className="dr-keys">{t(next ? "drills.results.keysNext" : "drills.results.keysAgain")}</p>
     </div>
   );
 }
