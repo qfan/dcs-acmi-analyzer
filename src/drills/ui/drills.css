@@ -631,6 +631,21 @@ kbd {
   color: var(--d-good);
 }
 
+/* Results: the sub-cases missed in the set just finished. */
+.dr-misses h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.dr-misses ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dr-misses-count {
+  color: var(--d-muted);
+}
+
 .dr-actions {
   display: flex;
   gap: 8px;

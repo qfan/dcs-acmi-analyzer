@@ -1646,6 +1646,8 @@ export const fr = {
       newBest: "Nouveau record personnel.",
       again: "Recommencer",
       menu: "Menu",
+      missed: "Manqué dans cette série",
+      practise: "S'entraîner : {{name}}",
     },
     picture: {
       promptPlace: "Cliquez où se trouve le groupe {{k}} sur {{n}} sur la page SA, dans l'ordre annoncé.",

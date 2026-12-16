@@ -111,7 +111,8 @@ need a flight model.
    FROM bullseye, not from you").
 5. **Adaptive repetition.** Every drill splits its items into sub-cases (south-west bearings, range
    sorts, champagne vs vic…). Each sub-case sits in a Leitner box (`progress.ts`), and the next items
-   lean toward the boxes you miss. The menu lists current weak spots. Practising one runs a focused set
+   lean toward the boxes you miss. The results screen lists the cases missed in the set just
+   finished, and the menu lists current weak spots. Practising one runs a focused set
    (`focus.ts`): the weak case gets 1.5 times the weight of all the others together, so about
    three items in five are that case and the rest still keep you from guessing. Settings that would
    exclude the case are widened for that set only, and a focused set updates the boxes but not bests
@@ -330,7 +331,7 @@ Terms whose meaning isn't confirmed (STIFF ARM, AVALANCHE, METALLICA) are left o
 ```
 drills.html             page entry
 src/drills/
-  ui/                   menu, set runner, one component per drill, dialogs, weak spots, trend line
+  ui/                   menu, one component per drill, results screen, dialogs, weak spots, trend line
   settings/             SOP profile, callsigns, difficulty and voice settings, versioned storage
   world/                geo.ts (flat-earth nm maths, bullseye ⇄ xy ⇄ BRAA, aspect), world.ts (drill
                         world on the Trainer's stepJet), controller.ts (the AIC snapshot), radar.ts

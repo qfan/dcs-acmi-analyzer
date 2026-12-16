@@ -46,6 +46,7 @@ import { makeRadar, type RadarOptions, type RadarState, setScan, stepRadar } fro
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
 
 export const CORRELATE_PER_SET = 10;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -389,34 +390,19 @@ export function CorrelateDrill({
 
   if (summary)
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setSummary(null);
-              setResults([]);
-              startItem(0);
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill="correlate"
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          setSummary(null);
+          setResults([]);
+          startItem(0);
+        }}
+        onExit={onExit}
+        onPractise={dc.practise}
+      />
     );
 
   const run = runRef.current;

@@ -10,6 +10,7 @@ import { FORMATIONS } from "./gen/picture.ts";
 import { SORT_CASES } from "./gen/sort.ts";
 import { TIMELINE_SUBCASES } from "./gen/timeline.ts";
 import type { Progress } from "./progress.ts";
+import type { ItemResult } from "./scoring.ts";
 import { ASPECTS } from "./world/geo.ts";
 
 /** Drills that record sub-cases, in menu order, with how many sub-cases each has. */
@@ -49,6 +50,30 @@ export function weakSpots(p: Progress, max = 8): WeakSpot[] {
     (a, b) => a.box - b.box || ORDER.indexOf(a.drill) - ORDER.indexOf(b.drill) || a.subCase - b.subCase,
   );
   return out.slice(0, max);
+}
+
+export interface SetMiss {
+  drill: WeakDrill;
+  subCase: number;
+  count: number;
+}
+
+/**
+ * The sub-cases missed in one set, most-missed first (ties keep the order of the first miss).
+ * `drill` names the set's drill; an item's own `drill` wins over it.
+ */
+export function setMisses(results: readonly ItemResult[], drill: string): SetMiss[] {
+  const out: SetMiss[] = [];
+  for (const r of results) {
+    if (r.correct) continue;
+    const d = (r.drill ?? drill) as WeakDrill;
+    if (!(d in SUBCASE_COUNTS) || r.subCase < 0 || r.subCase >= SUBCASE_COUNTS[d]) continue;
+    const m = out.find((x) => x.drill === d && x.subCase === r.subCase);
+    if (m) m.count++;
+    else out.push({ drill: d, subCase: r.subCase, count: 1 });
+  }
+  // Array.prototype.sort is stable, so equal counts stay in first-miss order.
+  return out.sort((a, b) => b.count - a.count);
 }
 
 /** The bullseye octant a sub-case stands for: the target's bearing from the bullseye, 45° wide. */

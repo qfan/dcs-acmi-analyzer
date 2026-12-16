@@ -47,6 +47,7 @@ import { stepWorld, takeSnapshot, WORLD_DT } from "../world/world.ts";
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
 
 /** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
 export const itemsPerSet = (callsPerPicture: number): number => (callsPerPicture >= 3 ? 12 : 10);
@@ -352,7 +353,7 @@ export function CockpitDrill({
       const now = performance.now();
       const timeS = run.ownCallEndedAt === null ? 0 : Math.max(0, (now - run.ownCallEndedAt) / 1000);
       const subCase = "octant" in run.item ? run.item.octant : run.item.subCase;
-      const r: ItemResult = { score: g.score, timeS, subCase, correct: g.correct };
+      const r: ItemResult = { score: g.score, timeS, subCase, correct: g.correct, drill: run.kind };
       recordItem(progress, run.kind, r);
       run.truthIds = g.truthIds;
       run.markers = [
@@ -860,35 +861,20 @@ export function CockpitDrill({
 
   if (phase === "done" && summary) {
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setResults([]);
-              setSummary(null);
-              runRef.current = null;
-              startItem(0);
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill={kind}
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          setResults([]);
+          setSummary(null);
+          runRef.current = null;
+          startItem(0);
+        }}
+        onExit={onExit}
+        onPractise={dc.practise}
+      />
     );
   }
 

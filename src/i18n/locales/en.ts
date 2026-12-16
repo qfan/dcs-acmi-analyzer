@@ -1637,6 +1637,8 @@ export const en = {
       newBest: "New personal best.",
       again: "Again",
       menu: "Menu",
+      missed: "Missed this set",
+      practise: "Practise {{name}}",
     },
     picture: {
       promptPlace: "Click where group {{k}} of {{n}} is on the SA page, in the order called.",

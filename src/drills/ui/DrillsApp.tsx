@@ -1,5 +1,5 @@
 /** BVR Drills: short, repeatable trainers for single BVR skills (see DRILLS_PLAN.md). */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
@@ -81,6 +81,8 @@ export function DrillsApp() {
   const [progress, setProgress] = useState(loadProgress);
   const [running, setRunning] = useState<DrillId | null>(null);
   const [focus, setFocus] = useState<Focus | null>(null);
+  // Bumped on every start so a drill remounts even when the same drill starts again.
+  const [runId, setRunId] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine only when the voice changes
@@ -106,6 +108,16 @@ export function DrillsApp() {
     voiceStore.save(v);
   };
 
+  const practise = useCallback(
+    (f: Focus) => {
+      voice.stopAll();
+      setFocus({ drill: f.drill, subCase: f.subCase });
+      setRunning(f.drill);
+      setRunId((n) => n + 1);
+    },
+    [voice],
+  );
+
   const ctx: DrillContext = useMemo(
     () => ({
       sop,
@@ -114,8 +126,9 @@ export function DrillsApp() {
       voiceSettings,
       voice,
       focus,
+      practise,
     }),
-    [sop, names, difficulty, voiceSettings, voice, focus],
+    [sop, names, difficulty, voiceSettings, voice, focus, practise],
   );
   const exit = () => {
     voice.stopAll();
@@ -125,10 +138,7 @@ export function DrillsApp() {
   const start = (id: DrillId) => {
     setFocus(null);
     setRunning(id);
-  };
-  const practise = (f: Focus) => {
-    setFocus({ drill: f.drill, subCase: f.subCase });
-    setRunning(f.drill);
+    setRunId((n) => n + 1);
   };
 
   return (
@@ -168,14 +178,16 @@ export function DrillsApp() {
           </p>
         )}
         {(running === "bullseye" || running === "braa" || running === "mixed") && (
-          <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />
+          <CockpitDrill key={runId} kind={running} ctx={ctx} progress={progress} onExit={exit} />
         )}
-        {running === "correlate" && <CorrelateDrill ctx={ctx} progress={progress} onExit={exit} />}
-        {running === "picture" && <PictureDrill ctx={ctx} progress={progress} onExit={exit} />}
-        {running === "sort" && <SortDrill ctx={ctx} progress={progress} onExit={exit} />}
-        {running === "labels" && <LabelsDrill ctx={ctx} progress={progress} onExit={exit} />}
-        {running === "timeline" && <TimelineDrill ctx={ctx} progress={progress} onExit={exit} />}
-        {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "correlate" && (
+          <CorrelateDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />
+        )}
+        {running === "picture" && <PictureDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "sort" && <SortDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "labels" && <LabelsDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "timeline" && <TimelineDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "brevity" && <BrevityDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
       </main>
       {running === null && <SiteFooter product="drills" className="dr-footer" />}
       {dialog === "sop" && <SopDialog sop={sop} onChange={setSop} onClose={() => setDialog(null)} />}

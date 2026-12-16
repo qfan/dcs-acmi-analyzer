@@ -1600,6 +1600,8 @@ export const zhCN = {
       newBest: "新的个人最好成绩。",
       again: "再来一组",
       menu: "菜单",
+      missed: "本组答错",
+      practise: "练习“{{name}}”",
     },
     picture: {
       promptPlace: "按播报顺序，在 SA 页上点击第 {{k}}/{{n}} 个编组的位置。",

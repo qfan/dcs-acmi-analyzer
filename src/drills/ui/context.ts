@@ -13,4 +13,6 @@ export interface DrillContext {
   voice: VoiceProvider;
   /** Focused practice on one weak spot, or null for a normal set. */
   focus: Focus | null;
+  /** Starts a focused set on one sub-case (from the results screen). */
+  practise: (f: Focus) => void;
 }

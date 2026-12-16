@@ -25,6 +25,7 @@ import type { SopProfile } from "../settings/sop.ts";
 import { angleDiffDeg } from "../world/geo.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
 
 const ITEMS = 10;
 
@@ -161,37 +162,22 @@ export function TimelineDrill({
 
   if (summary)
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setSummary(null);
-              setResults([]);
-              setIndex(0);
-              setPicked(null);
-              setCard(draw());
-              setShownAt(performance.now());
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill="timeline"
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          setSummary(null);
+          setResults([]);
+          setIndex(0);
+          setPicked(null);
+          setCard(draw());
+          setShownAt(performance.now());
+        }}
+        onExit={onExit}
+        onPractise={ctx.practise}
+      />
     );
 
   const label = (o: Choice): string => {

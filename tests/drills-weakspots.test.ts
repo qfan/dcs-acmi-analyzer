@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Progress } from "../src/drills/progress.ts";
 import { recordItem } from "../src/drills/progress.ts";
-import { SUBCASE_COUNTS, weakSpots } from "../src/drills/weakSpots.ts";
+import { SUBCASE_COUNTS, setMisses, weakSpots } from "../src/drills/weakSpots.ts";
 
 const empty = (): Progress => ({ bests: {}, boxes: {}, history: {} });
 const hit = (subCase: number) => ({ score: 100, timeS: 1, subCase, correct: true });
@@ -40,5 +40,33 @@ describe("drills: weak spots", () => {
     p.boxes["correlate:x"] = 1;
     p.boxes["correlate:1"] = 1;
     expect(weakSpots(p)).toEqual([{ drill: "correlate", subCase: 1, box: 1 }]);
+  });
+});
+
+describe("drills: misses in one set", () => {
+  it("counts misses per sub-case, most-missed first, ties in first-miss order", () => {
+    const rs = [miss(3), hit(1), miss(5), miss(5), miss(2), hit(3), miss(3), miss(5)];
+    expect(setMisses(rs, "sort")).toEqual([
+      { drill: "sort", subCase: 5, count: 3 },
+      { drill: "sort", subCase: 3, count: 2 },
+      { drill: "sort", subCase: 2, count: 1 },
+    ]);
+  });
+
+  it("uses an item's own drill in a mixed set and skips sub-cases that don't exist", () => {
+    const rs = [
+      { ...miss(2), drill: "bullseye" },
+      { ...miss(1), drill: "braa" },
+      { ...miss(99), drill: "braa" },
+      { ...miss(0), drill: "nope" },
+    ];
+    expect(setMisses(rs, "mixed")).toEqual([
+      { drill: "bullseye", subCase: 2, count: 1 },
+      { drill: "braa", subCase: 1, count: 1 },
+    ]);
+  });
+
+  it("is empty for a clean set", () => {
+    expect(setMisses([hit(0), hit(1)], "labels")).toEqual([]);
   });
 });
