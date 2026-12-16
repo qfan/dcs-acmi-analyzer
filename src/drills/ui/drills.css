@@ -178,6 +178,15 @@ kbd {
   margin-bottom: 14px;
 }
 
+/* Shown above a running drill when the set is focused practice on one weak spot. */
+.dr-focus-note {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--d-accent);
+  background: var(--d-surface-2);
+  font-size: 13px;
+}
+
 .dr-weak ul {
   list-style: none;
   margin: 0;

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
 import { SiteNav } from "../../ui/SiteNav.tsx";
+import { type Focus, focusDifficulty } from "../focus.ts";
 import { loadProgress, resetProgress } from "../progress.ts";
 import {
   type DrillDifficulty,
@@ -24,6 +25,7 @@ import { type DrillId, Menu } from "./Menu.tsx";
 import { PictureDrill } from "./PictureDrill.tsx";
 import { SortDrill } from "./SortDrill.tsx";
 import { TimelineDrill } from "./TimelineDrill.tsx";
+import { subCaseName } from "./WeakSpots.tsx";
 
 /** Fixes values the menus can't produce (hand-edited or older saves). */
 function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
@@ -78,6 +80,7 @@ export function DrillsApp() {
   const [voiceSettings, setVoiceState] = useState<VoiceSettings>(() => voiceStore.load());
   const [progress, setProgress] = useState(loadProgress);
   const [running, setRunning] = useState<DrillId | null>(null);
+  const [focus, setFocus] = useState<Focus | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine only when the voice changes
@@ -104,12 +107,28 @@ export function DrillsApp() {
   };
 
   const ctx: DrillContext = useMemo(
-    () => ({ sop, names: sanitizeNames(names), difficulty, voiceSettings, voice }),
-    [sop, names, difficulty, voiceSettings, voice],
+    () => ({
+      sop,
+      names: sanitizeNames(names),
+      difficulty: focus ? focusDifficulty(difficulty, focus) : difficulty,
+      voiceSettings,
+      voice,
+      focus,
+    }),
+    [sop, names, difficulty, voiceSettings, voice, focus],
   );
   const exit = () => {
     voice.stopAll();
     setRunning(null);
+    setFocus(null);
+  };
+  const start = (id: DrillId) => {
+    setFocus(null);
+    setRunning(id);
+  };
+  const practise = (f: Focus) => {
+    setFocus({ drill: f.drill, subCase: f.subCase });
+    setRunning(f.drill);
   };
 
   return (
@@ -136,8 +155,17 @@ export function DrillsApp() {
             difficulty={difficulty}
             setDifficulty={setDifficulty}
             progress={progress}
-            onStart={setRunning}
+            onStart={start}
+            onPractise={practise}
           />
+        )}
+        {running !== null && focus && (
+          <p className="dr-focus-note">
+            {t("drills.weak.focus", {
+              drill: t(`drills.menu.${focus.drill}.title`),
+              name: subCaseName(t, { ...focus, box: 1 }),
+            })}
+          </p>
         )}
         {(running === "bullseye" || running === "braa" || running === "mixed") && (
           <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />

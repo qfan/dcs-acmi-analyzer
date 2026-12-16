@@ -9,7 +9,6 @@ import { TIMELINE_EVENTS, TIMELINE_SUBCASES } from "../gen/timeline.ts";
 import type { Progress } from "../progress.ts";
 import { OCTANTS, type WeakSpot, weakSpots } from "../weakSpots.ts";
 import { ASPECTS } from "../world/geo.ts";
-import type { DrillId } from "./Menu.tsx";
 
 /** What a sub-case stands for, in the player's words. */
 export function subCaseName(t: TFunction, s: WeakSpot): string {
@@ -39,7 +38,13 @@ export function subCaseName(t: TFunction, s: WeakSpot): string {
   }
 }
 
-export function WeakSpots({ progress, onStart }: { progress: Progress; onStart: (id: DrillId) => void }) {
+export function WeakSpots({
+  progress,
+  onPractise,
+}: {
+  progress: Progress;
+  onPractise: (spot: WeakSpot) => void;
+}) {
   const { t } = useTranslation();
   const spots = weakSpots(progress);
   if (!spots.length) return null;
@@ -48,19 +53,26 @@ export function WeakSpots({ progress, onStart }: { progress: Progress; onStart: 
       <h2>{t("drills.weak.title")}</h2>
       <p>{t("drills.weak.desc")}</p>
       <ul>
-        {spots.map((s) => (
-          <li key={`${s.drill}:${s.subCase}`}>
-            <span className="dr-weak-name">
-              {t(`drills.menu.${s.drill}.title`)}: <b>{subCaseName(t, s)}</b>
-            </span>
-            <span className="dr-weak-box">
-              {s.box === 1 ? t("drills.weak.missed") : t("drills.weak.once")}
-            </span>
-            <button type="button" onClick={() => onStart(s.drill)}>
-              {t("drills.weak.practise")}
-            </button>
-          </li>
-        ))}
+        {spots.map((s) => {
+          const name = subCaseName(t, s);
+          return (
+            <li key={`${s.drill}:${s.subCase}`}>
+              <span className="dr-weak-name">
+                {t(`drills.menu.${s.drill}.title`)}: <b>{name}</b>
+              </span>
+              <span className="dr-weak-box">
+                {s.box === 1 ? t("drills.weak.missed") : t("drills.weak.once")}
+              </span>
+              <button
+                type="button"
+                title={t("drills.weak.practiseTitle", { name })}
+                onClick={() => onPractise(s)}
+              >
+                {t("drills.weak.practise")}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

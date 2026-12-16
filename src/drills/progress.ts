@@ -3,6 +3,7 @@
  * octant from the bullseye, aspect band, brevity term); misses raise a sub-case's weight so the next
  * items lean toward it, and hits lower it again (a light Leitner box).
  */
+import { type Focus, focusWeights } from "./focus.ts";
 import type { ItemResult, SetSummary } from "./scoring.ts";
 import { readKey, writeKey } from "./settings/store.ts";
 
@@ -52,9 +53,13 @@ export const resetProgress = (): Progress => {
   return { bests: {}, boxes: {}, history: {} };
 };
 
-/** Weight per sub-case 0..n-1: box 1 → 2, box 3 (unseen) → 0.5, box 5 → 0.125. */
-export function subCaseWeights(p: Progress, drill: string, n: number): number[] {
-  return Array.from({ length: n }, (_, i) => 2 ** (3 - (p.boxes[`${drill}:${i}`] ?? 3)) / 2);
+/**
+ * Weight per sub-case 0..n-1: box 1 → 2, box 3 (unseen) → 0.5, box 5 → 0.125. With a focus on
+ * this drill, the focused sub-case is lifted well above the rest (see focus.ts).
+ */
+export function subCaseWeights(p: Progress, drill: string, n: number, focus?: Focus | null): number[] {
+  const w = Array.from({ length: n }, (_, i) => 2 ** (3 - (p.boxes[`${drill}:${i}`] ?? 3)) / 2);
+  return focus && focus.drill === drill ? focusWeights(w, focus.subCase) : w;
 }
 
 export function recordItem(p: Progress, drill: string, r: ItemResult): void {

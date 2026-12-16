@@ -111,8 +111,11 @@ need a flight model.
    FROM bullseye, not from you").
 5. **Adaptive repetition.** Every drill splits its items into sub-cases (south-west bearings, range
    sorts, champagne vs vic…). Each sub-case sits in a Leitner box (`progress.ts`), and the next items
-   lean toward the boxes you miss. The menu lists current weak spots, each with a button to practise
-   it, and shows the last 12 set scores next to each personal best.
+   lean toward the boxes you miss. The menu lists current weak spots. Practising one runs a focused set
+   (`focus.ts`): the weak case gets 1.5 times the weight of all the others together, so about
+   three items in five are that case and the rest still keep you from guessing. Settings that would
+   exclude the case are widened for that set only, and a focused set updates the boxes but not bests
+   or history. The menu also shows the last 12 set scores next to each personal best.
 6. **Generated, seeded, checked.** Every situation comes from a seeded generator, so a set can be
    replayed by seed. The rules that grade (sort contract, label classifier, aspect, correlation) are
    unit-tested against hand-made cases, and each generator is checked against its own grader over
@@ -339,6 +342,7 @@ src/drills/
   content/brevity.ts    brevity terms
   progress.ts           personal bests, set history, Leitner boxes
   weakSpots.ts          the weak-spots list
+  focus.ts              focused sets on one weak spot
 tests/drills*.test.ts
 ```
 

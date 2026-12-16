@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeRng, type Rng } from "../../game/sim/rng.ts";
 import { BREVITY, type BrevityTerm, termsForTier } from "../content/brevity.ts";
+import { focusWeights } from "../focus.ts";
 import { weightedIndex } from "../gen/common.ts";
 import { type Progress, recordItem, recordSet, saveProgress } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
@@ -24,8 +25,11 @@ function makeCard(
   pool: BrevityTerm[],
   progress: Progress,
   direction: DrillContext["difficulty"]["brevity"]["direction"],
+  focus: DrillContext["focus"] = null,
 ): Card {
-  const weights = pool.map((b) => 2 ** (3 - (progress.boxes[`brevity:${BREVITY.indexOf(b)}`] ?? 3)));
+  const base = pool.map((b) => 2 ** (3 - (progress.boxes[`brevity:${BREVITY.indexOf(b)}`] ?? 3)));
+  const focused = focus?.drill === "brevity" ? pool.indexOf(BREVITY[focus.subCase] as BrevityTerm) : -1;
+  const weights = focused >= 0 ? focusWeights(base, focused) : base;
   const term = pool[weightedIndex(rng, weights)] as BrevityTerm;
   const others = pool.filter((b) => b !== term);
   const options = [term];
@@ -52,7 +56,7 @@ export function BrevityDrill({
   const cfg = ctx.difficulty.brevity;
   const pool = useMemo(() => termsForTier(cfg.tier), [cfg.tier]);
   const rng = useMemo(() => makeRng(Math.floor(Math.random() * 1e9)), []);
-  const [card, setCard] = useState<Card>(() => makeCard(rng, pool, progress, cfg.direction));
+  const [card, setCard] = useState<Card>(() => makeCard(rng, pool, progress, cfg.direction, ctx.focus));
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<BrevityTerm | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -94,15 +98,15 @@ export function BrevityDrill({
   const next = useCallback(() => {
     if (index + 1 >= ITEMS) {
       const s = summarize(results);
-      const best = recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
+      const best = !ctx.focus && recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     setIndex((i) => i + 1);
     setPicked(null);
-    setCard(makeCard(rng, pool, progress, cfg.direction));
-  }, [index, results, progress, cfg, rng, pool]);
+    setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+  }, [index, results, progress, cfg, rng, pool, ctx.focus]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -142,7 +146,7 @@ export function BrevityDrill({
               setResults([]);
               setIndex(0);
               setPicked(null);
-              setCard(makeCard(rng, pool, progress, cfg.direction));
+              setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
             }}
           >
             {t("drills.results.again")}

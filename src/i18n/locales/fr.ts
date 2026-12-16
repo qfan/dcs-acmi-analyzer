@@ -1749,10 +1749,13 @@ export const fr = {
     },
     weak: {
       title: "Vos points faibles",
-      desc: "Ce que vous avez manqué le plus récemment. Chaque exercice y revient déjà plus souvent ; lancez-en un pour les travailler.",
+      desc: "Ce que vous avez manqué le plus récemment. « S'entraîner » lance une série où environ trois items sur cinq portent sur ce cas.",
       missed: "manqué la dernière fois",
       once: "juste une fois depuis",
       practise: "S'entraîner",
+      practiseTitle: "Une série ciblée sur {{name}}. Elle ne compte pas pour votre record.",
+      focus:
+        "Entraînement ciblé : {{drill}}, {{name}}. Environ trois items sur cinq portent sur ce cas, et la série ne compte pas pour votre record.",
       octant: "cible au {{dir}} du bullseye",
       sort: {
         azimuth: "sort en azimut",

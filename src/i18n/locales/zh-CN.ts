@@ -1695,10 +1695,12 @@ export const zhCN = {
     },
     weak: {
       title: "你的薄弱点",
-      desc: "最近答错的内容。各练习已经会更多出这些题；开始一个练习来加强。",
+      desc: "最近答错的内容。点“练习”开始一组专项练习，约五题中有三题是这一类。",
       missed: "上次答错",
       once: "之后答对一次",
       practise: "练习",
+      practiseTitle: "针对“{{name}}”的专项练习，不计入最佳成绩。",
+      focus: "专项练习：{{drill}}，{{name}}。约五题中有三题是这一类，本组不计入最佳成绩。",
       octant: "目标在 bullseye 的 {{dir}}",
       sort: {
         azimuth: "方位 sort",

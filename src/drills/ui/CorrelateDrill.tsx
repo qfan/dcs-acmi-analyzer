@@ -138,7 +138,7 @@ export function CorrelateDrill({
         d,
         dc.names,
         dc.sop,
-        subCaseWeights(progress, "correlate", CORRELATE_CASES.length),
+        subCaseWeights(progress, "correlate", CORRELATE_CASES.length, dc.focus),
       );
       const radar = makeRadar();
       radar.rangeScaleNm = runRef.current?.radar.rangeScaleNm ?? 80;
@@ -228,7 +228,7 @@ export function CorrelateDrill({
       tokenRef.current++;
       dc.voice.stopAll();
       const s = summarize(results);
-      const best = recordSet(progress, correlateSetKey(d), s);
+      const best = !dc.focus && recordSet(progress, correlateSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;

@@ -48,9 +48,10 @@ subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
 | **Brevity** | Brevity words and their meanings. |
 
 Each drill has its own difficulty settings, gives more items on what you miss, and keeps personal
-bests and a short history of recent scores. The menu lists your current weak spots, with a button to
-practise each. Callsigns, the SOP numbers the drills grade against (threat range, correlation
-tolerance and so on) and the voice can all be changed, and are kept in the browser. The procedures
+bests and a short history of recent scores. The menu lists your current weak spots; practising one
+runs a set where most items are that case, which doesn't count toward your bests. Callsigns, the SOP
+numbers the drills grade against (threat range, correlation tolerance and so on) and the voice can all
+be changed, and are kept in the browser. The procedures
 follow community AIC and BVR briefs, written in our own words; check them against your squadron's SOP.
 
 The pages are available in English, French and Simplified Chinese.

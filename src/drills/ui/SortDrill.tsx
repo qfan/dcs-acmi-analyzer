@@ -146,7 +146,7 @@ export function SortDrill({
         baseSeed + index * 7919,
         d,
         dc.names,
-        subCaseWeights(progress, "sort", SORT_CASES.length),
+        subCaseWeights(progress, "sort", SORT_CASES.length, dc.focus),
       );
       const radar = makeRadar();
       radar.rangeScaleNm = 40;
@@ -207,14 +207,14 @@ export function SortDrill({
     if (!run) return;
     if (run.index + 1 >= SORTS_PER_SET) {
       const s = summarize(resultsRef.current);
-      const best = recordSet(progress, sortSetKey(d), s);
+      const best = !dc.focus && recordSet(progress, sortSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       setPhase("done");
       return;
     }
     startItem(run.index + 1);
-  }, [d, progress, startItem]);
+  }, [d, progress, startItem, dc.focus]);
 
   const toggle = useCallback((id: string) => {
     const run = runRef.current;

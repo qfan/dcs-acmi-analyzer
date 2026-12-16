@@ -99,9 +99,9 @@ export function TimelineDrill({
         rng,
         ctx.sop,
         cfg.cards,
-        subCaseWeights(progress, "timeline", TIMELINE_SUBCASES.length),
+        subCaseWeights(progress, "timeline", TIMELINE_SUBCASES.length, ctx.focus),
       ),
-    [rng, ctx.sop, cfg.cards, progress],
+    [rng, ctx.sop, cfg.cards, progress, ctx.focus],
   );
   const [card, setCard] = useState<TimelineCard>(draw);
   const [index, setIndex] = useState(0);
@@ -132,7 +132,7 @@ export function TimelineDrill({
   const next = useCallback(() => {
     if (index + 1 >= ITEMS) {
       const s = summarize(results);
-      const best = recordSet(progress, timelineSetKey(cfg), s);
+      const best = !ctx.focus && recordSet(progress, timelineSetKey(cfg), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
@@ -141,7 +141,7 @@ export function TimelineDrill({
     setPicked(null);
     setCard(draw());
     setShownAt(performance.now());
-  }, [index, results, progress, cfg, draw]);
+  }, [index, results, progress, cfg, draw, ctx.focus]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

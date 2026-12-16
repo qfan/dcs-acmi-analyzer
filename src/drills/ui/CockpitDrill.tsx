@@ -229,7 +229,7 @@ export function CockpitDrill({
                 { ...dc.difficulty.bullseye, distractors: gd.distractors },
                 dc.names,
                 dc.sop,
-                subCaseWeights(progress, "bullseye", 8),
+                subCaseWeights(progress, "bullseye", 8, dc.focus),
               ),
             }
           : kind === "braa"
@@ -240,12 +240,12 @@ export function CockpitDrill({
                   { ...dc.difficulty.braa, distractors: gd.distractors },
                   dc.names,
                   dc.sop,
-                  subCaseWeights(progress, "braa", 4),
+                  subCaseWeights(progress, "braa", 4, dc.focus),
                 ),
               }
             : makeMixedItem(seed, { ...dc.difficulty.mixed, distractors: gd.distractors }, dc.names, dc.sop, {
-                bullseye: subCaseWeights(progress, "bullseye", 8),
-                braa: subCaseWeights(progress, "braa", 4),
+                bullseye: subCaseWeights(progress, "bullseye", 8, dc.focus),
+                braa: subCaseWeights(progress, "braa", 4, dc.focus),
               });
       const item = made.item;
       const radar = prev?.radar ?? makeRadar();
@@ -378,7 +378,7 @@ export function CockpitDrill({
       {
         const s = summarize(resultsRef.current);
         const key = setKey(kind, dc.difficulty);
-        const best = recordSet(progress, key, s);
+        const best = !dc.focus && recordSet(progress, key, s);
         saveProgress(progress);
         setSummary({ s, best });
       }

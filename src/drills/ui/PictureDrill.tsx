@@ -110,7 +110,7 @@ export function PictureDrill({
         d,
         dc.names,
         dc.sop,
-        subCaseWeights(progress, "picture", FORMATIONS.length),
+        subCaseWeights(progress, "picture", FORMATIONS.length, dc.focus),
       );
       const prev = runRef.current;
       const run: Run = {
@@ -195,14 +195,14 @@ export function PictureDrill({
     if (!run) return;
     if (run.index + 1 >= PICTURES_PER_SET) {
       const s = summarize(resultsRef.current);
-      const best = recordSet(progress, pictureSetKey(d), s);
+      const best = !dc.focus && recordSet(progress, pictureSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       setPhase("done");
       return;
     }
     startItem(run.index + 1);
-  }, [d, progress, startItem]);
+  }, [d, progress, startItem, dc.focus]);
 
   const answering = phase === "call" || phase === "answer";
 

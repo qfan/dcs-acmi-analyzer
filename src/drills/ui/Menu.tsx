@@ -15,6 +15,7 @@ import {
   TIME_MODES,
   type TimelineDifficulty,
 } from "../settings/difficulty.ts";
+import type { WeakSpot } from "../weakSpots.ts";
 import { setKey } from "./CockpitDrill.tsx";
 import { correlateSetKey } from "./CorrelateDrill.tsx";
 import { labelsSetKey } from "./LabelsDrill.tsx";
@@ -164,11 +165,13 @@ export function Menu({
   setDifficulty,
   progress,
   onStart,
+  onPractise,
 }: {
   difficulty: DrillDifficulty;
   setDifficulty: (d: DrillDifficulty) => void;
   progress: Progress;
   onStart: (id: DrillId) => void;
+  onPractise: (spot: WeakSpot) => void;
 }) {
   const { t } = useTranslation();
   const be = difficulty.bullseye;
@@ -219,7 +222,7 @@ export function Menu({
   return (
     <div className="dr-menu">
       <p className="dr-intro">{t("drills.menu.intro")}</p>
-      <WeakSpots progress={progress} onStart={onStart} />
+      <WeakSpots progress={progress} onPractise={onPractise} />
       <div className="dr-cards">
         <section className="dr-card">
           <h2>{t("drills.menu.bullseye.title")}</h2>

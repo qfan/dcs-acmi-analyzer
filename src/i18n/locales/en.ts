@@ -1737,10 +1737,13 @@ export const en = {
     },
     weak: {
       title: "Your weak spots",
-      desc: "What you missed most recently. Each drill already leans toward these; start one to work on them.",
+      desc: "What you missed most recently. Practise runs a set where about three items in five are that case.",
       missed: "missed last time",
       once: "right once since a miss",
       practise: "Practise",
+      practiseTitle: "A focused set on {{name}}. It doesn't count toward your best.",
+      focus:
+        "Focused practice: {{drill}}, {{name}}. About three items in five are this case, and the set doesn't count toward your best.",
       octant: "target {{dir}} of the bullseye",
       sort: {
         azimuth: "azimuth sort",

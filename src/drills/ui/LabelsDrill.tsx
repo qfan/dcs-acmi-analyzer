@@ -90,7 +90,7 @@ export function LabelsDrill({
         d,
         dc.names,
         dc.sop,
-        subCaseWeights(progress, "labels", FORMATIONS.length),
+        subCaseWeights(progress, "labels", FORMATIONS.length, dc.focus),
       );
       runRef.current = {
         index,
@@ -159,13 +159,13 @@ export function LabelsDrill({
     if (!run) return;
     if (run.index + 1 >= LABELS_PER_SET) {
       const s = summarize(results);
-      const best = recordSet(progress, labelsSetKey(d), s);
+      const best = !dc.focus && recordSet(progress, labelsSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     startItem(run.index + 1);
-  }, [results, progress, d, startItem]);
+  }, [results, progress, d, startItem, dc.focus]);
 
   // ----- drawing -----
   useEffect(() => {
