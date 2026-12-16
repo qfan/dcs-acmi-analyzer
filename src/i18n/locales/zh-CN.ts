@@ -1489,6 +1489,9 @@ export const zhCN = {
         title: "关联",
         desc: "在雷达显示几个目标时听一条 BRAA 呼叫。指定在你 SOP 关联容差内与呼叫相符的编队；如果没有相符的，回答 CLEAN。有些目标恰好在容差之外。",
         readouts: "光标读数",
+        meld: "然后 meld",
+        meldHint:
+          "开启：选对编组后，雷达改为真实的俯仰覆盖和扫描限制，并故意设偏。移动天线、扫描和光标，直到编组进入覆盖范围。",
         readoutsHint: "开：雷达光标显示它相对你的方位和距离。关：从显示器上读（方位角加你的航向）。",
       },
       labels: {
@@ -1696,6 +1699,16 @@ export const zhCN = {
       notClean: "被呼叫的编队在你的雷达上，所以不是 CLEAN。",
       cleanButton: "CLEAN",
       cleanHint: "没有目标与呼叫相符（C 键）",
+      meldPrompt:
+        "Meld：调整扫描，让通报的编组（{{alt}} 千英尺，{{nm}} nm）进入覆盖范围。天线用 W/S 或 EL▲▼，雷达上调 AZ 和线数，点击显示屏移动扫描中心，把光标放在 {{nm}} nm 前方 1–2 nm，然后按“设定扫描”（Enter）。",
+      meldSet: "设定扫描",
+      meldIn: "整个编组都在你的扫描内。",
+      meldOut: "编组不在你的扫描内。",
+      meldSome: "{{m}} 个目标中有 {{n}} 个在你的扫描内。",
+      meldCoverage: "在 {{nm}} nm 处，你的扫描覆盖 {{bottom}} 到 {{top}} 千英尺；编组在 {{alt}} 千英尺。",
+      meldAz: "你的扫描范围 {{lo}} 到 {{hi}}；编组在 {{az}}。",
+      meldCursorOk: "光标在 {{c}} nm，正好在通报的 {{nm}} nm 前方：很好。",
+      meldCursorOff: "光标在 {{c}} nm：应放在通报的 {{nm}} nm 前方 1–2 nm，这样它显示的高度才有意义。",
       osbRangeUp: "增大雷达距离刻度",
       osbRangeDown: "减小雷达距离刻度",
     },

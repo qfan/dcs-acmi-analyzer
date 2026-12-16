@@ -452,7 +452,7 @@ profile, but with this split in place from the start.
 | 2 | Drill 5 (sort), all cases incl. strength 3 and disagreements (built) | 2 days |
 | 3 | Drill 3 (Type 2 picture) + targeting priority (built) | 2–3 days |
 | 4 | Drill 4 (Type 3 labels, then leading edge/waves); recognise part built | 2–3 days |
-| 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first); correlate part built | 2–3 days |
+| 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first); correlate and meld built | 2–3 days |
 | 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use; timeline, closure and crank cards built | 1–2 days |
 | Later | Clip-bank or cloud voice; opt-in voice answers; F-14 profile; shareable seeds and leaderboards over the existing relay | — |
 
@@ -539,8 +539,16 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     300 seeds.
   - The feedback gives the called bearing and range, the picked contact's, and the signed
     differences. Readouts (cursor bearing and range) can be turned off.
-  - Not built yet: the *meld* part (set cursor range, elevation and azimuth so the called group is
-    in coverage).
+  - *Meld* (setting "Then meld", off by default): after a correct designation the radar switches
+    to real elevation coverage and azimuth limits, set wrong (antenna too high or low, the scan
+    looking to one side, or both), and the tracks drop. Move the antenna (W/S, EL▲▼), the scan
+    width, bars and centre (click the scope), park the cursor 1–2 nm in front of the called range,
+    and press Set scan. Graded 70 for the whole group in coverage, 30 for the cursor 0–3 nm short
+    of the called range; the item scores half for the correlation and half for the meld. The
+    feedback gives the scan's altitude band at the called range against the called altitude, and
+    its azimuth limits against the group's azimuth.
+  - Not built yet: a meld call with no correlation first (the controller's "meld" brevity), and
+    grading speed.
 - **Drill 8, Timeline** (`gen/timeline.ts`, `ui/TimelineDrill.tsx`), quick cards and closure:
   - Ladder cards: "group at 38 nm, hot: what is due now?" The answer is the nearest step already
     reached (commit, tactical, meld, employ, crank, defend), taken from the player's SOP ranges,

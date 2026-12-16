@@ -17,6 +17,15 @@ import type { Names } from "../settings/names.ts";
 import { type SopProfile, threatRangeNm } from "../settings/sop.ts";
 import { groupFacts, groupMembers, nameGroup, viewOfGroup } from "../world/controller.ts";
 import { angleDiffDeg, aspectCall, fromPolar, polarOf, targetAspectDeg, wrap360 } from "../world/geo.ts";
+import {
+  altitudeCoverageFt,
+  inVolume,
+  lineOfSight,
+  type RadarOptions,
+  type RadarState,
+  scanLimits,
+  setScan,
+} from "../world/radar.ts";
 import { type DrillWorld, makeDrillWorld, takeSnapshot } from "../world/world.ts";
 import { addGroup, between, weightedIndex } from "./common.ts";
 
@@ -39,6 +48,8 @@ export interface CorrelateItem {
   /** Bearing (magnetic, deg) and range (nm) the controller called. */
   calledBearingDeg: number;
   calledRangeNm: number;
+  /** Altitude of the called group (ft), as the call gives it in thousands. */
+  calledAltFt: number;
   /** The group that correlates, or null when the right answer is CLEAN. */
   targetGid: string | null;
   /** The group just outside the tolerance, if any. */
@@ -251,6 +262,7 @@ function tryMake(
     call,
     calledBearingDeg,
     calledRangeNm,
+    calledAltFt: callAlt,
     targetGid: kind === "clean" ? null : "g1",
     decoyGid: wantDecoy ? "g2" : null,
     kind,
@@ -274,4 +286,97 @@ export function makeCorrelateItem(
     if (item) return item;
   }
   throw new Error(`correlate: no layout for seed ${seed}`);
+}
+
+// ----- Meld: set the scan so the called group is in coverage -----
+
+/** The radar during the meld step: real elevation coverage and azimuth limits. */
+export const MELD_OPTS: RadarOptions = { elevationCoverage: true, azimuthLimits: true, instantScan: true };
+
+/** How far short of the called range the cursor may sit (nm): the brief says 1–2 nm in front. */
+export const MELD_CURSOR_SHORT_NM: readonly [number, number] = [0, 3];
+
+export interface MeldGrade {
+  /** Members of the called group inside the scan volume, out of `members`. */
+  inside: number;
+  members: number;
+  /** Cursor range within MELD_CURSOR_SHORT_NM in front of the called range. */
+  cursorOk: boolean;
+  /** Scan's top and bottom altitude (ft) at the called range. */
+  topFt: number;
+  bottomFt: number;
+  /** Scan azimuth limits (deg off the nose) and the called group's azimuth. */
+  azLimitsDeg: [number, number];
+  groupAzDeg: number;
+  /** 70 for the whole group in coverage, plus 30 for the cursor. */
+  score: number;
+}
+
+/** Ownship altitude (ft). */
+const ownAltFt = (w: DrillWorld) => w.own.jet.pos.z / FT;
+
+export function gradeMeld(item: CorrelateItem, radar: RadarState, cursorRangeNm: number): MeldGrade {
+  const w = item.world;
+  const ids = item.targetGid ? groupMembers(w, item.targetGid) : [];
+  const members = w.contacts.filter((c) => ids.includes(c.id));
+  const inside = members.filter((c) => inVolume(radar, w, c.jet.pos, MELD_OPTS)).length;
+  const short = item.calledRangeNm - cursorRangeNm;
+  const cursorOk = short >= MELD_CURSOR_SHORT_NM[0] && short <= MELD_CURSOR_SHORT_NM[1];
+  const [topFt, bottomFt] = altitudeCoverageFt(radar, ownAltFt(w), item.calledRangeNm);
+  const lead = members[0];
+  const groupAzDeg = lead ? lineOfSight(w, lead.jet.pos).azDeg : 0;
+  const all = members.length > 0 && inside === members.length;
+  return {
+    inside,
+    members: members.length,
+    cursorOk,
+    topFt,
+    bottomFt,
+    azLimitsDeg: scanLimits(radar),
+    groupAzDeg,
+    score: (all ? 70 : 0) + (cursorOk ? 30 : 0),
+  };
+}
+
+/**
+ * Starts the meld step with the scan set wrong for the called group: too high or too low, or
+ * looking to one side, or both, so the player has to move it. The group stays inside the gimbals.
+ */
+export function misSetScan(
+  rng: Rng,
+  item: CorrelateItem,
+  radar: RadarState,
+): "elevation" | "azimuth" | "both" {
+  const w = item.world;
+  const ids = item.targetGid ? groupMembers(w, item.targetGid) : [];
+  const lead = w.contacts.find((c) => ids.includes(c.id));
+  setScan(radar, { azWidthDeg: 60, bars: 4, azCenterDeg: 0, elevDeg: 0 });
+  radar.tracks.clear();
+  radar.lsId = null;
+  if (!lead) return "elevation";
+  const los = lineOfSight(w, lead.jet.pos);
+  const how = (["elevation", "azimuth", "both"] as const)[Math.floor(rng() * 3)] ?? "elevation";
+  const elevOff = () => {
+    // Beyond the half-coverage (about 3.5° for 4 bars), by 2–6° either way, in half degrees.
+    const off = 3.5 + between(rng, 2, 6);
+    const dir = rng() < 0.5 ? -1 : 1;
+    return Math.round((los.elDeg + dir * off) * 2) / 2;
+  };
+  const azOff = () => {
+    // Centre the 60° scan so the group sits 8–20° outside its edge, on the side away from the nose.
+    const dir = los.azDeg >= 0 ? -1 : 1;
+    return Math.round(los.azDeg + dir * (30 + between(rng, 8, 20)));
+  };
+  setScan(radar, {
+    elevDeg: how === "azimuth" ? Math.round(los.elDeg * 2) / 2 : elevOff(),
+    azCenterDeg: how === "elevation" ? Math.round(los.azDeg / 5) * 5 : azOff(),
+  });
+  // Make sure it really is out: nudge the elevation further if a member still sits in coverage.
+  for (
+    let k = 0;
+    k < 10 && w.contacts.some((c) => ids.includes(c.id) && inVolume(radar, w, c.jet.pos, MELD_OPTS));
+    k++
+  )
+    setScan(radar, { elevDeg: radar.elevDeg + (radar.elevDeg >= los.elDeg ? 1 : -1) });
+  return how;
 }

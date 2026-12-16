@@ -1531,6 +1531,9 @@ export const fr = {
         title: "Corrélation",
         desc: "Écoutez un appel BRAA pendant que votre radar affiche quelques contacts. Désignez le groupe qui correspond à l'appel dans la tolérance de corrélation de votre SOP, ou répondez CLEAN si aucun ne correspond. Certains contacts sont juste en dehors.",
         readouts: "Lecture du curseur",
+        meld: "Puis meld",
+        meldHint:
+          "Activé : après le bon groupe, le radar a une vraie couverture en site et des limites de balayage, mal réglées. Déplacez l'antenne, le balayage et le curseur jusqu'à avoir le groupe en couverture.",
         readoutsHint:
           "Activé : le curseur radar affiche son relèvement et sa distance depuis vous. Désactivé : lisez-les sur l'écran (azimut plus votre cap).",
       },
@@ -1751,6 +1754,18 @@ export const fr = {
       notClean: "Le groupe appelé était sur votre radar : ce n'était pas CLEAN.",
       cleanButton: "CLEAN",
       cleanHint: "Aucun contact ne correspond à l'appel (touche C)",
+      meldPrompt:
+        "Meld : réglez le balayage pour avoir le groupe annoncé ({{alt}} mille à {{nm}} nm) en couverture. Antenne W/S ou EL▲▼, AZ et barres sur le radar, cliquez sur l'écran pour déplacer le centre du balayage, placez le curseur 1–2 nm devant {{nm}} nm, puis Valider (Entrée).",
+      meldSet: "Valider le balayage",
+      meldIn: "Tout le groupe est dans votre balayage.",
+      meldOut: "Le groupe est hors de votre balayage.",
+      meldSome: "{{n}} contacts sur {{m}} sont dans votre balayage.",
+      meldCoverage:
+        "À {{nm}} nm, votre balayage couvre de {{bottom}} à {{top}} mille ; le groupe est à {{alt}} mille.",
+      meldAz: "Votre balayage va de {{lo}} à {{hi}} ; le groupe est à {{az}}.",
+      meldCursorOk: "Curseur à {{c}} nm, juste devant les {{nm}} nm annoncés : bien.",
+      meldCursorOff:
+        "Curseur à {{c}} nm : placez-le 1–2 nm devant les {{nm}} nm annoncés, pour que ses altitudes soient celles qui comptent.",
       osbRangeUp: "Augmenter l'échelle radar",
       osbRangeDown: "Réduire l'échelle radar",
     },

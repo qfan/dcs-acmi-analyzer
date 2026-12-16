@@ -31,7 +31,8 @@ It has four pages, with an app switcher at the top of each to move between them:
     vic, champagne) and see the label call with its dimensions.
   - **Correlate:** hear a BRAA call while your radar and SA page show several groups; click the
     group it describes, or answer CLEAN when nothing on your scope is within the SOP's correlation
-    tolerance. A near-miss decoy sits just outside it.
+    tolerance. A near-miss decoy sits just outside it. With Meld on, you then set the antenna,
+    scan and cursor so the called group is in your radar's coverage.
   - **Timeline:** a range and a closure rate; say which timeline step is due (commit, tactical,
     meld, employ, crank, defend) from your own SOP ranges, how many seconds to a step, or which
     way to crank after the shot.

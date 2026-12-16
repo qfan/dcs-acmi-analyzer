@@ -1523,6 +1523,9 @@ export const en = {
         title: "Correlate",
         desc: "Hear a BRAA call while your radar shows a few contacts. Designate the group that matches the call within your SOP's correlation tolerance, or answer CLEAN if none does. Some contacts sit just outside it.",
         readouts: "Cursor readout",
+        meld: "Then meld",
+        meldHint:
+          "On: after the right group, the radar gets real elevation coverage and scan limits, set wrong. Move the antenna, the scan and the cursor until the group is in coverage.",
         readoutsHint:
           "On: the radar cursor shows its bearing and range from you. Off: read them off the scope (azimuth plus your heading).",
       },
@@ -1738,6 +1741,18 @@ export const en = {
       notClean: "The called group was on your radar, so this was not CLEAN.",
       cleanButton: "CLEAN",
       cleanHint: "No contact matches the call (key C)",
+      meldPrompt:
+        "Meld: set the scan so the called group ({{alt}} thousand at {{nm}} nm) is in coverage. Antenna W/S or EL▲▼, AZ and bars on the radar, click the scope to move the scan centre, park the cursor 1–2 nm in front of {{nm}} nm, then Set scan (Enter).",
+      meldSet: "Set scan",
+      meldIn: "The whole group is in your scan.",
+      meldOut: "The group is outside your scan.",
+      meldSome: "{{n}} of {{m}} contacts are in your scan.",
+      meldCoverage:
+        "At {{nm}} nm your scan covers {{bottom}} to {{top}} thousand; the group is at {{alt}} thousand.",
+      meldAz: "Your scan runs {{lo}} to {{hi}}; the group is at {{az}}.",
+      meldCursorOk: "Cursor at {{c}} nm, just in front of the called {{nm}} nm: good.",
+      meldCursorOff:
+        "Cursor at {{c}} nm: park it 1–2 nm in front of the called {{nm}} nm, so its altitude numbers are the ones that matter.",
       osbRangeUp: "Radar range scale up",
       osbRangeDown: "Radar range scale down",
     },

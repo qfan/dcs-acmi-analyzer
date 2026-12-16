@@ -107,6 +107,8 @@ export interface LabelsDifficulty {
 export interface CorrelateDifficulty {
   /** Show the radar cursor's bearing and range from ownship (off: read them off the scope). */
   readouts: boolean;
+  /** After a correct designation, set the scan so the called group is in coverage (the meld). */
+  meld: boolean;
 }
 
 /** Drill 8, Timeline: which timeline step is due at a range, closure arithmetic, crank direction. */
@@ -146,7 +148,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
   sort: { role: "random", cases: "all", timerS: 8, briefing: true },
   labels: { groups: "mixed", level: 3 },
-  correlate: { readouts: true },
+  correlate: { readouts: true, meld: false },
   timeline: { cards: "mixed" },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };

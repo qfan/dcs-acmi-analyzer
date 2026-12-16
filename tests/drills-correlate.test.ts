@@ -4,7 +4,10 @@ import {
   CORRELATE_CASES,
   contactOffset,
   correlateCorrect,
+  gradeMeld,
+  MELD_OPTS,
   makeCorrelateItem,
+  misSetScan,
   nearestToCall,
   offsetFromCall,
 } from "../src/drills/gen/correlate.ts";
@@ -12,9 +15,11 @@ import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP, type SopProfile, threatRangeNm } from "../src/drills/settings/sop.ts";
 import { groupMembers } from "../src/drills/world/controller.ts";
 import { angleDiffDeg, fromPolar, polarOf } from "../src/drills/world/geo.ts";
+import { inVolume, lineOfSight, makeRadar, setScan } from "../src/drills/world/radar.ts";
+import { makeRng } from "../src/game/sim/rng.ts";
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 4100 + i * 53);
-const D = { readouts: true };
+const D = { readouts: true, meld: false };
 
 describe("drills: correlate", () => {
   it("measures a point against the call, with signs", () => {
@@ -118,5 +123,45 @@ describe("drills: correlate", () => {
       }
     }
     expect(clean).toBeGreaterThan(50);
+  });
+
+  it("starts the meld with the called group out of coverage, and grades the scan", () => {
+    const hows = new Set<string>();
+    let n = 0;
+    for (const seed of SEEDS.slice(0, 120)) {
+      const it = makeCorrelateItem(seed, D, DEFAULT_NAMES, DEFAULT_SOP);
+      if (!it.targetGid) continue;
+      n++;
+      const radar = makeRadar();
+      hows.add(misSetScan(makeRng(seed + 1), it, radar)); // as the drill does
+      const ids = groupMembers(it.world, it.targetGid);
+      const members = it.world.contacts.filter((c) => ids.includes(c.id));
+      expect(members.some((c) => inVolume(radar, it.world, c.jet.pos, MELD_OPTS))).toBe(false);
+      expect(radar.tracks.size).toBe(0);
+      const before = gradeMeld(it, radar, it.calledRangeNm - 1.5);
+      expect(before.inside).toBe(0);
+      expect(before.cursorOk).toBe(true);
+      expect(before.score).toBe(30);
+
+      // The fix: antenna on the group's elevation angle, scan centred on its azimuth.
+      const lead = members[0];
+      if (!lead) throw new Error("no lead");
+      const los = lineOfSight(it.world, lead.jet.pos);
+      setScan(radar, { elevDeg: los.elDeg, azCenterDeg: los.azDeg });
+      const after = gradeMeld(it, radar, it.calledRangeNm - 1.5);
+      expect(after.inside).toBe(after.members);
+      expect(after.score).toBe(100);
+      // The coverage at the called range brackets the called altitude.
+      expect(after.bottomFt).toBeLessThan(it.calledAltFt);
+      expect(after.topFt).toBeGreaterThan(it.calledAltFt);
+      expect(after.groupAzDeg).toBeGreaterThanOrEqual(after.azLimitsDeg[0]);
+      expect(after.groupAzDeg).toBeLessThanOrEqual(after.azLimitsDeg[1]);
+      // The cursor past the called range, or too far short of it, loses its 30.
+      expect(gradeMeld(it, radar, it.calledRangeNm + 2).cursorOk).toBe(false);
+      expect(gradeMeld(it, radar, it.calledRangeNm - 6).cursorOk).toBe(false);
+      expect(gradeMeld(it, radar, it.calledRangeNm + 2).score).toBe(70);
+    }
+    expect(n).toBeGreaterThan(40);
+    expect([...hows].sort()).toEqual(["azimuth", "both", "elevation"]);
   });
 });

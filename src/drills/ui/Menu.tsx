@@ -336,6 +336,13 @@ export function Menu({
             value={cr.readouts}
             onChange={(v) => setCr({ readouts: v })}
           />
+          <Seg
+            label={t("drills.menu.correlate.meld")}
+            hint={t("drills.menu.correlate.meldHint")}
+            options={onOff}
+            value={cr.meld}
+            onChange={(v) => setCr({ meld: v })}
+          />
           <p className="dr-best-line">{best(correlateSetKey(cr))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("correlate")}>
             {t("drills.menu.start")}
