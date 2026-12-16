@@ -1439,6 +1439,7 @@ export const zhCN = {
       mode: "模式",
       level: "显示",
       best: "最好：{{score}} · 每题 {{time}} 秒",
+      trend: "最近 {{n}} 组：{{scores}}",
       noBest: "此设置下尚未完成任何一组。",
       start: "开始",
       comingLater: "将在后续阶段加入。",

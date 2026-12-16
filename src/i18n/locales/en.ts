@@ -1471,6 +1471,7 @@ export const en = {
       mode: "Mode",
       level: "Display",
       best: "Best: {{score}} · {{time}} s per item",
+      trend: "Last {{n}} sets: {{scores}}",
       noBest: "No set finished yet at these settings.",
       start: "Start",
       comingLater: "Coming in a later phase.",

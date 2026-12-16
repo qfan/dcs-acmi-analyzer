@@ -21,6 +21,7 @@ import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
 import { timelineSetKey } from "./TimelineDrill.tsx";
+import { Trend } from "./Trend.tsx";
 import { WeakSpots } from "./WeakSpots.tsx";
 
 export type DrillId =
@@ -207,9 +208,12 @@ export function Menu({
 
   const best = (key: string) => {
     const b = progress.bests[key];
-    return b
-      ? t("drills.menu.best", { score: b.score, time: b.avgTimeS.toFixed(1) })
-      : t("drills.menu.noBest");
+    return (
+      <>
+        {b ? t("drills.menu.best", { score: b.score, time: b.avgTimeS.toFixed(1) }) : t("drills.menu.noBest")}
+        <Trend scores={progress.history[key]} />
+      </>
+    );
   };
 
   return (

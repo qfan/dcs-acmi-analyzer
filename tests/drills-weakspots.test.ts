@@ -3,7 +3,7 @@ import type { Progress } from "../src/drills/progress.ts";
 import { recordItem } from "../src/drills/progress.ts";
 import { SUBCASE_COUNTS, weakSpots } from "../src/drills/weakSpots.ts";
 
-const empty = (): Progress => ({ bests: {}, boxes: {} });
+const empty = (): Progress => ({ bests: {}, boxes: {}, history: {} });
 const hit = (subCase: number) => ({ score: 100, timeS: 1, subCase, correct: true });
 const miss = (subCase: number) => ({ score: 0, timeS: 1, subCase, correct: false });
 

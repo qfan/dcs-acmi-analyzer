@@ -1477,6 +1477,7 @@ export const fr = {
       mode: "Mode",
       level: "Affichage",
       best: "Record : {{score}} · {{time}} s par question",
+      trend: "{{n}} dernières séries : {{scores}}",
       noBest: "Aucune série terminée avec ces réglages.",
       start: "Commencer",
       comingLater: "Prévu dans une phase ultérieure.",

@@ -205,6 +205,24 @@ kbd {
 .dr-best-line {
   color: var(--d-muted);
   font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Recent set scores: a thin line with the latest set as a dot. */
+.dr-trend polyline {
+  fill: none;
+  stroke: var(--d-accent);
+  stroke-width: 1.5;
+}
+
+.dr-trend circle {
+  fill: var(--d-accent);
+}
+
+.dr-trend .base {
+  stroke: var(--d-border);
 }
 
 .dr-row {

@@ -40,8 +40,8 @@ It has four pages, with an app switcher at the top of each to move between them:
 
   Every drill has difficulty settings, adapts to what you miss, and keeps personal bests. A "weak
   spots" panel at the top of the menu lists what you missed most recently, with a button to
-  practise each. Callsigns,
-  SOP numbers (such as threat range) and the voice are set in dialogs. Settings and progress stay
+  practise each. Next to each best, a small line shows your last 12 set scores at those settings.
+  Callsigns, SOP numbers (such as threat range) and the voice are set in dialogs. Settings and progress stay
   in your browser (`localStorage`). Right and wrong answers are marked with ✓/✗ and line styles,
   not colour alone. The procedures follow community AIC and BVR briefs, written in our own words;
   check them against your own squadron's SOP.

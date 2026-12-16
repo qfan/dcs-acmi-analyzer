@@ -574,6 +574,9 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     sub-cases in Leitner box 1 (missed last time) or 2 (right once since), named in the player's
     words ("Sort: strength 3", "Bullseye: target NE of the bullseye"), each with a Practise button
     that starts its drill. It hides when there is nothing to show.
+  - Set history: `progress.ts` keeps the last 12 set scores per settings key (`history`), and
+    the menu draws them as a small line next to each best (`ui/Trend.tsx`), with the scores in
+    its hover title. It shows from the second set on; older saves load with an empty history.
   - SOP, callsign and voice dialogs, saved in `localStorage` (`bvr-drills.*.v1`).
   - SOP export and import as JSON.
   - English, French and Simplified Chinese UI.

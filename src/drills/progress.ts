@@ -18,27 +18,38 @@ export interface Progress {
   bests: Record<string, Best>;
   /** Leitner box (1 = weakest … 5 = known) per drill sub-case: `${drill}:${subCase}`. */
   boxes: Record<string, number>;
+  /** Scores (0–100) of the last HISTORY_SETS finished sets per settings key, oldest first. */
+  history: Record<string, number[]>;
 }
+
+/** How many recent set scores are kept per settings key, for the trend on the menu. */
+export const HISTORY_SETS = 12;
 
 export function loadProgress(): Progress {
   const v = readKey(KEY) as Partial<Progress> | null;
   const bests: Record<string, Best> = {};
   const boxes: Record<string, number> = {};
+  const history: Record<string, number[]> = {};
   if (v && typeof v === "object") {
     for (const [k, b] of Object.entries(v.bests ?? {}))
       if (b && typeof b.score === "number" && typeof b.avgTimeS === "number")
         bests[k] = { score: b.score, avgTimeS: b.avgTimeS, at: String(b.at ?? "") };
     for (const [k, n] of Object.entries(v.boxes ?? {}))
       if (typeof n === "number" && n >= 1 && n <= 5) boxes[k] = Math.round(n);
+    for (const [k, h] of Object.entries(v.history ?? {})) {
+      if (!Array.isArray(h)) continue;
+      const scores = h.filter((x): x is number => typeof x === "number" && x >= 0 && x <= 100);
+      if (scores.length) history[k] = scores.slice(-HISTORY_SETS);
+    }
   }
-  return { bests, boxes };
+  return { bests, boxes, history };
 }
 
 export const saveProgress = (p: Progress): void => writeKey(KEY, p);
 
 export const resetProgress = (): Progress => {
   writeKey(KEY, null);
-  return { bests: {}, boxes: {} };
+  return { bests: {}, boxes: {}, history: {} };
 };
 
 /** Weight per sub-case 0..n-1: box 1 → 2, box 3 (unseen) → 0.5, box 5 → 0.125. */
@@ -54,6 +65,7 @@ export function recordItem(p: Progress, drill: string, r: ItemResult): void {
 
 /** Records a finished set; returns true when it is a new personal best (higher score, or same score faster). */
 export function recordSet(p: Progress, key: string, s: SetSummary): boolean {
+  p.history[key] = [...(p.history[key] ?? []), s.score].slice(-HISTORY_SETS);
   const old = p.bests[key];
   const better = !old || s.score > old.score || (s.score === old.score && s.avgTimeS < old.avgTimeS);
   if (better) p.bests[key] = { score: s.score, avgTimeS: s.avgTimeS, at: new Date().toISOString() };
