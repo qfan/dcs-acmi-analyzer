@@ -1505,6 +1505,13 @@ export const zhCN = {
         briefing: "先看规则",
         briefingHint: "每题前先显示 sort 规则，目标隐藏，按“就绪”后显示并开始计时。",
       },
+      timeline: {
+        title: "时间线",
+        desc: "针对一个 hot 编组的 BVR 时间线快速卡片，使用你的 SOP 数值：某个距离上该做哪一步（commit、战术距离、meld、发射、crank、防御），以及在给定接近率下到某一步还有几秒。",
+        cards: "卡片",
+        cardsHint: "阶梯：某个距离上该做哪一步。接近率：到某一步还有几秒。混合：约四张卡中有一张接近率卡。",
+        cardKinds: { ladder: "阶梯", closure: "接近率", mixed: "混合" },
+      },
       brevity: {
         title: "简语（Brevity）",
         desc: "简语及其含义，答错的词会更常出现。",
@@ -1525,7 +1532,6 @@ export const zhCN = {
       coming: {
         correlate: "相关与 meld",
         calls: "发出呼叫",
-        timeline: "时间线与决策",
       },
     },
     cockpit: {
@@ -1682,6 +1688,34 @@ export const zhCN = {
         ladder: "LADDER：三个编组沿威胁轴纵向排列。数字是从前导编组到尾随编组的纵深。",
         vic: "VIC：一个编组在前，两个在后，分列轴线两侧。给出纵深和宽度。",
         champagne: "CHAMPAGNE：两个编组在前，分列轴线两侧，一个在后。与 vic 相反。",
+      },
+    },
+    timeline: {
+      seconds: "{{s}} 秒",
+      ladder: "单个编组，hot，{{nm}} nm。",
+      ladderSpiked: "单个编组，hot，{{nm}} nm。你被 spiked。",
+      closure: "编组 {{nm}} nm，hot，接近率 {{kt}} kt。到 {{step}}（{{stepNm}} nm）还有几秒？",
+      closureWhy:
+        "{{kt}} kt 即每分钟 {{perMin}} nm。还剩 {{dist}} nm：{{dist}} ÷ {{perMin}} × 60 = {{s}} 秒。",
+      pickStep: "现在该做时间线上的哪一步？",
+      pickTime: "选择时间。",
+      verdictWrong: "✗ 错误。",
+      events: {
+        commit: "COMMIT",
+        tactical: "战术距离",
+        meld: "MELD",
+        employ: "发射（FOX 3）",
+        crank: "CRANK 并支援导弹",
+        defend: "DEFEND",
+      },
+      why: {
+        commit: "最晚在 {{nm}} nm commit：进入该距离后，对该编组 commit。",
+        tactical: "战术距离为 {{nm}} nm：预期管制员的战术距离呼叫。",
+        meld: "在 {{nm}} nm meld：用自己的雷达找到被呼叫的编组。",
+        employ: "从 {{nm}} nm 开始发射：按 sort 约定发射，然后 crank。",
+        crank:
+          "过了最晚发射距离，导弹已发射：crank 到 {{ata}}° 并支援导弹。在防御距离之外被 spiked 还不是防御的理由。",
+        defend: "最晚在 {{nm}} nm 防御：此时仍被 spiked，立即防御。",
       },
     },
     brevity: {

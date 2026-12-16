@@ -12,13 +12,15 @@ import {
   type PictureDifficulty,
   type SortDifficulty,
   TIME_MODES,
+  type TimelineDifficulty,
 } from "../settings/difficulty.ts";
 import { setKey } from "./CockpitDrill.tsx";
 import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
+import { timelineSetKey } from "./TimelineDrill.tsx";
 
-export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "labels" | "sort" | "brevity";
+export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "labels" | "sort" | "timeline" | "brevity";
 
 function Seg<T extends string | number | boolean>({
   label,
@@ -142,7 +144,7 @@ function CockpitSettings<D extends CockpitDifficulty>({
   );
 }
 
-const COMING = ["correlate", "calls", "timeline"] as const;
+const COMING = ["correlate", "calls"] as const;
 
 export function Menu({
   difficulty,
@@ -180,6 +182,9 @@ export function Menu({
   const setSo = (p: Partial<SortDifficulty>) => setDifficulty({ ...difficulty, sort: { ...so, ...p } });
   const lb = difficulty.labels;
   const setLb = (p: Partial<LabelsDifficulty>) => setDifficulty({ ...difficulty, labels: { ...lb, ...p } });
+  const tl = difficulty.timeline;
+  const setTl = (p: Partial<TimelineDifficulty>) =>
+    setDifficulty({ ...difficulty, timeline: { ...tl, ...p } });
   const onOff = [
     { v: false, label: t("drills.menu.off") },
     { v: true, label: t("drills.menu.on") },
@@ -433,6 +438,25 @@ export function Menu({
           />
           <p className="dr-best-line">{best(sortSetKey(so))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("sort")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.timeline.title")}</h2>
+          <p>{t("drills.menu.timeline.desc")}</p>
+          <Seg
+            label={t("drills.menu.timeline.cards")}
+            hint={t("drills.menu.timeline.cardsHint")}
+            options={(["ladder", "closure", "mixed"] as const).map((v) => ({
+              v,
+              label: t(`drills.menu.timeline.cardKinds.${v}`),
+            }))}
+            value={tl.cards}
+            onChange={(v) => setTl({ cards: v })}
+          />
+          <p className="dr-best-line">{best(timelineSetKey(tl))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("timeline")}>
             {t("drills.menu.start")}
           </button>
         </section>

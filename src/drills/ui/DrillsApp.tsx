@@ -22,6 +22,7 @@ import { LabelsDrill } from "./LabelsDrill.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
 import { PictureDrill } from "./PictureDrill.tsx";
 import { SortDrill } from "./SortDrill.tsx";
+import { TimelineDrill } from "./TimelineDrill.tsx";
 
 /** Fixes values the menus can't produce (hand-edited or older saves). */
 function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
@@ -55,6 +56,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.sort.briefing = d.sort.briefing !== false;
   d.labels.groups = pick(d.labels.groups, ["2", "3", "mixed"], "mixed");
   d.labels.level = pick(d.labels.level, [2, 3], def.labels.level);
+  d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "mixed"], "mixed");
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;
@@ -139,6 +141,7 @@ export function DrillsApp() {
         {running === "picture" && <PictureDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "sort" && <SortDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "labels" && <LabelsDrill ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "timeline" && <TimelineDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
       </main>
       {running === null && <SiteFooter product="drills" className="dr-footer" />}

@@ -1541,6 +1541,14 @@ export const en = {
         briefingHint:
           "Show the sort rules before each item, with the contacts hidden until you press Ready. The clock starts then.",
       },
+      timeline: {
+        title: "Timeline",
+        desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), and seconds until a step at a given closure.",
+        cards: "Cards",
+        cardsHint:
+          "Ladder: which step is due at a range. Closure: seconds until a step. Mixed: about one closure card in four.",
+        cardKinds: { ladder: "Ladder", closure: "Closure", mixed: "Mixed" },
+      },
       brevity: {
         title: "Brevity",
         desc: "Brevity words and their meanings, weighted toward the ones you miss.",
@@ -1561,7 +1569,6 @@ export const en = {
       coming: {
         correlate: "Correlate and meld",
         calls: "Make the call",
-        timeline: "Timeline and decide",
       },
     },
     cockpit: {
@@ -1726,6 +1733,34 @@ export const en = {
           "LADDER: three groups in trail along the threat axis. The number is the depth from the lead to the trail group.",
         vic: "VIC: one group out in front, two behind it split across the axis. Depth and width are given.",
         champagne: "CHAMPAGNE: two groups in front split across the axis, one behind. The reverse of a vic.",
+      },
+    },
+    timeline: {
+      seconds: "{{s}} s",
+      ladder: "Single group, hot, {{nm}} nm.",
+      ladderSpiked: "Single group, hot, {{nm}} nm. You are spiked.",
+      closure: "Group {{nm}} nm, hot, closure {{kt}} kt. Seconds until {{step}} ({{stepNm}} nm)?",
+      closureWhy:
+        "{{kt}} kt is {{perMin}} nm a minute. {{dist}} nm to go: {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Which step of the timeline is due now?",
+      pickTime: "Pick the time.",
+      verdictWrong: "✗ Wrong.",
+      events: {
+        commit: "COMMIT",
+        tactical: "Tactical range",
+        meld: "MELD",
+        employ: "Employ (FOX 3)",
+        crank: "CRANK and support",
+        defend: "DEFEND",
+      },
+      why: {
+        commit: "Commit no later than {{nm}} nm: inside it, commit on the group.",
+        tactical: "Tactical range is {{nm}} nm: expect the controller's tactical range call.",
+        meld: "Meld at {{nm}} nm: get the called group on your own radar.",
+        employ: "Employ from {{nm}} nm: shoot your sort contract, then crank.",
+        crank:
+          "Past the employ-by range your missile is off: crank to {{ata}}° and support it. Being spiked outside the defend range is not yet a reason to defend.",
+        defend: "Defend no later than {{nm}} nm: still spiked here, defend.",
       },
     },
     brevity: {

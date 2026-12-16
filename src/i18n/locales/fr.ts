@@ -1549,6 +1549,14 @@ export const fr = {
         briefingHint:
           "Afficher les règles du sort avant chaque item, contacts masqués jusqu'à Prêt. Le chrono démarre alors.",
       },
+      timeline: {
+        title: "Timeline",
+        desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), et combien de secondes avant une étape à un rapprochement donné.",
+        cards: "Cartes",
+        cardsHint:
+          "Échelle : quelle étape est due à une distance. Rapprochement : secondes avant une étape. Mélangé : environ une carte de rapprochement sur quatre.",
+        cardKinds: { ladder: "Échelle", closure: "Rapprochement", mixed: "Mélangé" },
+      },
       brevity: {
         title: "Brevity",
         desc: "Les mots brevity et leur sens, en insistant sur ceux que vous ratez.",
@@ -1569,7 +1577,6 @@ export const fr = {
       coming: {
         correlate: "Corrélation et meld",
         calls: "Faire l'appel",
-        timeline: "Timeline et décision",
       },
     },
     cockpit: {
@@ -1739,6 +1746,36 @@ export const fr = {
         vic: "VIC : un groupe en avant, deux derrière, écartés de part et d'autre de l'axe. Profondeur et largeur sont données.",
         champagne:
           "CHAMPAGNE : deux groupes en avant, écartés de part et d'autre de l'axe, et un derrière. L'inverse d'un vic.",
+      },
+    },
+    timeline: {
+      seconds: "{{s}} s",
+      ladder: "Un seul groupe, hot, {{nm}} nm.",
+      ladderSpiked: "Un seul groupe, hot, {{nm}} nm. Vous êtes spiked.",
+      closure:
+        "Groupe à {{nm}} nm, hot, rapprochement {{kt}} kt. Combien de secondes avant {{step}} ({{stepNm}} nm) ?",
+      closureWhy:
+        "{{kt}} kt, c'est {{perMin}} nm par minute. Reste {{dist}} nm : {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Quelle étape de la timeline est due maintenant ?",
+      pickTime: "Choisissez le temps.",
+      verdictWrong: "✗ Faux.",
+      events: {
+        commit: "COMMIT",
+        tactical: "Distance tactique",
+        meld: "MELD",
+        employ: "Tir (FOX 3)",
+        crank: "CRANK et soutien",
+        defend: "DEFEND",
+      },
+      why: {
+        commit: "Commit au plus tard à {{nm}} nm : en deçà, engagez le groupe.",
+        tactical:
+          "La distance tactique est de {{nm}} nm : attendez l'appel de distance tactique du contrôleur.",
+        meld: "Meld à {{nm}} nm : prenez le groupe annoncé sur votre propre radar.",
+        employ: "Tir à partir de {{nm}} nm : tirez selon le contrat de sort, puis crank.",
+        crank:
+          "Passé la distance de tir au plus tard, votre missile est parti : crank à {{ata}}° et soutenez-le. Être spiked avant la distance de défense n'est pas encore une raison de défendre.",
+        defend: "Défense au plus tard à {{nm}} nm : toujours spiked ici, défendez.",
       },
     },
     brevity: {

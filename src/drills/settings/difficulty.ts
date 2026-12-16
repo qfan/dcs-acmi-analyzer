@@ -103,6 +103,11 @@ export interface LabelsDifficulty {
   level: 2 | 3;
 }
 
+/** Drill 8, Timeline: which timeline step is due at a range, and closure arithmetic. */
+export interface TimelineDifficulty {
+  cards: "ladder" | "closure" | "mixed";
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
@@ -110,6 +115,7 @@ export interface DrillDifficulty {
   picture: PictureDifficulty;
   sort: SortDifficulty;
   labels: LabelsDifficulty;
+  timeline: TimelineDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
@@ -133,6 +139,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
   sort: { role: "random", cases: "all", timerS: 8, briefing: true },
   labels: { groups: "mixed", level: 3 },
+  timeline: { cards: "mixed" },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

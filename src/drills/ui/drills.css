@@ -520,6 +520,12 @@ kbd {
   font-weight: 600;
 }
 
+/* The explanation under a verdict (Timeline drill) reads as plain text. */
+.dr-why {
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+
 .dr-big {
   font-size: 28px;
   margin: 0;
