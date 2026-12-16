@@ -1594,9 +1594,23 @@ export const zhCN = {
     },
     sort: {
       you: { lead: "你：{{callsign}}，长机", wing: "你：{{callsign}}，僚机" },
+      howTitle: "玩法",
+      how: {
+        situation:
+          "你驾驶双机编队中的一架。编组已 meld：右侧雷达已放大到该编组；下方 SA 页显示另一架战斗机。",
+        shoot: "点击你要射击的每个目标（再点一次取消），然后按“射击”。不射击则选 Hold。",
+        call: "然后选择你的无线电呼叫，或“不呼叫”。",
+        talk: "只有默认约定无法完成 sort 时，另一架才会说话。大多数题目没有呼叫。",
+        clock: "你有 {{s}} 秒。计时在按“就绪”后开始；若有呼叫，则在呼叫结束后开始。",
+      },
+      partner: {
+        left: "{{callsign}} 在你左侧 {{nm}} 海里并排。",
+        right: "{{callsign}} 在你右侧 {{nm}} 海里并排。",
+      },
       rulesTitle: "Sort 约定",
       rules: {
         priorities: "长机取左、前（较近）、高；僚机取右、后（较远）、低。",
+        sides: "左和右指目标在雷达上的左右顺序。两架飞机看到的顺序相同，与另一架在哪一侧无关。",
         azimuth: "方位优先。Strength 2 且可按方位分开：无需呼叫。",
         range:
           '方位分不开：长机呼叫 "sort range"，僚机回答 "sorted trail"。方位和距离都相同：按高度 sort（"sort altitude"、"sorted low"）。',

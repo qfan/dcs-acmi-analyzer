@@ -1631,9 +1631,25 @@ export const en = {
     },
     sort: {
       you: { lead: "You: {{callsign}}, lead", wing: "You: {{callsign}}, wing" },
+      howTitle: "How to play",
+      how: {
+        situation:
+          "You fly one jet of a two-ship. The group is already melded: the radar (right) is zoomed in on it; the SA page (bottom) shows the other fighter.",
+        shoot:
+          "Click each contact you would shoot (click again to drop it), then Shoot. Hold if you shoot none.",
+        call: "Then pick what you say on the radio, or No call.",
+        talk: "The other fighter speaks only when the default contract doesn't settle the sort. Most items are silent.",
+        clock: "You have {{s}} s. The clock starts at Ready, or when the other fighter's call ends.",
+      },
+      partner: {
+        left: "{{callsign}} is {{nm}} nm abeam on your left.",
+        right: "{{callsign}} is {{nm}} nm abeam on your right.",
+      },
       rulesTitle: "The sort contract",
       rules: {
         priorities: "Lead sorts left, lead (nearer), high. Wing sorts right, trail (farther), low.",
+        sides:
+          "Left and right mean the contacts' order across the radar. It's the same from both jets, whichever side the other fighter flies.",
         azimuth: "Azimuth first. Strength 2 and sortable in azimuth: no call.",
         range:
           'Not sortable in azimuth: lead calls "sort range", wing answers "sorted trail". Same azimuth and range: sort by altitude ("sort altitude", "sorted low").',

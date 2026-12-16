@@ -118,8 +118,13 @@ export interface SortItem {
   partnerCall: CallScript | null;
   /** Centre of the group, for the expanded radar view. */
   centre: { azDeg: number; rangeNm: number };
+  /** Where the other fighter flies: abeam, on this side of ownship, this far out. */
+  partner: { side: "left" | "right"; abeamNm: number };
   subCase: number;
 }
+
+/** Id of the other fighter in the item's world (a friendly contact, never on the radar answer). */
+export const PARTNER_ID = "partner";
 
 let callId = 1;
 
@@ -241,6 +246,23 @@ export function makeSortItem(
     });
   }
   // "Single" is a real single contact; "sees 1" is a pair of which the player's radar sees one.
+  // The other fighter: line abreast in combat spread, on either side. Left and right in the sort
+  // contract are the contacts' order across the scope, the same from both jets, so this side
+  // never changes the answer.
+  const partner = {
+    side: rng() < 0.5 ? ("left" as const) : ("right" as const),
+    abeamNm: Math.round(between(rng, 1, 2) * 2) / 2,
+  };
+  const pPos = fromPolar({ x: 0, y: 0 }, ownHdg + (partner.side === "left" ? -90 : 90), partner.abeamNm);
+  addContact(world, {
+    id: PARTNER_ID,
+    role: "friend",
+    x: pPos.x,
+    y: pPos.y,
+    altFt: ownAltFt,
+    hdgDeg: ownHdg,
+    mach: 0.9,
+  });
   let hiddenIds: string[] = [];
   let seen = contacts;
   if (sortCase === "single") {
@@ -270,6 +292,7 @@ export function makeSortItem(
     hiddenIds,
     partnerCall: partnerSaid ? partnerCall(names, role, partnerSaid, seen[0]?.altFt ?? baseAlt) : null,
     centre,
+    partner,
     subCase,
   };
 }

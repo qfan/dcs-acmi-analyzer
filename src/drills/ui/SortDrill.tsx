@@ -15,6 +15,7 @@ import {
   elementCallsign,
   gradeSort,
   makeSortItem,
+  PARTNER_ID,
   SORT_CASES,
   SORT_COMMS,
   type SortComm,
@@ -42,17 +43,19 @@ interface Run {
   radar: RadarState;
   win: ScopeWindow;
   picks: string[];
-  startedAt: number;
+  /** When the clock started: after Ready and after the other fighter's call; null until then. */
+  startedAt: number | null;
 }
 
 export const sortSetKey = (s: SortDifficulty): string => `sort:${s.role}:${s.cases}:T${s.timerS}`;
 
-const RULES_BASIC = ["priorities", "azimuth", "range"] as const;
+const RULES_BASIC = ["priorities", "sides", "azimuth", "range"] as const;
 const RULES_ALL = ["single", "strength3", "disagree"] as const;
 
+/** Contacts on your radar: the group, less any your radar doesn't see. */
 function tracksOf(run: Run): DisplayTrack[] {
   return run.item.world.contacts
-    .filter((c) => !run.item.hiddenIds.includes(c.id))
+    .filter((c) => c.role === "hostile" && !run.item.hiddenIds.includes(c.id))
     .map((c) => ({
       id: c.id,
       pos: { ...c.jet.pos },
@@ -61,6 +64,23 @@ function tracksOf(run: Run): DisplayTrack[] {
       hostile: false,
       friendly: false,
     }));
+}
+
+/** The other fighter, for the SA page. */
+function partnerTrack(run: Run): DisplayTrack[] {
+  const p = run.item.world.contacts.find((c) => c.id === PARTNER_ID);
+  return p
+    ? [
+        {
+          id: p.id,
+          pos: { ...p.jet.pos },
+          hdgDeg: hdgDeg(p.jet),
+          source: "datalink",
+          hostile: false,
+          friendly: true,
+        },
+      ]
+    : [];
 }
 
 export function SortDrill({
@@ -95,15 +115,25 @@ export function SortDrill({
   /** Shows the contacts, plays the other fighter's call and starts the clock. */
   const go = useCallback(
     (run: Run) => {
-      run.startedAt = performance.now();
       phaseRef.current = "answer";
       setPhase("answer");
-      if (run.item.partnerCall)
-        dc.voice.play(run.item.partnerCall, {
-          rate: dc.voiceSettings.rate,
-          volume: dc.voiceSettings.volume,
-          radioFx: dc.voiceSettings.radioFx,
-        });
+      if (!run.item.partnerCall) {
+        run.startedAt = performance.now();
+        return;
+      }
+      // The clock waits for the other fighter's call: you can't sort before you've heard it.
+      run.startedAt = null;
+      const pb = dc.voice.play(run.item.partnerCall, {
+        rate: dc.voiceSettings.rate,
+        volume: dc.voiceSettings.volume,
+        radioFx: dc.voiceSettings.radioFx,
+      });
+      void pb.ended.then(() => {
+        if (runRef.current === run && run.startedAt === null) {
+          run.startedAt = performance.now();
+          setTick((x) => x + 1);
+        }
+      });
     },
     [dc],
   );
@@ -126,7 +156,7 @@ export function SortDrill({
         radar,
         win: { azLo: azDeg - 9, azHi: azDeg + 9, rLo: rangeNm - 7, rHi: rangeNm + 7 },
         picks: [],
-        startedAt: performance.now(),
+        startedAt: null,
       };
       runRef.current = run;
       // The run lives in a ref: re-render even when no state below changes (first item, no timer).
@@ -157,7 +187,7 @@ export function SortDrill({
       const run = runRef.current;
       if (!run || phaseRef.current !== "answer") return;
       dc.voice.stopAll();
-      const timeS = (performance.now() - run.startedAt) / 1000;
+      const timeS = run.startedAt === null ? 0 : (performance.now() - run.startedAt) / 1000;
       const tooSlow = timedOut || (d.timerS > 0 && timeS > d.timerS);
       const g = gradeSort(run.item, run.picks, comm, tooSlow);
       const r: ItemResult = { score: g.score, timeS, subCase: run.item.subCase, correct: g.correct };
@@ -214,7 +244,8 @@ export function SortDrill({
       const ph = phaseRef.current;
       if (ph === "answer") {
         if (d.timerS > 0) setNow(tNow);
-        if (d.timerS > 0 && (tNow - run.startedAt) / 1000 > d.timerS) finish(null, true);
+        if (d.timerS > 0 && run.startedAt !== null && (tNow - run.startedAt) / 1000 > d.timerS)
+          finish(null, true);
       }
       // While the rules are up the scope stays empty, so reading them isn't free look time.
       const tracks = ph === "brief" ? [] : tracksOf(run);
@@ -242,7 +273,7 @@ export function SortDrill({
             world: run.item.world,
             radar: run.radar,
             radarOpts: RADAR_OPTS,
-            tracks,
+            tracks: [...tracks, ...partnerTrack(run)],
             view: {
               center: "own",
               orientation: "heading",
@@ -336,7 +367,12 @@ export function SortDrill({
   const total = results.length;
   const sumScore = results.reduce((s, r) => s + r.score, 0);
   const s = run?.item.situation;
-  const left = run && d.timerS > 0 ? Math.max(0, d.timerS - (now - run.startedAt) / 1000) : null;
+  const left =
+    run && d.timerS > 0
+      ? run.startedAt === null
+        ? d.timerS
+        : Math.max(0, d.timerS - (now - run.startedAt) / 1000)
+      : null;
   const commLabel = (c: SortComm) => (c === "NONE" ? t("drills.sort.noComm") : c);
 
   let feedback: string[] = [];
@@ -374,7 +410,13 @@ export function SortDrill({
           </div>
           {s && (
             <p className="dr-sort-role">
-              {t(`drills.sort.you.${s.role}`, { callsign: elementCallsign(dc.names.flight, s.role) })}
+              <span>
+                {t(`drills.sort.you.${s.role}`, { callsign: elementCallsign(dc.names.flight, s.role) })}{" "}
+                {t(`drills.sort.partner.${run.item.partner.side}`, {
+                  callsign: elementCallsign(dc.names.flight, s.role === "lead" ? "wing" : "lead"),
+                  nm: run.item.partner.abeamNm,
+                })}
+              </span>
               {left !== null && phase === "answer" && (
                 <span className={left < 2 ? "dr-timer low" : "dr-timer"}>{left.toFixed(1)} s</span>
               )}
@@ -382,6 +424,15 @@ export function SortDrill({
           )}
           {phase === "brief" && (
             <div className="dr-rules">
+              <p className="dr-prompt">{t("drills.sort.howTitle")}</p>
+              <ol>
+                <li>{t("drills.sort.how.situation")}</li>
+                <li>{t("drills.sort.how.shoot")}</li>
+                <li>{t("drills.sort.how.call")}</li>
+                <li>{t("drills.sort.how.talk")}</li>
+                {d.timerS > 0 && <li>{t("drills.sort.how.clock", { s: d.timerS })}</li>}
+              </ol>
+              <hr />
               <p className="dr-prompt">{t("drills.sort.rulesTitle")}</p>
               <ul>
                 {RULES_BASIC.map((k) => (
@@ -390,6 +441,9 @@ export function SortDrill({
                 {d.cases === "all" && RULES_ALL.map((k) => <li key={k}>{t(`drills.sort.rules.${k}`)}</li>)}
               </ul>
             </div>
+          )}
+          {phase === "answer" && run?.item.partnerCall && run.startedAt === null && (
+            <p className="dr-status">{t("drills.cockpit.listening")}</p>
           )}
           {phase !== "brief" && run?.item.partnerCall && (
             <div className="dr-subs">

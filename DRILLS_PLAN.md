@@ -499,7 +499,11 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
   - One melded group on the radar in an expanded (EXP) window, your role (lead / wing / either)
     and sometimes the other fighter's call (spoken and shown).
   - "Rules first" (on by default): the sort contract shows before each item with the scopes empty;
-    Ready shows the contacts, plays the other fighter's call and starts the clock.
+    Ready shows the contacts and plays the other fighter's call; the clock starts when that call
+    ends (at once when there is none). The card has a "How to play" part, then the contract.
+  - The other fighter flies 1–2 nm abeam on a random side, shown on the SA page and in the role
+    line. Left and right in the contract are the contacts' order on the scope, so the side never
+    changes the answer.
   - Answer: click the contacts you shoot (or Hold), then pick the call. Shots 60, call 40; over the
     time limit (off / 8 s / 5 s) scores nothing. 12 items a set.
   - Cases: azimuth, range, altitude (basic); single contact, strength 3, "sees 2" and "sees 1"

@@ -1640,10 +1640,26 @@ export const fr = {
     },
     sort: {
       you: { lead: "Vous : {{callsign}}, leader", wing: "Vous : {{callsign}}, ailier" },
+      howTitle: "Comment jouer",
+      how: {
+        situation:
+          "Vous pilotez un des deux avions d'une patrouille. Le groupe est déjà meldé : le radar (à droite) est zoomé dessus ; la page SA (en bas) montre l'autre chasseur.",
+        shoot:
+          "Cliquez chaque contact sur lequel vous tireriez (recliquez pour l'enlever), puis Tirer. Hold si vous ne tirez pas.",
+        call: "Puis choisissez ce que vous dites à la radio, ou Pas d'appel.",
+        talk: "L'autre chasseur ne parle que si le contrat par défaut ne suffit pas. La plupart des items sont silencieux.",
+        clock: "Vous avez {{s}} s. Le chrono démarre à Prêt, ou à la fin de l'appel de l'autre chasseur.",
+      },
+      partner: {
+        left: "{{callsign}} est à {{nm}} nm par le travers, à votre gauche.",
+        right: "{{callsign}} est à {{nm}} nm par le travers, à votre droite.",
+      },
       rulesTitle: "Le contrat de sort",
       rules: {
         priorities:
           "Le leader prend gauche, tête (le plus proche), haut. L'ailier prend droite, queue (le plus loin), bas.",
+        sides:
+          "Gauche et droite désignent l'ordre des contacts sur le radar. Il est le même vu des deux avions, quel que soit le côté de l'autre chasseur.",
         azimuth: "L'azimut d'abord. Strength 2 et séparables en azimut : aucun appel.",
         range:
           "Non séparables en azimut : le leader annonce « sort range », l'ailier répond « sorted trail ». Même azimut et même distance : sort en altitude (« sort altitude », « sorted low »).",
