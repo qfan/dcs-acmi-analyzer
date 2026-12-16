@@ -28,6 +28,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
     c.timeMode = pick(c.timeMode, ["frozen", "freezeAfterCall", "realtime", "traffic"], "frozen");
     c.timeScale = pick(c.timeScale, [0.5, 1], 1);
     c.leadIn = pick(c.leadIn, ["random", "ready", "none"], "random");
+    c.callsPerPicture = pick(c.callsPerPicture, [1, 2, 3, 4], 1);
     c.distractors = pick(c.distractors, [0, 1, 2], 1);
     c.controllerDelayS = Math.max(0, Math.min(15, c.controllerDelayS));
   }

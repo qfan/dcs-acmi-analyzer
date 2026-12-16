@@ -4,7 +4,8 @@ import { cacheKey, nameWords, numberWords, spokenWords, subtitle } from "../src/
 import { BREVITY, termsForTier } from "../src/drills/content/brevity.ts";
 import { makeBraaItem } from "../src/drills/gen/braa.ts";
 import { makeBullseyeItem } from "../src/drills/gen/bullseye.ts";
-import { makeMixedItem } from "../src/drills/gen/mixed.ts";
+import { nextCallInPicture } from "../src/drills/gen/followUp.ts";
+import { type MixedItem, makeMixedItem } from "../src/drills/gen/mixed.ts";
 import { gradeBraa, gradeBullseyePlot, gradeBullseyeReverse } from "../src/drills/grade.ts";
 import { recordItem, subCaseWeights } from "../src/drills/progress.ts";
 import { pointScore, summarize } from "../src/drills/scoring.ts";
@@ -12,7 +13,7 @@ import { DEFAULT_DIFFICULTY } from "../src/drills/settings/difficulty.ts";
 import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
 import { mergeDefaults } from "../src/drills/settings/store.ts";
-import { setKey } from "../src/drills/ui/CockpitDrill.tsx";
+import { itemsPerSet, setKey } from "../src/drills/ui/CockpitDrill.tsx";
 import { groupMembers, hostileGroupIds, nameGroup } from "../src/drills/world/controller.ts";
 import {
   aspectCall,
@@ -490,5 +491,104 @@ describe("drills: mixed calls", () => {
     const d = { ...DEFAULT_DIFFICULTY, mixed: mixedD(70) };
     expect(setKey("mixed", d)).toBe("mixed:70:L3:flat:frozen");
     expect(setKey("mixed", { ...d, mixed: mixedD(30) })).not.toBe(setKey("mixed", d));
+  });
+});
+
+describe("drills: several calls on one picture", () => {
+  const withCalls = <T extends { distractors: number }>(d: T, n: 1 | 2 | 3 | 4) => ({
+    ...d,
+    callsPerPicture: n,
+    distractors: d.distractors + n - 1,
+  });
+
+  function runPicture(kind: "bullseye" | "braa" | "mixed", seed: number, n: 1 | 2 | 3 | 4) {
+    const base =
+      kind === "bullseye"
+        ? withCalls(DEFAULT_DIFFICULTY.bullseye, n)
+        : kind === "braa"
+          ? withCalls(DEFAULT_DIFFICULTY.braa, n)
+          : withCalls(DEFAULT_DIFFICULTY.mixed, n);
+    let cur: MixedItem =
+      kind === "bullseye"
+        ? { kind, item: makeBullseyeItem(seed, base as typeof DEFAULT_DIFFICULTY.bullseye, NAMES, SOP) }
+        : kind === "braa"
+          ? { kind, item: makeBraaItem(seed, base as typeof DEFAULT_DIFFICULTY.braa, NAMES, SOP) }
+          : makeMixedItem(seed, base as typeof DEFAULT_DIFFICULTY.mixed, NAMES, SOP);
+    const items = [cur];
+    const called = [cur.item.targetGid];
+    for (let k = 1; k < n; k++) {
+      const next = nextCallInPicture(
+        cur,
+        called,
+        kind,
+        seed + k,
+        { ...base, distractors: 1 },
+        NAMES,
+        SOP,
+        50,
+      );
+      if (!next) break;
+      items.push(next);
+      called.push(next.item.targetGid);
+      cur = next;
+    }
+    return items;
+  }
+
+  it("calls a different group each time, on the same world", () => {
+    for (const kind of ["bullseye", "braa", "mixed"] as const) {
+      let full = 0;
+      for (const seed of SEEDS) {
+        const items = runPicture(kind, seed, 3);
+        if (items.length === 3) full++;
+        const gids = items.map((i) => i.item.targetGid);
+        expect(new Set(gids).size).toBe(gids.length);
+        for (const i of items) expect(i.item.world).toBe(items[0]?.item.world);
+      }
+      // Almost every picture has room for all its calls.
+      expect(full / SEEDS.length).toBeGreaterThan(0.9);
+    }
+  });
+
+  it("keeps ownship and the bullseye still in the frozen mode", () => {
+    const items = runPicture("bullseye", 31, 4);
+    const own0 = items[0]?.item.snap.pos.get("own");
+    for (const i of items) expect(i.item.snap.pos.get("own")).toEqual(own0);
+  });
+
+  it("mixed follow-ups use the call that fits each group's range", () => {
+    const threat = SOP.threatRangeType1Nm;
+    for (const seed of SEEDS) {
+      for (const m of runPicture("mixed", seed, 4).slice(1)) {
+        const own = m.item.snap.pos.get("own");
+        if (!own) throw new Error("no ownship");
+        const g = groupView(groupMembers(m.item.world, m.item.targetGid), m.item.snap);
+        const r = polarOf(own, g.pos).rangeNm;
+        if (m.kind === "braa") expect(r).toBeLessThan(threat);
+        else expect(r).toBeGreaterThan(threat);
+      }
+    }
+  });
+
+  it("BRAA follow-ups stay in front of the nose, where the radar can find them", () => {
+    for (const seed of SEEDS) {
+      for (const m of runPicture("braa", seed, 4)) {
+        const own = m.item.snap.pos.get("own");
+        if (!own) throw new Error("no ownship");
+        const g = groupView(groupMembers(m.item.world, m.item.targetGid), m.item.snap);
+        const off = polarOf(own, g.pos).bearingDeg - (m.item.snap.hdgDeg.get("own") ?? 0);
+        expect(Math.abs(((off + 540) % 360) - 180)).toBeLessThanOrEqual(61);
+      }
+    }
+  });
+
+  it("sizes sets so pictures come out whole and keys bests by calls per picture", () => {
+    expect(itemsPerSet(1)).toBe(10);
+    expect(itemsPerSet(2)).toBe(10);
+    expect(itemsPerSet(3)).toBe(12);
+    expect(itemsPerSet(4)).toBe(12);
+    const d = { ...DEFAULT_DIFFICULTY, braa: { ...DEFAULT_DIFFICULTY.braa, callsPerPicture: 3 as const } };
+    expect(setKey("braa", d)).toBe("braa:braa:flat:frozen:x3");
+    expect(setKey("braa", DEFAULT_DIFFICULTY)).toBe("braa:braa:flat:frozen");
   });
 });

@@ -120,6 +120,13 @@ function CockpitSettings<D extends CockpitDifficulty>({
         </>
       )}
       <Seg
+        label={t("drills.menu.perPicture")}
+        hint={t("drills.menu.perPictureHint")}
+        options={([1, 2, 3, 4] as const).map((n) => ({ v: n, label: String(n) }))}
+        value={d.callsPerPicture}
+        onChange={(v) => set({ callsPerPicture: v } as Partial<D>)}
+      />
+      <Seg
         label={t("drills.menu.distractors")}
         options={[0, 1, 2].map((n) => ({ v: n as 0 | 1 | 2, label: String(n) }))}
         value={d.distractors}

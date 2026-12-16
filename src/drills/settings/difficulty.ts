@@ -38,8 +38,13 @@ export interface CockpitDifficulty {
   datalink: boolean;
   /** Seconds the controller's picture is old when the call starts (moving modes only). */
   controllerDelayS: number;
-  /** Extra hostile groups that are not the called one. */
-  distractors: 0 | 1 | 2;
+  /** Extra hostile groups that are never called (0–2 in the menu). */
+  distractors: number;
+  /**
+   * Calls on one picture before the next: ownship, bullseye and groups stay, and the controller
+   * calls another group each time. 1 = a new picture every call.
+   */
+  callsPerPicture: 1 | 2 | 3 | 4;
 }
 
 export interface BullseyeDifficulty extends CockpitDifficulty {
@@ -83,6 +88,7 @@ const COCKPIT_DEFAULTS: CockpitDifficulty = {
   datalink: false,
   controllerDelayS: 4,
   distractors: 1,
+  callsPerPicture: 1,
 };
 
 export const DEFAULT_DIFFICULTY: DrillDifficulty = {

@@ -1467,6 +1467,9 @@ export const fr = {
       azLimitsHint: "Oui : seule la largeur de balayage est affichée. Non : tout le ±70° est affiché.",
       instantScan: "Balayage instantané",
       instantScanHint: "Oui : les contacts apparaissent aussitôt, sans attendre le passage du B-sweep.",
+      perPicture: "Appels par situation",
+      perPictureHint:
+        "Nombre d'appels sur une même situation avant d'en changer. L'avion, le bullseye et les groupes restent ; le contrôleur appelle un autre groupe à chaque fois. 1 = une nouvelle situation à chaque appel.",
       distractors: "Autres groupes",
       mode: "Mode",
       level: "Affichage",
@@ -1545,6 +1548,8 @@ export const fr = {
       standBy: "Nouvelle situation. Attendez l'appel…",
       standByReady: "Nouvelle situation. Lisez-la, puis appuyez sur Prêt (Entrée) pour l'appel.",
       ready: "Prêt",
+      newPicture: "Nouvelle situation · appel {{k}} sur {{n}}",
+      samePicture: "Même situation · appel {{k}} sur {{n}}",
       listening: "Écoute…",
       promptPlace: "Cliquez sur le groupe sur la page SA.",
       promptTrack: "Sa route ?",

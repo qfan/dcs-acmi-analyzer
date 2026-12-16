@@ -21,7 +21,8 @@ import {
 import { type DisplayTrack, displayTracks } from "../cockpit/tracks.ts";
 import { type BraaItem, makeBraaItem } from "../gen/braa.ts";
 import { type BullseyeItem, makeBullseyeItem } from "../gen/bullseye.ts";
-import { makeMixedItem } from "../gen/mixed.ts";
+import { extraGroupsFor, nextCallInPicture } from "../gen/followUp.ts";
+import { type MixedItem, makeMixedItem } from "../gen/mixed.ts";
 import { type Graded, gradeBraa, gradeBullseyePlot, gradeBullseyeReverse } from "../grade.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
@@ -45,7 +46,8 @@ import {
 import { stepWorld, takeSnapshot, WORLD_DT } from "../world/world.ts";
 import type { DrillContext } from "./context.ts";
 
-export const ITEMS_PER_SET = 10;
+/** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
+export const itemsPerSet = (callsPerPicture: number): number => (callsPerPicture >= 3 ? 12 : 10);
 const ANSWER_TIMEOUT_S = 60;
 
 export type CockpitKind = "bullseye" | "braa" | "mixed";
@@ -59,6 +61,9 @@ type Step = "place" | "track" | "reverse" | "designate" | "find" | "aspect" | "n
 
 interface Run {
   index: number;
+  /** Which call this is on the current picture (0 = a new picture), and the groups called so far. */
+  picture: number;
+  called: string[];
   kind: ItemKind;
   item: BullseyeItem | BraaItem;
   radar: RadarState;
@@ -137,13 +142,20 @@ function tracksFor(run: Run, datalink: boolean, reverse: boolean): DisplayTrack[
   return tracks;
 }
 /** Personal-best key: one per drill and the settings that change how hard it is. */
-export function setKey(kind: CockpitKind, dd: DrillContext["difficulty"]): string {
+function baseSetKey(kind: CockpitKind, dd: DrillContext["difficulty"]): string {
   if (kind === "bullseye")
     return `bullseye:${dd.bullseye.mode}:L${dd.bullseye.level}:${dd.bullseye.timeMode}`;
   if (kind === "braa")
     return `braa:${dd.braa.mode}:${dd.braa.elevationCoverage ? "elev" : "flat"}:${dd.braa.timeMode}`;
   const m = dd.mixed;
   return `mixed:${m.bullseyePct}:L${m.level}:${m.elevationCoverage ? "elev" : "flat"}:${m.timeMode}`;
+}
+
+/** Personal-best key, with the calls per picture when more than one. */
+export function setKey(kind: CockpitKind, dd: DrillContext["difficulty"]): string {
+  const n = dd[kind].callsPerPicture;
+  const aspectOnly = kind === "braa" && dd.braa.mode === "aspect";
+  return n > 1 && !aspectOnly ? `${baseSetKey(kind, dd)}:x${n}` : baseSetKey(kind, dd);
 }
 
 export function CockpitDrill({
@@ -167,6 +179,9 @@ export function CockpitDrill({
   const aspectMode = kind === "braa" && dc.difficulty.braa.mode === "aspect";
   const reverseMode = kind === "bullseye" && dc.difficulty.bullseye.mode === "reverse";
   const ropts = useMemo(() => radarOpts(d, aspectMode), [d, aspectMode]);
+  // Aspect-only items have no call, so each is its own picture.
+  const perPicture = aspectMode ? 1 : d.callsPerPicture;
+  const ITEMS_PER_SET = itemsPerSet(perPicture);
   const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
 
   const saRef = useRef<HTMLCanvasElement>(null);
@@ -197,13 +212,32 @@ export function CockpitDrill({
       const token = ++tokenRef.current;
       dc.voice.stopAll();
       const seed = baseSeed + index * 7919;
-      const made: { kind: ItemKind; item: BullseyeItem | BraaItem } =
-        kind === "bullseye"
+      const prev = runRef.current;
+      // Another call on the same picture, while it has calls left and an uncalled group suits. A set
+      // always opens on a new picture.
+      const follow =
+        prev && index > 0 && prev.picture + 1 < perPicture
+          ? nextCallInPicture(
+              { kind: prev.kind, item: prev.item } as MixedItem,
+              prev.called,
+              kind,
+              seed,
+              d,
+              dc.names,
+              dc.sop,
+              dc.difficulty.mixed.bullseyePct,
+            )
+          : null;
+      // A new picture holds a group for each of its calls, plus the uncalled ones.
+      const gd = { ...d, distractors: extraGroupsFor({ ...d, callsPerPicture: perPicture as 1 }) };
+      const made: { kind: ItemKind; item: BullseyeItem | BraaItem } = follow
+        ? follow
+        : kind === "bullseye"
           ? {
               kind,
               item: makeBullseyeItem(
                 seed,
-                dc.difficulty.bullseye,
+                { ...dc.difficulty.bullseye, distractors: gd.distractors },
                 dc.names,
                 dc.sop,
                 subCaseWeights(progress, "bullseye", 8),
@@ -214,26 +248,28 @@ export function CockpitDrill({
                 kind,
                 item: makeBraaItem(
                   seed,
-                  dc.difficulty.braa,
+                  { ...dc.difficulty.braa, distractors: gd.distractors },
                   dc.names,
                   dc.sop,
                   subCaseWeights(progress, "braa", 4),
                 ),
               }
-            : makeMixedItem(seed, dc.difficulty.mixed, dc.names, dc.sop, {
+            : makeMixedItem(seed, { ...dc.difficulty.mixed, distractors: gd.distractors }, dc.names, dc.sop, {
                 bullseye: subCaseWeights(progress, "bullseye", 8),
                 braa: subCaseWeights(progress, "braa", 4),
               });
       const item = made.item;
-      const prev = runRef.current;
       const radar = prev?.radar ?? makeRadar();
-      radar.tracks.clear();
+      // Same picture: the radar keeps what it has built up.
+      if (!follow) radar.tracks.clear();
       radar.lsId = null;
       if (!prev && kind === "bullseye") setScan(radar, { azWidthDeg: 140, bars: 4 });
       if (!prev && mixed) setScan(radar, { azWidthDeg: 80, bars: 4 });
       if (!prev) radar.rangeScaleNm = kind === "braa" ? 40 : 80;
       const run: Run = {
         index,
+        picture: follow && prev ? prev.picture + 1 : 0,
+        called: follow && prev ? [...prev.called, item.targetGid] : [item.targetGid],
         kind: made.kind,
         item,
         radar,
@@ -264,8 +300,9 @@ export function CockpitDrill({
       const firstStep: Step = mixed ? "find" : kind === "bullseye" ? "place" : "designate";
       setGraded(null);
       setRevInput({ b: "", r: "" });
-      setSubs(showSubsLive ? item.calls.map(subtitle) : []);
-      if (item.calls.length === 0) {
+      // Reverse mode reads out a shown group: no call, which would speak the answer.
+      setSubs(showSubsLive && !reverseMode ? item.calls.map(subtitle) : []);
+      if (item.calls.length === 0 || reverseMode) {
         run.ownCallEndedAt = performance.now();
         setPhase("answer");
         setStep(reverseMode ? "reverse" : aspectMode ? "aspect" : firstStep);
@@ -304,7 +341,7 @@ export function CockpitDrill({
         window.setTimeout(begin, (lo + Math.random() * (hi - lo)) * 1000);
       }
     },
-    [baseSeed, kind, mixed, d.leadIn, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
+    [baseSeed, kind, mixed, d, perPicture, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -337,12 +374,12 @@ export function CockpitDrill({
         ...extraMarkers,
       ];
       setGraded(g);
-      setSubs(run.item.calls.map(subtitle));
+      if (!reverseMode) setSubs(run.item.calls.map(subtitle));
       setResults((rs) => [...rs, r]);
       setPhase("feedback");
       setStep("none");
     },
-    [dc, progress, d.timeMode],
+    [dc, progress, d.timeMode, reverseMode],
   );
 
   const next = useCallback(() => {
@@ -360,7 +397,7 @@ export function CockpitDrill({
       return;
     }
     startItem(run.index + 1);
-  }, [kind, dc, progress, startItem]);
+  }, [kind, dc, progress, startItem, ITEMS_PER_SET]);
 
   const placeAnswer = useCallback(
     (point: V3, trackId: string | null) => {
@@ -468,7 +505,8 @@ export function CockpitDrill({
 
   const sayAgain = useCallback(() => {
     const run = runRef.current;
-    if (!run || phaseRef.current !== "answer") return;
+    // Reverse mode has no call: a repeat would speak the answer.
+    if (!run || reverseMode || phaseRef.current !== "answer") return;
     const own = run.item.ownCall;
     if (!own) return;
     run.repeats++;
@@ -479,7 +517,7 @@ export function CockpitDrill({
       volume: dc.voiceSettings.volume,
       radioFx: dc.voiceSettings.radioFx,
     });
-  }, [dc]);
+  }, [dc, reverseMode]);
 
   const answering = phase === "call" || phase === "answer";
 
@@ -876,6 +914,14 @@ export function CockpitDrill({
               {total > 0 && ` · ${Math.round(sumScore / total)}`}
             </span>
           </div>
+          {perPicture > 1 && run && (
+            <p className="dr-status">
+              {t(run.picture === 0 ? "drills.cockpit.newPicture" : "drills.cockpit.samePicture", {
+                k: run.picture + 1,
+                n: perPicture,
+              })}
+            </p>
+          )}
           {phase === "lead" && (
             <p className="dr-status">
               {t(d.leadIn === "ready" ? "drills.cockpit.standByReady" : "drills.cockpit.standBy")}
@@ -949,7 +995,7 @@ export function CockpitDrill({
             </div>
           )}
           <div className="dr-panel-foot">
-            {answering && run?.item.ownCall && (
+            {answering && !reverseMode && run?.item.ownCall && (
               <button
                 type="button"
                 onClick={sayAgain}

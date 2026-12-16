@@ -1429,6 +1429,9 @@ export const zhCN = {
       azLimitsHint: "开：只显示扫描宽度内的目标。关：显示整个 ±70°。",
       instantScan: "即时扫描",
       instantScanHint: "开：目标立即显示，不等 B 扫描线扫过。",
+      perPicture: "每个态势的呼叫数",
+      perPictureHint:
+        "同一态势下连续呼叫几次再换新态势。本机、bullseye 和各编组保持不变，管制员每次呼叫不同的编组。1 = 每次呼叫都换新态势。",
       distractors: "其他编组",
       mode: "模式",
       level: "显示",
@@ -1503,6 +1506,8 @@ export const zhCN = {
       standBy: "新态势。等待呼叫…",
       standByReady: "新态势。看清后按“就绪”（Enter）开始呼叫。",
       ready: "就绪",
+      newPicture: "新态势 · 第 {{k}}/{{n}} 次呼叫",
+      samePicture: "同一态势 · 第 {{k}}/{{n}} 次呼叫",
       listening: "收听中…",
       promptPlace: "在 SA 页上点击该编组。",
       promptTrack: "它的航迹？",

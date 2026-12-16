@@ -478,6 +478,10 @@ Phase 0+1 is built: `drills.html` and `src/drills/`, with tests in `tests/drills
     bullseye calls outside it.
   - One neutral prompt ("find the called group"), so the player tells the call type from the call.
   - Clicking empty space on a threat item counts as a miss.
+- **Calls per picture (all cockpit drills):** 1–4 calls on one picture before a new one.
+  - Ownship, bullseye and groups stay; each call is about a group not called yet.
+  - Sets grow to 12 calls at 3–4 per picture so pictures come out whole.
+  - In Mixed, each follow-up draws its kind by the ratio and picks a group whose range fits it.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
 - **Shared:**
   - All four time modes; difficulty switches for elevation coverage, azimuth limits, instant scan,

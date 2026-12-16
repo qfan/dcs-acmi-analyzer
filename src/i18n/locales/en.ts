@@ -1461,6 +1461,9 @@ export const en = {
       azLimitsHint: "On: only the scan width shows. Off: the whole ±70° shows.",
       instantScan: "Instant scan",
       instantScanHint: "On: contacts show at once instead of when the B-sweep passes them.",
+      perPicture: "Calls per picture",
+      perPictureHint:
+        "How many calls you get on one picture before a new one. Ownship, bullseye and groups stay; the controller calls a different group each time. 1 = a new picture every call.",
       distractors: "Other groups",
       mode: "Mode",
       level: "Display",
@@ -1537,6 +1540,8 @@ export const en = {
       standBy: "New picture. Stand by for the call…",
       standByReady: "New picture. Read it, then press Ready (Enter) for the call.",
       ready: "Ready",
+      newPicture: "New picture · call {{k}} of {{n}}",
+      samePicture: "Same picture · call {{k}} of {{n}}",
       listening: "Listening…",
       promptPlace: "Click the group on the SA page.",
       promptTrack: "Its track?",
