@@ -1151,3 +1151,30 @@ input.g-relay-url {
   font-size: 0.6em;
   font-weight: 400;
 }
+
+/* Start dialog: language selector and the close button, top right. */
+.g-modal-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.g-modal-x {
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 9px 4px;
+}
+
+/* The stage before the first game, once the start dialog is closed. */
+.g-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--g-muted);
+}
+.g-empty p {
+  margin: 0;
+}

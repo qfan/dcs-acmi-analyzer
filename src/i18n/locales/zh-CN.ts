@@ -1107,6 +1107,7 @@ export const zhCN = {
       },
     },
     startDialog: {
+      closeTitle: "关闭（Esc）",
       aria: "新游戏",
       intro: "F/A-18C vs F/A-18C（AIM-120C）。高度至关重要：高空稀薄空气能让导弹飞得更远。",
       disclaimer: "非官方训练小游戏，采用简化模型；完整声明见侧栏底部。",
@@ -1243,6 +1244,7 @@ export const zhCN = {
       fogTitle: "战争迷雾：仅显示雷达与 RWR 探测到的目标",
       fogOn: "◐ 战争迷雾：开",
       fogOff: "○ 战争迷雾：关",
+      noFight: "当前没有进行中的空战。",
       newGameBtn: "新游戏",
       restartBtn: "重开",
       endMatchBtn: "结束对局",

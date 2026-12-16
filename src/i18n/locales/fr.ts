@@ -1136,6 +1136,7 @@ export const fr = {
       },
     },
     startDialog: {
+      closeTitle: "Fermer (Échap)",
       aria: "Nouvelle partie",
       intro:
         "F/A-18C vs F/A-18C avec AIM-120C. L'altitude compte : l'air raréfié en altitude porte les missiles bien plus loin.",
@@ -1278,6 +1279,7 @@ export const fr = {
       fogTitle: "Brouillard de guerre : n'affiche que ce que votre radar et RWR détectent",
       fogOn: "◐ Brouillard : ON",
       fogOff: "○ Brouillard : OFF",
+      noFight: "Aucun combat en cours.",
       newGameBtn: "Nouvelle partie",
       restartBtn: "Recommencer",
       endMatchBtn: "Terminer",

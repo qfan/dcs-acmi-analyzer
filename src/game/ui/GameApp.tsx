@@ -665,7 +665,7 @@ export function GameApp() {
       if (showParams || showStart) {
         if (e.key === "Escape") {
           setShowParams(false);
-          if (session) setShowStart(false);
+          setShowStart(false);
         }
         return;
       }
@@ -737,7 +737,6 @@ export function GameApp() {
     stepViewRot,
     showParams,
     showStart,
-    session,
   ]);
 
   useEffect(() => {
@@ -1061,6 +1060,14 @@ export function GameApp() {
             }}
             onContextMenu={onContextMenu}
           />
+          {!session && !lobby && !showStart && (
+            <div className="g-empty">
+              <p>{t("game.app.noFight")}</p>
+              <button type="button" className="g-primary" onClick={() => setShowStart(true)}>
+                {t("game.app.newGameBtn")}
+              </button>
+            </div>
+          )}
           {session?.paused && session.pauseReason && !ended && (
             <div className="g-banner">
               <span>⏸ {session.pauseReason}</span>
@@ -1336,7 +1343,7 @@ export function GameApp() {
         <StartDialog
           tab={startTab}
           onTab={setStartTab}
-          onClose={session || lobby ? () => setShowStart(false) : null}
+          onClose={() => setShowStart(false)}
           single={
             <SinglePlayerTab
               scenarioId={scenarioId}

@@ -91,20 +91,32 @@ export function StartDialog({
 }: {
   tab: StartTab;
   onTab: (t: StartTab) => void;
-  onClose: (() => void) | null;
+  /** Always closable (Esc, ×, backdrop, Close), even before the first game: the page behind stays usable. */
+  onClose: () => void;
   single: ReactNode;
   multi: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: clicking the backdrop closes the dialog; Escape does too
-    <div className="g-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className="g-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="g-modal g-start" role="dialog" aria-label={t("game.startDialog.aria")}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <h2>
             {t("game.title")} <span className="g-muted g-version">v{BVR_TRAINER_VERSION}</span>
           </h2>
-          <LanguageSelector />
+          <div className="g-modal-tools">
+            <LanguageSelector />
+            <button
+              type="button"
+              className="g-modal-x"
+              onClick={onClose}
+              aria-label={t("common.close")}
+              title={t("game.startDialog.closeTitle")}
+            >
+              ×
+            </button>
+          </div>
         </div>
         <p className="g-muted g-intro">
           {t("game.startDialog.intro")}{" "}
@@ -131,13 +143,11 @@ export function StartDialog({
           </button>
         </div>
         <div role="tabpanel">{tab === "single" ? single : multi}</div>
-        {onClose && (
-          <div className="g-row g-end">
-            <button type="button" onClick={onClose}>
-              {t("common.close")}
-            </button>
-          </div>
-        )}
+        <div className="g-row g-end">
+          <button type="button" onClick={onClose}>
+            {t("common.close")}
+          </button>
+        </div>
       </div>
     </div>
   );

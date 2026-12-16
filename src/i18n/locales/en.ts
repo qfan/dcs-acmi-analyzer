@@ -1135,6 +1135,7 @@ export const en = {
       },
     },
     startDialog: {
+      closeTitle: "Close (Esc)",
       aria: "New game",
       intro:
         "F/A-18C vs F/A-18C with AIM-120Cs. Altitude matters: thin air up high lets missiles fly much further.",
@@ -1274,6 +1275,7 @@ export const en = {
       fogTitle: "Fog of war: show only what your radar and RWR tell you",
       fogOn: "◐ Fog of war: ON",
       fogOff: "○ Fog of war: OFF",
+      noFight: "No fight running.",
       newGameBtn: "New game",
       restartBtn: "Restart",
       endMatchBtn: "End match",
