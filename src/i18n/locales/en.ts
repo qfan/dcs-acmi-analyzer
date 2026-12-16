@@ -1451,6 +1451,7 @@ export const en = {
       resetConfirm: "Reset all personal bests and the adaptive weighting?",
     },
     menu: {
+      moreSettings: "More settings",
       intro:
         "Short, repeatable drills for single BVR skills: ten quick items a set. Calls are spoken; subtitles are off unless you turn them on under Voice. Settings and bests are saved in this browser.",
       off: "Off",

@@ -102,58 +102,63 @@ function CockpitSettings<D extends CockpitDifficulty>({
           onChange={(v) => set({ timeScale: v } as Partial<D>)}
         />
       )}
-      <Seg
-        label={t("drills.menu.leadIn")}
-        hint={t("drills.menu.leadInHint")}
-        options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
-        value={d.leadIn}
-        onChange={(v) => set({ leadIn: v } as Partial<D>)}
-      />
-      <Seg
-        label={t("drills.menu.datalink")}
-        hint={t("drills.menu.datalinkHint")}
-        options={onOff}
-        value={d.datalink}
-        onChange={(v) => set({ datalink: v } as Partial<D>)}
-      />
-      {radarFocus && (
-        <>
+      <details className="dr-more">
+        <summary>{t("drills.menu.moreSettings")}</summary>
+        <div className="dr-more-body">
           <Seg
-            label={t("drills.menu.elevation")}
-            hint={t("drills.menu.elevationHint")}
-            options={onOff}
-            value={d.elevationCoverage}
-            onChange={(v) => set({ elevationCoverage: v } as Partial<D>)}
+            label={t("drills.menu.leadIn")}
+            hint={t("drills.menu.leadInHint")}
+            options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
+            value={d.leadIn}
+            onChange={(v) => set({ leadIn: v } as Partial<D>)}
           />
           <Seg
-            label={t("drills.menu.azLimits")}
-            hint={t("drills.menu.azLimitsHint")}
+            label={t("drills.menu.datalink")}
+            hint={t("drills.menu.datalinkHint")}
             options={onOff}
-            value={d.azimuthLimits}
-            onChange={(v) => set({ azimuthLimits: v } as Partial<D>)}
+            value={d.datalink}
+            onChange={(v) => set({ datalink: v } as Partial<D>)}
+          />
+          {radarFocus && (
+            <>
+              <Seg
+                label={t("drills.menu.elevation")}
+                hint={t("drills.menu.elevationHint")}
+                options={onOff}
+                value={d.elevationCoverage}
+                onChange={(v) => set({ elevationCoverage: v } as Partial<D>)}
+              />
+              <Seg
+                label={t("drills.menu.azLimits")}
+                hint={t("drills.menu.azLimitsHint")}
+                options={onOff}
+                value={d.azimuthLimits}
+                onChange={(v) => set({ azimuthLimits: v } as Partial<D>)}
+              />
+              <Seg
+                label={t("drills.menu.instantScan")}
+                hint={t("drills.menu.instantScanHint")}
+                options={onOff}
+                value={d.instantScan}
+                onChange={(v) => set({ instantScan: v } as Partial<D>)}
+              />
+            </>
+          )}
+          <Seg
+            label={t("drills.menu.perPicture")}
+            hint={t("drills.menu.perPictureHint")}
+            options={([1, 2, 3, 4] as const).map((n) => ({ v: n, label: String(n) }))}
+            value={d.callsPerPicture}
+            onChange={(v) => set({ callsPerPicture: v } as Partial<D>)}
           />
           <Seg
-            label={t("drills.menu.instantScan")}
-            hint={t("drills.menu.instantScanHint")}
-            options={onOff}
-            value={d.instantScan}
-            onChange={(v) => set({ instantScan: v } as Partial<D>)}
+            label={t("drills.menu.distractors")}
+            options={[0, 1, 2].map((n) => ({ v: n as 0 | 1 | 2, label: String(n) }))}
+            value={d.distractors}
+            onChange={(v) => set({ distractors: v } as Partial<D>)}
           />
-        </>
-      )}
-      <Seg
-        label={t("drills.menu.perPicture")}
-        hint={t("drills.menu.perPictureHint")}
-        options={([1, 2, 3, 4] as const).map((n) => ({ v: n, label: String(n) }))}
-        value={d.callsPerPicture}
-        onChange={(v) => set({ callsPerPicture: v } as Partial<D>)}
-      />
-      <Seg
-        label={t("drills.menu.distractors")}
-        options={[0, 1, 2].map((n) => ({ v: n as 0 | 1 | 2, label: String(n) }))}
-        value={d.distractors}
-        onChange={(v) => set({ distractors: v } as Partial<D>)}
-      />
+        </div>
+      </details>
     </>
   );
 }
@@ -397,20 +402,25 @@ export function Menu({
             value={pc.level}
             onChange={(v) => setPc({ level: v })}
           />
-          <Seg
-            label={t("drills.menu.datalink")}
-            hint={t("drills.menu.datalinkHint")}
-            options={onOff}
-            value={pc.datalink}
-            onChange={(v) => setPc({ datalink: v })}
-          />
-          <Seg
-            label={t("drills.menu.leadIn")}
-            hint={t("drills.menu.leadInHint")}
-            options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
-            value={pc.leadIn}
-            onChange={(v) => setPc({ leadIn: v })}
-          />
+          <details className="dr-more">
+            <summary>{t("drills.menu.moreSettings")}</summary>
+            <div className="dr-more-body">
+              <Seg
+                label={t("drills.menu.datalink")}
+                hint={t("drills.menu.datalinkHint")}
+                options={onOff}
+                value={pc.datalink}
+                onChange={(v) => setPc({ datalink: v })}
+              />
+              <Seg
+                label={t("drills.menu.leadIn")}
+                hint={t("drills.menu.leadInHint")}
+                options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
+                value={pc.leadIn}
+                onChange={(v) => setPc({ leadIn: v })}
+              />
+            </div>
+          </details>
           <p className="dr-best-line">{best(pictureSetKey(pc))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("picture")}>
             {t("drills.menu.start")}

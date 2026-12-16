@@ -1455,6 +1455,7 @@ export const fr = {
       resetConfirm: "Effacer tous les records personnels et la pondération adaptative ?",
     },
     menu: {
+      moreSettings: "Plus de réglages",
       intro:
         "Des exercices courts et répétables pour une seule compétence BVR à la fois : dix questions rapides par série. Les appels sont parlés ; les sous-titres sont désactivés sauf si vous les activez dans Voix. Réglages et records sont enregistrés dans ce navigateur.",
       off: "Non",
