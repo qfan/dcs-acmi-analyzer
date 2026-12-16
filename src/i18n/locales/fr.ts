@@ -1590,7 +1590,7 @@ export const fr = {
       missBy: "Écart de {{nm}} nm.",
       legend: "Sur les écrans : ○ le groupe appelé · ✕ ou □ votre réponse.",
       groupWas: "Groupe : bullseye {{be}} · depuis vous {{braa}}.",
-      ownWas: "Vous : bullseye {{be}}.",
+      ownWas: "Vous étiez au bullseye {{be}}.",
       trackWas: "Route : {{track}}.",
       aspectWas: "Aspect : {{aspect}}.",
       bearing: "Relèvement",
@@ -1639,7 +1639,9 @@ export const fr = {
         "Sur la page SA : ○ et un numéro marquent chaque groupe ; ✕ et le même numéro votre marqueur, reliés par un pointillé.",
     },
     sort: {
-      you: { lead: "Vous : {{callsign}}, leader", wing: "Vous : {{callsign}}, ailier" },
+      situation: "Situation",
+      radio: "Radio · {{callsign}}",
+      you: { lead: "Vous êtes {{callsign}}, le leader.", wing: "Vous êtes {{callsign}}, l'ailier." },
       howTitle: "Comment jouer",
       how: {
         situation:
@@ -1651,8 +1653,10 @@ export const fr = {
         clock: "Vous avez {{s}} s. Le chrono démarre à Prêt, ou à la fin de l'appel de l'autre chasseur.",
       },
       partner: {
-        left: "{{callsign}} est à {{nm}} nm par le travers, à votre gauche.",
-        right: "{{callsign}} est à {{nm}} nm par le travers, à votre droite.",
+        wingLeft: "Votre ailier, {{callsign}}, vole à {{nm}} nm par le travers, à votre gauche.",
+        wingRight: "Votre ailier, {{callsign}}, vole à {{nm}} nm par le travers, à votre droite.",
+        leadLeft: "Votre leader, {{callsign}}, vole à {{nm}} nm par le travers, à votre gauche.",
+        leadRight: "Votre leader, {{callsign}}, vole à {{nm}} nm par le travers, à votre droite.",
       },
       rulesTitle: "Le contrat de sort",
       rules: {

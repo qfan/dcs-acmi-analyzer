@@ -1546,7 +1546,7 @@ export const zhCN = {
       missBy: "偏差 {{nm}} 海里。",
       legend: "显示器上：○ 被呼叫的编组 · ✕ 或 □ 你的答案。",
       groupWas: "编组：bullseye {{be}} · 相对本机 {{braa}}。",
-      ownWas: "本机：bullseye {{be}}。",
+      ownWas: "本机当时位于 bullseye {{be}}。",
       trackWas: "航迹：{{track}}。",
       aspectWas: "态势：{{aspect}}。",
       bearing: "方位",
@@ -1593,7 +1593,9 @@ export const zhCN = {
       legend: "SA 页上：○ 加编号标出各编组；✕ 加相同编号是你的标记，以虚线相连。",
     },
     sort: {
-      you: { lead: "你：{{callsign}}，长机", wing: "你：{{callsign}}，僚机" },
+      situation: "情境",
+      radio: "无线电 · {{callsign}}",
+      you: { lead: "你是 {{callsign}}，编队长机。", wing: "你是 {{callsign}}，僚机。" },
       howTitle: "玩法",
       how: {
         situation:
@@ -1604,8 +1606,10 @@ export const zhCN = {
         clock: "你有 {{s}} 秒。计时在按“就绪”后开始；若有呼叫，则在呼叫结束后开始。",
       },
       partner: {
-        left: "{{callsign}} 在你左侧 {{nm}} 海里并排。",
-        right: "{{callsign}} 在你右侧 {{nm}} 海里并排。",
+        wingLeft: "你的僚机 {{callsign}} 在你左侧 {{nm}} 海里并排飞行。",
+        wingRight: "你的僚机 {{callsign}} 在你右侧 {{nm}} 海里并排飞行。",
+        leadLeft: "你的长机 {{callsign}} 在你左侧 {{nm}} 海里并排飞行。",
+        leadRight: "你的长机 {{callsign}} 在你右侧 {{nm}} 海里并排飞行。",
       },
       rulesTitle: "Sort 约定",
       rules: {

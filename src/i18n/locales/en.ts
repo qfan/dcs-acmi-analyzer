@@ -1582,7 +1582,7 @@ export const en = {
       missBy: "Off by {{nm}} nm.",
       legend: "On the displays: ○ the called group · ✕ or □ your answer.",
       groupWas: "Group: bullseye {{be}} · from you {{braa}}.",
-      ownWas: "You: bullseye {{be}}.",
+      ownWas: "You were at bullseye {{be}}.",
       trackWas: "Track: {{track}}.",
       aspectWas: "Aspect: {{aspect}}.",
       bearing: "Bearing",
@@ -1630,7 +1630,9 @@ export const en = {
         "On the SA page: ○ and a number mark each group; ✕ and the same number your marker, joined by a dashed line.",
     },
     sort: {
-      you: { lead: "You: {{callsign}}, lead", wing: "You: {{callsign}}, wing" },
+      situation: "Situation",
+      radio: "Radio · {{callsign}}",
+      you: { lead: "You are {{callsign}}, the flight lead.", wing: "You are {{callsign}}, the wingman." },
       howTitle: "How to play",
       how: {
         situation:
@@ -1642,8 +1644,10 @@ export const en = {
         clock: "You have {{s}} s. The clock starts at Ready, or when the other fighter's call ends.",
       },
       partner: {
-        left: "{{callsign}} is {{nm}} nm abeam on your left.",
-        right: "{{callsign}} is {{nm}} nm abeam on your right.",
+        wingLeft: "Your wingman, {{callsign}}, flies {{nm}} nm abeam on your left.",
+        wingRight: "Your wingman, {{callsign}}, flies {{nm}} nm abeam on your right.",
+        leadLeft: "Your flight lead, {{callsign}}, flies {{nm}} nm abeam on your left.",
+        leadRight: "Your flight lead, {{callsign}}, flies {{nm}} nm abeam on your right.",
       },
       rulesTitle: "The sort contract",
       rules: {

@@ -668,13 +668,39 @@ kbd {
   grid-template-columns: 1fr;
 }
 
-/* Sort: your role and the countdown. */
-.dr-sort-role {
+/* Sort: the scenario (a plain box) and radio lines (a bar on the left, quoted) look different. */
+.dr-situation,
+.dr-radio {
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.dr-situation {
+  border: 1px solid rgba(93, 255, 138, 0.35);
+  border-radius: 4px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dr-radio {
+  border-left: 3px solid currentColor;
+  font-style: italic;
+}
+
+.dr-situation p,
+.dr-radio p {
+  margin: 2px 0 0;
+}
+
+.dr-box-label {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin: 0;
-  font-weight: 600;
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 
 .dr-timer {

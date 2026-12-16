@@ -408,19 +408,28 @@ export function SortDrill({
               {total > 0 && ` · ${Math.round(sumScore / total)}`}
             </span>
           </div>
-          {s && (
-            <p className="dr-sort-role">
-              <span>
+          {s && run && (
+            // The scenario, styled apart from radio lines so it never reads as someone talking.
+            <div className="dr-situation">
+              <div className="dr-box-label">
+                <span>{t("drills.sort.situation")}</span>
+                {left !== null && phase === "answer" && (
+                  <span className={left < 2 ? "dr-timer low" : "dr-timer"}>{left.toFixed(1)} s</span>
+                )}
+              </div>
+              <p>
                 {t(`drills.sort.you.${s.role}`, { callsign: elementCallsign(dc.names.flight, s.role) })}{" "}
-                {t(`drills.sort.partner.${run.item.partner.side}`, {
-                  callsign: elementCallsign(dc.names.flight, s.role === "lead" ? "wing" : "lead"),
-                  nm: run.item.partner.abeamNm,
-                })}
-              </span>
-              {left !== null && phase === "answer" && (
-                <span className={left < 2 ? "dr-timer low" : "dr-timer"}>{left.toFixed(1)} s</span>
-              )}
-            </p>
+                {t(
+                  `drills.sort.partner.${s.role === "lead" ? "wing" : "lead"}${
+                    run.item.partner.side === "left" ? "Left" : "Right"
+                  }` as const,
+                  {
+                    callsign: elementCallsign(dc.names.flight, s.role === "lead" ? "wing" : "lead"),
+                    nm: run.item.partner.abeamNm,
+                  },
+                )}
+              </p>
+            </div>
           )}
           {phase === "brief" && (
             <div className="dr-rules">
@@ -446,8 +455,13 @@ export function SortDrill({
             <p className="dr-status">{t("drills.cockpit.listening")}</p>
           )}
           {phase !== "brief" && run?.item.partnerCall && (
-            <div className="dr-subs">
-              <p className="other">“{subtitle(run.item.partnerCall)}”</p>
+            <div className="dr-radio">
+              <div className="dr-box-label">
+                {t("drills.sort.radio", {
+                  callsign: elementCallsign(dc.names.flight, s?.role === "lead" ? "wing" : "lead"),
+                })}
+              </div>
+              <p>“{subtitle(run.item.partnerCall)}”</p>
             </div>
           )}
           {phase === "answer" && step === "shoot" && (
