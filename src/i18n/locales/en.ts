@@ -1532,7 +1532,7 @@ export const en = {
       },
       labels: {
         title: "Labels",
-        desc: "A picture of 2–3 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic or champagne. Or build it: the label call is shown, and you place the groups yourself.",
+        desc: "A picture of 2–4 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic, champagne or box. Or build it: the label call is shown, and you place the groups yourself.",
         mode: "Mode",
         modeHint:
           "Recognise: name the label of the picture on the SA page. Build: the label call is shown and you place the groups, graded on the label they read as from you and on the depth or width. Mixed: some of each.",
@@ -1786,7 +1786,7 @@ export const en = {
       buildPlace: "Click to place group {{k}} of {{n}}. Backspace takes the last one back.",
       buildReady: "All groups placed. Check, or press Enter.",
       buildReads: "Yours reads as: {{call}}",
-      buildCount: "Place every group before checking.",
+      buildNoLabel: "Your {{n}} groups don't make a wall, a ladder or a box.",
       buildDim: {
         deep: "Deep: yours {{yours}} nm, the call {{call}} nm.",
         wide: "Wide: yours {{yours}} nm, the call {{call}} nm.",
@@ -1800,11 +1800,12 @@ export const en = {
           "AZIMUTH: two groups side by side across the threat axis. The number is how far apart they are.",
         range2:
           "RANGE: two groups one behind the other along the threat axis. The number is how far apart they are.",
-        wall: "WALL: three groups abreast across the threat axis. The number is the width between the outside groups.",
+        wall: "WALL: the groups abreast across the threat axis. The number is the width between the outside groups.",
         ladder:
-          "LADDER: three groups in trail along the threat axis. The number is the depth from the lead to the trail group.",
+          "LADDER: the groups in trail along the threat axis. The number is the depth from the lead to the trail group.",
         vic: "VIC: one group out in front, two behind it split across the axis. Depth and width are given.",
         champagne: "CHAMPAGNE: two groups in front split across the axis, one behind. The reverse of a vic.",
+        box: "BOX: four groups in two pairs, one pair behind the other, each pair side by side. Width and depth are given.",
       },
     },
     timeline: {

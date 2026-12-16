@@ -1,7 +1,7 @@
 /**
- * Drill 4, Labels. Recognise: a picture of 2–3 groups shows on the SA page as datalink tracks.
+ * Drill 4, Labels. Recognise: a picture of 2–4 groups shows on the SA page as datalink tracks.
  * Name its label as a Type 3 picture would: AZIMUTH or RANGE for two groups; WALL, LADDER, VIC or
- * CHAMPAGNE for three. No call is played: the skill is reading the shape against the threat axis.
+ * CHAMPAGNE for three; WALL, LADDER or BOX for four. No call is played: the skill is reading the shape against the threat axis.
  * After each answer the label is shown the way a Type 3 picture opens ("3 GROUPS VIC 12 DEEP,
  * 14 WIDE"). Build: the label call is shown with no tracks, and the player places each group on
  * the SA page; the placed picture is graded by the label it reads as from ownship and by the
@@ -315,7 +315,7 @@ export function LabelsDrill({
           {run?.build && item ? (
             <>
               <p className="dr-prompt">{t("drills.labels.buildPrompt")}</p>
-              <p className="dr-label-call">{labelCall(item.label, item.dims)}</p>
+              <p className="dr-label-call">{labelCall(item.label, item.dims, nGroups)}</p>
               {!built && (
                 <p>
                   {placed < nGroups
@@ -336,7 +336,7 @@ export function LabelsDrill({
                   : t("drills.cockpit.wrong", { score: 0 })}
               </p>
               <p>
-                <strong>{labelCall(item.label, item.dims)}</strong>
+                <strong>{labelCall(item.label, item.dims, item.picture.groups.length)}</strong>
               </p>
               <p>{t(`drills.labels.why.${item.label}`)}</p>
             </div>
@@ -433,8 +433,8 @@ function BuildFeedback({ item, g }: { item: LabelItem; g: BuildGrade }) {
       </p>
       <p>
         {g.label
-          ? t("drills.labels.buildReads", { call: labelCall(g.label, g.dims) })
-          : t("drills.labels.buildCount")}
+          ? t("drills.labels.buildReads", { call: labelCall(g.label, g.dims, item.picture.groups.length) })
+          : t("drills.labels.buildNoLabel", { n: item.picture.groups.length })}
       </p>
       {g.labelOk ? (
         <ul className="dr-build-dims">

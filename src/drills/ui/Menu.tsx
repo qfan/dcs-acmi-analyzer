@@ -420,6 +420,7 @@ export function Menu({
             options={[
               { v: "2" as const, label: "2" },
               { v: "3" as const, label: "3" },
+              { v: "4" as const, label: "4" },
               { v: "mixed" as const, label: t("drills.menu.picture.groupsMixed") },
             ]}
             value={lb.groups}

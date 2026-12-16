@@ -96,9 +96,10 @@ export interface SortDifficulty {
   briefing: boolean;
 }
 
-/** Drill 4, Labels: name the shape of a 2–3 group picture shown on the SA page, or build it from the call. */
+/** Drill 4, Labels: name the shape of a 2–4 group picture shown on the SA page, or build it from the call. */
 export interface LabelsDifficulty {
-  groups: "2" | "3" | "mixed";
+  /** "4": wall, ladder or box of four. Mixed: any of them, four-group pictures included. */
+  groups: "2" | "3" | "4" | "mixed";
   /** SA page view: 2 north-up, 3 the real heading-up SA page. */
   level: 2 | 3;
   /** Recognise: name the label. Build: place the groups the label call describes. Mixed: either. */

@@ -1540,7 +1540,7 @@ export const fr = {
       },
       labels: {
         title: "Labels",
-        desc: "Une picture de 2 à 3 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic ou champagne. Ou construisez-la : l'appel du label s'affiche et vous placez vous-même les groupes.",
+        desc: "Une picture de 2 à 4 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic, champagne ou box. Ou construisez-la : l'appel du label s'affiche et vous placez vous-même les groupes.",
         mode: "Mode",
         modeHint:
           "Reconnaître : donnez le label de la picture sur la page SA. Construire : l'appel du label s'affiche et vous placez les groupes, notés sur le label qu'ils donnent vus depuis vous et sur la profondeur ou la largeur. Mixte : un peu des deux.",
@@ -1799,7 +1799,7 @@ export const fr = {
       buildPlace: "Cliquez pour placer le groupe {{k}} sur {{n}}. Retour arrière retire le dernier.",
       buildReady: "Tous les groupes sont placés. Vérifiez, ou appuyez sur Entrée.",
       buildReads: "La vôtre se lit : {{call}}",
-      buildCount: "Placez tous les groupes avant de vérifier.",
+      buildNoLabel: "Vos {{n}} groupes ne forment ni un wall, ni un ladder, ni un box.",
       buildDim: {
         deep: "Profondeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
         wide: "Largeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
@@ -1813,12 +1813,13 @@ export const fr = {
           "AZIMUTH : deux groupes côte à côte, en travers de l'axe de menace. Le chiffre est l'écart entre eux.",
         range2:
           "RANGE : deux groupes l'un derrière l'autre, le long de l'axe de menace. Le chiffre est l'écart entre eux.",
-        wall: "WALL : trois groupes de front, en travers de l'axe de menace. Le chiffre est la largeur entre les groupes extérieurs.",
+        wall: "WALL : les groupes de front, en travers de l'axe de menace. Le nombre est la largeur entre les groupes extérieurs.",
         ladder:
-          "LADDER : trois groupes en file le long de l'axe de menace. Le chiffre est la profondeur du groupe de tête au groupe de queue.",
+          "LADDER : les groupes en file le long de l'axe de menace. Le nombre est la profondeur du groupe de tête au groupe de queue.",
         vic: "VIC : un groupe en avant, deux derrière, écartés de part et d'autre de l'axe. Profondeur et largeur sont données.",
         champagne:
           "CHAMPAGNE : deux groupes en avant, écartés de part et d'autre de l'axe, et un derrière. L'inverse d'un vic.",
+        box: "BOX : quatre groupes en deux paires, l'une derrière l'autre, chaque paire côte à côte. Largeur et profondeur sont données.",
       },
     },
     timeline: {

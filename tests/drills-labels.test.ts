@@ -14,6 +14,7 @@ import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
 import { labelsSetKey } from "../src/drills/ui/LabelsDrill.tsx";
 import { fromPolar } from "../src/drills/world/geo.ts";
+import { clusterGroups } from "../src/drills/world/groups.ts";
 import { FT, NM } from "../src/game/sim/atmosphere.ts";
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => 900 + i * 37);
@@ -97,19 +98,84 @@ describe("drills: labels", () => {
     expect(classifyLabel(pts, 180)).toBe("champagne");
   });
 
-  it("only labels 2- and 3-group pictures", () => {
+  it("labels 2- to 4-group pictures, and four only as a wall, ladder or box", () => {
     expect(classifyLabel(layout(0, [[0, 0]]), 0)).toBeNull();
-    expect(
-      classifyLabel(
-        layout(0, [
-          [0, 0],
-          [5, 0],
-          [10, 0],
-          [15, 0],
-        ]),
-        0,
-      ),
-    ).toBeNull();
+    const five = layout(0, [
+      [0, 0],
+      [5, 0],
+      [10, 0],
+      [15, 0],
+      [20, 0],
+    ]);
+    expect(classifyLabel(five, 0)).toBeNull();
+    for (const axis of [0, 37, 200]) {
+      const ladder = layout(axis, [
+        [0, 0],
+        [9, 1],
+        [18, 0],
+        [27, -1],
+      ]);
+      expect(classifyLabel(ladder, axis)).toBe("ladder");
+      const wall = layout(axis, [
+        [0, -15],
+        [1, -5],
+        [-1, 5],
+        [0, 15],
+      ]);
+      expect(classifyLabel(wall, axis)).toBe("wall");
+      const box = layout(axis, [
+        [6, -7],
+        [7, 7],
+        [-6, -6],
+        [-7, 7],
+      ]);
+      expect(classifyLabel(box, axis)).toBe("box");
+      // Seen from behind it is still a box: two pairs, one behind the other.
+      expect(classifyLabel(box, axis + 180)).toBe("box");
+      // A vic with one more group behind it is not a box.
+      const notBox = layout(axis, [
+        [10, 0],
+        [0, -7],
+        [0, 7],
+        [-10, 0],
+      ]);
+      expect(classifyLabel(notBox, axis)).toBeNull();
+    }
+    expect(labelCall("box", { deepNm: 12.4, wideNm: 14.6 })).toBe("4 GROUPS BOX 15 WIDE, 12 DEEP");
+    expect(labelCall("wall", { deepNm: 1, wideNm: 30.2 }, 4)).toBe("4 GROUPS WALL 30 WIDE");
+    expect(labelCall("ladder", { deepNm: 27, wideNm: 1 }, 4)).toBe("4 GROUPS LADDER 27 DEEP");
+  });
+
+  it("builds four-group pictures that read as the shape meant", () => {
+    const seen = new Set<string>();
+    for (const seed of SEEDS.slice(0, 150)) {
+      const it = makeLabelItem(
+        seed,
+        { groups: "4", level: 3, mode: "recognise" },
+        DEFAULT_NAMES,
+        DEFAULT_SOP,
+      );
+      expect(it.picture.groups).toHaveLength(4);
+      expect(it.label).toBe(it.picture.formation);
+      expect(it.options).toEqual(["wall", "ladder", "box"]);
+      expect(new Set(it.picture.groups.map((g) => g.facts.name)).size).toBe(4);
+      const ids = it.picture.world.contacts.map((c) => c.id);
+      expect(clusterGroups(ids, it.picture.snap, DEFAULT_SOP)).toHaveLength(4);
+      seen.add(it.label);
+    }
+    expect([...seen].sort()).toEqual(["box", "ladder", "wall"]);
+    // Mixed sets bring in four-group walls and ladders as well as three-group ones.
+    const counts = new Set<string>();
+    for (const seed of SEEDS) {
+      const it = makeLabelItem(
+        seed,
+        { groups: "mixed", level: 3, mode: "recognise" },
+        DEFAULT_NAMES,
+        DEFAULT_SOP,
+      );
+      if (it.label === "wall" || it.label === "ladder") counts.add(`${it.label}${it.picture.groups.length}`);
+    }
+    expect([...counts].sort()).toEqual(["ladder3", "ladder4", "wall3", "wall4"]);
   });
 
   it("measures depth and width between the outermost groups", () => {
@@ -140,7 +206,7 @@ describe("drills: labels", () => {
       expect(it.label).toBe(it.picture.formation);
       expect(it.subCase).toBe(FORMATIONS.indexOf(it.label));
       expect(it.options).toContain(it.label);
-      expect(it.options).toHaveLength(it.picture.groups.length === 2 ? 2 : 4);
+      expect(it.options).toHaveLength([0, 0, 2, 4, 3][it.picture.groups.length] ?? 0);
       seen.add(it.label);
     }
     expect(seen.size).toBe(FORMATIONS.length);

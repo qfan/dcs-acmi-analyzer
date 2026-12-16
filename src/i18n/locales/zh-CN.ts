@@ -1497,7 +1497,7 @@ export const zhCN = {
       },
       labels: {
         title: "编组队形标签",
-        desc: "SA 页上显示一个 2–3 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic 或 champagne。也可以反过来：给出标签呼叫，由你自己摆放各编组。",
+        desc: "SA 页上显示一个 2–4 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic、champagne 或 box。也可以反过来：给出标签呼叫，由你自己摆放各编组。",
         mode: "模式",
         modeHint:
           "识别：说出 SA 页上 picture 的标签。构建：给出标签呼叫，由你摆放各编组，按从你的位置看出的标签以及纵深或宽度评分。混合：两种都有。",
@@ -1741,7 +1741,7 @@ export const zhCN = {
       buildPlace: "点击摆放第 {{k}} 个编组（共 {{n}} 个）。退格键撤回上一个。",
       buildReady: "所有编组已摆放。点击检查，或按回车。",
       buildReads: "你摆的读作：{{call}}",
-      buildCount: "请先摆放所有编组再检查。",
+      buildNoLabel: "你摆的 {{n}} 个编组既不是 wall，也不是 ladder 或 box。",
       buildDim: {
         deep: "纵深：你的 {{yours}} nm，呼叫 {{call}} nm。",
         wide: "宽度：你的 {{yours}} nm，呼叫 {{call}} nm。",
@@ -1753,10 +1753,11 @@ export const zhCN = {
       why: {
         azimuth2: "AZIMUTH：两个编组沿威胁轴横向并列。数字是两者的间距。",
         range2: "RANGE：两个编组沿威胁轴前后排列。数字是两者的间距。",
-        wall: "WALL：三个编组横跨威胁轴并排。数字是两侧编组之间的宽度。",
-        ladder: "LADDER：三个编组沿威胁轴纵向排列。数字是从前导编组到尾随编组的纵深。",
+        wall: "WALL：各编组沿威胁轴横向并排。数字是最外两个编组之间的宽度。",
+        ladder: "LADDER：各编组沿威胁轴前后纵列。数字是从领先编组到最后编组的纵深。",
         vic: "VIC：一个编组在前，两个在后，分列轴线两侧。给出纵深和宽度。",
         champagne: "CHAMPAGNE：两个编组在前，分列轴线两侧，一个在后。与 vic 相反。",
+        box: "BOX：四个编组分成两对，一对在另一对后方，每对左右并排。会给出宽度和纵深。",
       },
     },
     timeline: {

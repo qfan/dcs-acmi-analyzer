@@ -11,7 +11,7 @@ import type { LabelsDifficulty } from "../settings/difficulty.ts";
 import type { Names } from "../settings/names.ts";
 import type { SopProfile } from "../settings/sop.ts";
 import { polarOf } from "../world/geo.ts";
-import { FORMATIONS, type Formation, makePictureItem, type PictureItem } from "./picture.ts";
+import { FORMATIONS, FOUR, type Formation, makePictureItem, type PictureItem } from "./picture.ts";
 
 /** The spoken label for each picture shape. */
 export const LABEL_WORDS: Record<Formation, string> = {
@@ -21,6 +21,7 @@ export const LABEL_WORDS: Record<Formation, string> = {
   ladder: "LADDER",
   vic: "VIC",
   champagne: "CHAMPAGNE",
+  box: "BOX",
 };
 
 /** Ownship stays within this many nm of the threat axis, so the shape isn't skewed by the view. */
@@ -52,28 +53,37 @@ export function labelDims(points: { x: number; y: number }[], threatAxisDeg: num
 }
 
 /**
- * Names a 2- or 3-group picture from the groups' positions and the threat axis (the bearing from
- * the picture toward the fighters). Two groups: AZIMUTH when they are spread more across the axis
- * than along it, else RANGE. Three groups: WALL when they are nearly abreast, LADDER when nearly in
- * trail, otherwise VIC (one group out in front, two behind) or CHAMPAGNE (two in front, one behind).
- * Returns null for any other number of groups.
+ * Names a 2-, 3- or 4-group picture from the groups' positions and the threat axis (the bearing
+ * from the picture toward the fighters). Two groups: AZIMUTH when they are spread more across the
+ * axis than along it, else RANGE. Three or four: WALL when they are nearly abreast, LADDER when
+ * nearly in trail. Otherwise three groups are a VIC (one group out in front, two behind) or a
+ * CHAMPAGNE (two in front, one behind), and four are a BOX when they split into two pairs, one
+ * behind the other. Returns null for other counts, and for four groups in no such shape.
  */
 export function classifyLabel(points: { x: number; y: number }[], threatAxisDeg: number): Formation | null {
+  const n = points.length;
   const { deepNm, wideNm } = labelDims(points, threatAxisDeg);
-  if (points.length === 2) return wideNm >= deepNm ? "azimuth2" : "range2";
-  if (points.length !== 3) return null;
+  if (n === 2) return wideNm >= deepNm ? "azimuth2" : "range2";
+  if (n !== 3 && n !== 4) return null;
   if (deepNm < 0.35 * wideNm) return "wall";
   if (wideNm < 0.35 * deepNm) return "ladder";
-  const al = axisFrame(points, threatAxisDeg)
-    .map((p) => p.along)
-    .sort((x, y) => y - x);
-  const [a0, a1, a2] = al as [number, number, number];
-  // The bigger gap along the axis splits the picture: one in front and two behind is a VIC.
-  return a0 - a1 > a1 - a2 ? "vic" : "champagne";
+  const f = axisFrame(points, threatAxisDeg).sort((p, q) => q.along - p.along);
+  const al = f.map((p) => p.along);
+  if (n === 3) {
+    const [a0, a1, a2] = al as [number, number, number];
+    // The bigger gap along the axis splits the picture: one in front and two behind is a VIC.
+    return a0 - a1 > a1 - a2 ? "vic" : "champagne";
+  }
+  // A box: the middle gap along the axis is the widest, and each pair is spread across the axis.
+  const [a0, a1, a2, a3] = al as [number, number, number, number];
+  const gap = a1 - a2;
+  const pairWide = (i: number, j: number) => Math.abs((f[i]?.across ?? 0) - (f[j]?.across ?? 0));
+  const pairsSplit = pairWide(0, 1) > a0 - a1 && pairWide(2, 3) > a2 - a3;
+  return gap > a0 - a1 && gap > a2 - a3 && pairsSplit ? "box" : null;
 }
 
 /** The label as a Type 3 picture starts it, with its dimensions rounded to whole nm. */
-export function labelCall(f: Formation, dims: LabelDims): string {
+export function labelCall(f: Formation, dims: LabelDims, groups = f === "box" ? 4 : 3): string {
   const deep = Math.round(dims.deepNm);
   const wide = Math.round(dims.wideNm);
   switch (f) {
@@ -82,13 +92,15 @@ export function labelCall(f: Formation, dims: LabelDims): string {
     case "range2":
       return `2 GROUPS RANGE ${deep}`;
     case "wall":
-      return `3 GROUPS WALL ${wide} WIDE`;
+      return `${groups} GROUPS WALL ${wide} WIDE`;
     case "ladder":
-      return `3 GROUPS LADDER ${deep} DEEP`;
+      return `${groups} GROUPS LADDER ${deep} DEEP`;
     case "vic":
       return `3 GROUPS VIC ${deep} DEEP, ${wide} WIDE`;
     case "champagne":
       return `3 GROUPS CHAMPAGNE ${deep} DEEP, ${wide} WIDE`;
+    case "box":
+      return `4 GROUPS BOX ${wide} WIDE, ${deep} DEEP`;
   }
 }
 
@@ -113,11 +125,19 @@ export function makeLabelItem(
 ): LabelItem {
   const picture = makePictureItem(
     seed,
-    { groups: d.groups, place: false, question: false, level: d.level, datalink: true, leadIn: "none" },
+    {
+      groups: d.groups === "4" ? "mixed" : d.groups,
+      place: false,
+      question: false,
+      level: d.level,
+      datalink: true,
+      leadIn: "none",
+    },
     names,
     sop,
     formationWeights,
     LABEL_LATERAL_NM,
+    d.groups === "4" ? "only" : d.groups === "mixed" ? "maybe" : "no",
   );
   const pts = picture.groups.map((g) => g.pos);
   const centre = {
@@ -132,7 +152,7 @@ export function makeLabelItem(
     label,
     threatAxisDeg,
     dims: labelDims(pts, threatAxisDeg),
-    options: FORMATIONS.filter((f) => (n === 2 ? f.endsWith("2") : !f.endsWith("2"))),
+    options: n === 2 ? ["azimuth2", "range2"] : n === 4 ? [...FOUR] : ["wall", "ladder", "vic", "champagne"],
     subCase: FORMATIONS.indexOf(label),
   };
 }
@@ -160,6 +180,7 @@ export function labelDimsUsed(f: Formation): { deep: boolean; wide: boolean } {
       return { deep: true, wide: false };
     case "vic":
     case "champagne":
+    case "box":
       return { deep: true, wide: true };
   }
 }

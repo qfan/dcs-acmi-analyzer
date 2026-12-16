@@ -18,11 +18,19 @@ import { type Cardinal, cardinal4, cardinal8, distNm, fromPolar, polarOf, wrap36
 import { type DrillWorld, makeDrillWorld, type Snapshot, takeSnapshot } from "../world/world.ts";
 import { addGroup, between, pick, weightedIndex } from "./common.ts";
 
-/** Picture shapes, by group count. The index is the adaptive sub-case. */
-export const FORMATIONS = ["azimuth2", "range2", "wall", "ladder", "vic", "champagne"] as const;
+/**
+ * Picture shapes, by group count. The index is the adaptive sub-case, so new shapes go on the end.
+ * WALL and LADDER come with 3 groups, or with 4 where four-group pictures are allowed; BOX is 4.
+ */
+export const FORMATIONS = ["azimuth2", "range2", "wall", "ladder", "vic", "champagne", "box"] as const;
 export type Formation = (typeof FORMATIONS)[number];
 const TWO: readonly Formation[] = ["azimuth2", "range2"];
 const THREE: readonly Formation[] = ["wall", "ladder", "vic", "champagne"];
+/** The shapes a four-group picture can take. */
+export const FOUR: readonly Formation[] = ["wall", "ladder", "box"];
+
+/** Four-group pictures: never (the Picture drill), only, or now and then (a mixed Labels set). */
+export type FourGroups = "no" | "only" | "maybe";
 
 export const PICTURE_QUESTIONS = ["closest", "heavy", "highest"] as const;
 export type PictureQuestion = (typeof PICTURE_QUESTIONS)[number];
@@ -62,7 +70,22 @@ interface Slot {
   name: string;
 }
 
-function slots(f: Formation, s: number, w: number): Slot[] {
+function slots(f: Formation, s: number, w: number, four: boolean): Slot[] {
+  // Four abreast or in trail: a little closer, so the picture stays on the page.
+  if (four && f === "wall")
+    return [
+      { along: 0, across: -1.1 * w, name: "{L} GROUP" },
+      { along: 0, across: -0.37 * w, name: "{L} MIDDLE GROUP" },
+      { along: 0, across: 0.37 * w, name: "{R} MIDDLE GROUP" },
+      { along: 0, across: 1.1 * w, name: "{R} GROUP" },
+    ];
+  if (four && f === "ladder")
+    return [
+      { along: 1.1 * s, across: 0, name: "LEAD GROUP" },
+      { along: 0.37 * s, across: 0, name: "SECOND GROUP" },
+      { along: -0.37 * s, across: 0, name: "THIRD GROUP" },
+      { along: -1.1 * s, across: 0, name: "TRAIL GROUP" },
+    ];
   switch (f) {
     case "azimuth2":
       return [
@@ -98,11 +121,18 @@ function slots(f: Formation, s: number, w: number): Slot[] {
         { along: s / 2, across: w / 2, name: "{R} LEAD GROUP" },
         { along: -s / 2, across: 0, name: "TRAIL GROUP" },
       ];
+    case "box":
+      return [
+        { along: s / 2, across: -w / 2, name: "{L} LEAD GROUP" },
+        { along: s / 2, across: w / 2, name: "{R} LEAD GROUP" },
+        { along: -s / 2, across: -w / 2, name: "{L} TRAIL GROUP" },
+        { along: -s / 2, across: w / 2, name: "{R} TRAIL GROUP" },
+      ];
   }
 }
 
 export function formationsFor(groups: PictureDifficulty["groups"]): readonly Formation[] {
-  return groups === "2" ? TWO : groups === "3" ? THREE : FORMATIONS;
+  return groups === "2" ? TWO : groups === "3" ? THREE : [...TWO, ...THREE];
 }
 
 /** Altitudes (thousands of feet) at least 4,000 ft apart, so "highest" never hinges on rounding. */
@@ -122,14 +152,21 @@ export function makePictureItem(
   formationWeights: readonly number[] = FORMATIONS.map(() => 1),
   /** How far ownship may sit off the threat axis, sideways (nm). */
   lateralNm = 18,
+  four: FourGroups = "no",
 ): PictureItem {
   const rng = makeRng(seed);
-  const allowed = formationsFor(d.groups);
+  const allowed = four === "only" ? FOUR : four === "maybe" ? FORMATIONS : formationsFor(d.groups);
   const subCase = weightedIndex(
     rng,
     FORMATIONS.map((f, i) => (allowed.includes(f) ? (formationWeights[i] ?? 1) : 0)),
   );
   const formation = FORMATIONS[subCase] as Formation;
+  // A wall or ladder is 4 groups in a four-only set, and sometimes in a mixed one. No extra draw
+  // when four-group pictures are off, so the Picture drill's items stay as they were.
+  const fourGroups =
+    formation === "box" ||
+    ((formation === "wall" || formation === "ladder") &&
+      (four === "only" || (four === "maybe" && rng() < 0.4)));
   const wanted: PictureQuestion | null = d.question ? pick(rng, PICTURE_QUESTIONS) : null;
 
   // The picture somewhere around the bullseye; ownship on the threat axis, out in front of it.
@@ -137,7 +174,7 @@ export function makePictureItem(
   const axisDeg = between(rng, 0, 360);
   const s = between(rng, 11, 15);
   const w = between(rng, 12, 16);
-  const layout = slots(formation, s, w);
+  const layout = slots(formation, s, w, fourGroups);
   const sideL = cardinal4(axisDeg - 90);
   const sideR = cardinal4(axisDeg + 90);
   const pos = layout.map((sl) => {

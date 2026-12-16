@@ -535,7 +535,14 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     within 3 nm or a quarter of the called value. Then the tracks of the picture the call came from
     show. Mixed sets build about half their items (`isBuildItem`). Build and recognise share the
     Leitner boxes per label, and the recognise set key is unchanged.
-  - Not built yet: 4–6 groups (box, lead-trail), opening/closing and weighted, the full
+  - Four groups (menu: groups 4, and part of Mixed): a WALL or LADDER of four (named left, left
+    middle, right middle, right; or lead, second, third, trail) or a BOX (two pairs, one behind the
+    other: "4 GROUPS BOX 15 WIDE, 12 DEEP"). `classifyLabel` reads four points as a wall or ladder
+    by the same ratios, and as a box when the middle gap along the axis is the widest and each pair
+    is spread across it; anything else is no label. BOX is sub-case 6, added on the end so the
+    Leitner keys of the other labels stay put. The Picture drill is unchanged: it never builds
+    four-group pictures and makes no extra random draw for them.
+  - Not built yet: 5–6 groups, lead-trail, opening/closing and weighted, the full
     *reconstruct* part (hear a whole Type 3 call with the anchor group's bullseye and place the
     groups where they are), leading edge and waves.
 - **Drill 6, Correlate** (`gen/correlate.ts`, `ui/CorrelateDrill.tsx`), the *correlate* part:
