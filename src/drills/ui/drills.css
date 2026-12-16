@@ -471,16 +471,53 @@ kbd {
 .dr-options button {
   text-align: left;
   padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
+/* After answering: the answer and your pick stay at full strength; the rest fade. */
+.dr-options button:disabled {
+  opacity: 1;
+}
+
+.dr-options button.other {
+  opacity: 0.45;
+}
+
+/* Right: solid double border. Wrong pick: dashed border. Colour is a second cue only. */
 .dr-options button.right {
-  border-color: var(--d-good);
+  border: 3px double var(--d-good);
   background: rgba(52, 211, 153, 0.15);
 }
 
 .dr-options button.wrong {
-  border-color: var(--d-bad);
-  background: rgba(248, 113, 113, 0.15);
+  border: 2px dashed var(--d-bad);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.dr-mark {
+  width: 1.1em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dr-option-text {
+  flex: 1;
+}
+
+.dr-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.dr-verdict {
+  margin: 0;
+  font-weight: 600;
 }
 
 .dr-big {

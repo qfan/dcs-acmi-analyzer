@@ -165,12 +165,36 @@ export function BrevityDrill({
       <p className="dr-prompt">
         {card.askTerm ? t("drills.brevity.pickTerm") : t("drills.brevity.pickMeaning")}
       </p>
+      {picked && (
+        <p className="dr-verdict">
+          {picked === card.term
+            ? t("drills.brevity.verdictRight")
+            : t("drills.brevity.verdictWrong", {
+                n: card.options.indexOf(card.term) + 1,
+              })}
+        </p>
+      )}
       <div className="dr-options">
         {card.options.map((o, i) => {
-          const cls = picked ? (o === card.term ? "right" : o === picked ? "wrong" : "") : "";
+          // Marked by symbol, words and border style as well as colour, so it reads without colour.
+          const isAnswer = !!picked && o === card.term;
+          const isPick = !!picked && o === picked;
+          const cls = isAnswer ? "right" : isPick ? "wrong" : picked ? "other" : "";
           return (
             <button type="button" key={o.term} className={cls} onClick={() => choose(o)} disabled={!!picked}>
-              <kbd>{i + 1}</kbd> {card.askTerm ? o.term : o.meaning}
+              <span className="dr-mark" aria-hidden="true">
+                {isAnswer ? "✓" : isPick ? "✗" : ""}
+              </span>
+              <kbd>{i + 1}</kbd> <span className="dr-option-text">{card.askTerm ? o.term : o.meaning}</span>
+              {(isAnswer || isPick) && (
+                <span className="dr-tag">
+                  {isAnswer && isPick
+                    ? t("drills.brevity.tagYoursRight")
+                    : isAnswer
+                      ? t("drills.brevity.tagAnswer")
+                      : t("drills.brevity.tagYours")}
+                </span>
+              )}
             </button>
           );
         })}

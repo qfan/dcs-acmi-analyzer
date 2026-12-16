@@ -817,6 +817,8 @@ export function CockpitDrill({
     if (graded.truthTrack && bd?.askTrack)
       feedback.push(t("drills.cockpit.trackWas", { track: graded.truthTrack }));
     if (graded.truthAspect) feedback.push(t("drills.cockpit.aspectWas", { aspect: graded.truthAspect }));
+    // The displays mark answers by shape as well as colour; say which shape is which.
+    feedback.push(t("drills.cockpit.legend"));
   }
 
   const radarOsbs: {
