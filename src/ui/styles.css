@@ -1068,21 +1068,6 @@ main:has(> .pin-layout.has-right) {
 }
 
 /* A link styled as a button, for moving between the viewer and the Analytics page. */
-.nav-link-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  color: var(--text);
-  text-decoration: none;
-  font-size: 14px;
-}
-.nav-link-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 /* "Reopened from this browser" note above a cached recording. */
 .restored-note {
   margin: 0 0 8px;

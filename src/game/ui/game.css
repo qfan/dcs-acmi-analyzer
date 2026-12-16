@@ -98,9 +98,6 @@ input[type="text"] {
 .g-play {
   min-width: 6.5em;
 }
-.g-link {
-  color: var(--g-muted);
-}
 .g-grow {
   flex: 1;
 }

@@ -106,15 +106,6 @@ kbd {
   flex-wrap: wrap;
 }
 
-.dr-link {
-  color: var(--d-muted);
-  text-decoration: none;
-}
-
-.dr-link:hover {
-  color: var(--d-text);
-}
-
 .dr-main {
   flex: 1;
   display: flex;

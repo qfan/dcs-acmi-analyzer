@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
+import { SiteNav } from "../../ui/SiteNav.tsx";
 import { loadProgress, resetProgress } from "../progress.ts";
 import {
   type DrillDifficulty,
@@ -91,6 +92,7 @@ export function DrillsApp() {
 
   return (
     <div className="dr-app">
+      <SiteNav current="drills" />
       <header className="dr-header">
         <h1>{t("drills.title")}</h1>
         <div className="dr-header-actions">
@@ -104,12 +106,6 @@ export function DrillsApp() {
             {t("drills.header.voice")}
           </button>
           <LanguageSelector />
-          <a className="dr-link" href="./game.html">
-            {t("drills.header.trainer")}
-          </a>
-          <a className="dr-link" href="./index.html">
-            {t("drills.header.viewer")}
-          </a>
         </div>
       </header>
       <main className="dr-main">

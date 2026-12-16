@@ -16,6 +16,17 @@ export const en = {
     none: "None",
     ai: "AI",
   },
+  nav: {
+    label: "Apps on this site",
+    viewer: "ACMI Viewer",
+    viewerTitle: "Open one Tacview recording: map, timeline and fight analysis",
+    analytics: "Analytics",
+    analyticsTitle: "Compare many recordings at once",
+    game: "BVR Trainer",
+    gameTitle: "Practise beyond-visual-range fights against the AI or friends",
+    drills: "BVR Drills",
+    drillsTitle: "Short repeat drills: bullseye and BRAA calls, brevity",
+  },
   footer: {
     drillsIntro:
       "<0>BVR Drills</0> are free, unofficial, open-source browser drills for practising single beyond-visual-range skills: reading controller calls, finding groups on the SA page and radar, and brevity. Displays, radar and voices are simplified training aids, not DCS World data or a simulation of real systems.",
@@ -125,10 +136,6 @@ export const en = {
     settings: "Settings",
     closeAndForget: "Close & forget",
     closeAndForgetTitle: "Close this file and forget it, so a refresh does not reopen it",
-    bvrTrainer: "BVR Trainer",
-    bvrTrainerTitle: "Open the BVR trainer game",
-    multiFileAnalytics: "Multi-File Analytics →",
-    multiFileAnalyticsTitle: "Open the multi-recording Analytics page",
     dropTitle: "Drop a Tacview .acmi file anywhere on this page",
     dropDesc1:
       "Zipped and plain-text recordings are both supported. The file is read in your browser and never uploaded.",
@@ -505,8 +512,6 @@ export const en = {
       saveJsonTitle: "Save pre-extracted dataset bundle (.json) for instant reload",
       clearAll: "Clear all",
       unitsAndSettings: "Units & Settings",
-      singleFileViewer: "Single-File Viewer →",
-      singleFileViewerTitle: "Open the single-recording ACMI Viewer",
       batchProgress:
         "Parsing & extracting initial conditions: <0>{{done}}</0> of <1>{{total}}</1> recordings ({{workers}} parallel worker(s))…",
       errorsTitle: "Could not read {{count}} file(s)",
@@ -1277,8 +1282,6 @@ export const en = {
       exportAcmiBtn: "Export .acmi ▾",
       exportDisabledTitle: "ACMI recording is disabled in infinite demo mode",
       exportTitle: "Save this fight as a Tacview .acmi recording (works mid-fight too)",
-      drillsLink: "Drills",
-      acmiViewerLink: "ACMI viewer",
       reconnectingBanner: "Connection to the relay lost: reconnecting…",
       followFight: "Follow fight",
       labels: "Labels",
@@ -1431,8 +1434,6 @@ export const en = {
       callsigns: "Callsigns",
       sop: "SOP numbers",
       voice: "Voice",
-      trainer: "BVR Trainer",
-      viewer: "ACMI viewer",
     },
     menu: {
       intro:

@@ -6,6 +6,7 @@ import { type ParseOutcome, parseInWorker } from "../worker/client.ts";
 import { type CachedFile, forgetLastFile, loadLastFile, saveLastFile } from "./lastFile.ts";
 import { SettingsPanel } from "./SettingsPanel.tsx";
 import { SiteFooter } from "./SiteFooter.tsx";
+import { SiteNav } from "./SiteNav.tsx";
 import { Summary } from "./Summary.tsx";
 
 type State =
@@ -127,6 +128,7 @@ export function App() {
 
   return (
     <div className="app">
+      <SiteNav current="viewer" />
       <header className="topbar">
         <h1>{t("viewer.appTitle")}</h1>
         <div className="actions">
@@ -154,12 +156,6 @@ export function App() {
               {t("viewer.closeAndForget")}
             </button>
           )}
-          <a href="./game.html" className="nav-link-btn" title={t("viewer.bvrTrainerTitle")}>
-            {t("viewer.bvrTrainer")}
-          </a>
-          <a href="./analytics.html" className="nav-link-btn" title={t("viewer.multiFileAnalyticsTitle")}>
-            {t("viewer.multiFileAnalytics")}
-          </a>
           <LanguageSelector className="secondary" />
           <input
             ref={fileInput}

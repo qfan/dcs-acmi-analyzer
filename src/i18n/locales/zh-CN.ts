@@ -16,6 +16,17 @@ export const zhCN = {
     none: "无",
     ai: "AI",
   },
+  nav: {
+    label: "本站应用",
+    viewer: "ACMI 查看器",
+    viewerTitle: "打开单个 Tacview 录像：地图、时间轴与空战分析",
+    analytics: "多文件分析",
+    analyticsTitle: "同时比较多个录像",
+    game: "BVR 训练器",
+    gameTitle: "与 AI 或好友练习超视距空战",
+    drills: "BVR 专项练习",
+    drillsTitle: "可反复的短练习：bullseye 与 BRAA 呼叫、简语",
+  },
   footer: {
     drillsIntro:
       "<0>BVR 专项练习</0>是免费、非官方的开源浏览器练习，用于逐项练习超视距空战技能：理解管制员呼叫、在 SA 页和雷达上找到编组，以及简语。显示器、雷达和语音都是简化的训练辅助，并非 DCS World 数据，也不是真实系统的模拟。",
@@ -125,10 +136,6 @@ export const zhCN = {
     settings: "设置",
     closeAndForget: "关闭并清除",
     closeAndForgetTitle: "关闭此文件并从缓存移除，刷新后不再自动打开",
-    bvrTrainer: "BVR 训练器",
-    bvrTrainerTitle: "打开 BVR 超视距空战训练游戏",
-    multiFileAnalytics: "多文件分析 →",
-    multiFileAnalyticsTitle: "打开多记录数据分析页面",
     dropTitle: "将 Tacview .acmi 文件拖放到此页面任意位置",
     dropDesc1: "支持压缩（.zip）和纯文本记录。文件仅在本地浏览器中读取，绝不会上传。",
     dropDesc2: "上次打开的文件会缓存在本浏览器中，刷新页面即可重新打开。",
@@ -490,8 +497,6 @@ export const zhCN = {
       saveJsonTitle: "保存已提取的数据集包 (.json) 以便下次秒开",
       clearAll: "全部清空",
       unitsAndSettings: "单位与设置",
-      singleFileViewer: "单文件查看器 →",
-      singleFileViewerTitle: "打开单记录 ACMI 查看器",
       batchProgress:
         "正在解析并提取初始条件：已完成 <0>{{done}}</0> / <1>{{total}}</1> 个记录（{{workers}} 个并行 Worker）…",
       errorsTitle: "无法读取 {{count}} 个文件",
@@ -1246,8 +1251,6 @@ export const zhCN = {
       exportAcmiBtn: "导出 .acmi ▾",
       exportDisabledTitle: "无限演示模式下禁用 ACMI 录制",
       exportTitle: "将本场战斗保存为 Tacview .acmi 记录（战斗中途亦可）",
-      drillsLink: "专项练习",
-      acmiViewerLink: "ACMI 查看器",
       reconnectingBanner: "与中继服务器断开连接：正在重连…",
       followFight: "视角跟随",
       labels: "标签",
@@ -1399,8 +1402,6 @@ export const zhCN = {
       callsigns: "呼号",
       sop: "SOP 数值",
       voice: "语音",
-      trainer: "BVR Trainer",
-      viewer: "ACMI 查看器",
     },
     menu: {
       intro:

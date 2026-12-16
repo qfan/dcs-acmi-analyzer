@@ -16,6 +16,17 @@ export const fr = {
     none: "Aucun",
     ai: "IA",
   },
+  nav: {
+    label: "Applications du site",
+    viewer: "ACMI Viewer",
+    viewerTitle: "Ouvrir un enregistrement Tacview : carte, chronologie et analyse du combat",
+    analytics: "Analytique",
+    analyticsTitle: "Comparer plusieurs enregistrements à la fois",
+    game: "BVR Trainer",
+    gameTitle: "S'entraîner au combat au-delà de la portée visuelle contre l'IA ou des amis",
+    drills: "Exercices BVR",
+    drillsTitle: "Exercices courts et répétés : appels bullseye et BRAA, brevity",
+  },
   footer: {
     drillsIntro:
       "<0>Exercices BVR</0> : des exercices de navigateur gratuits, non officiels et open source pour travailler une compétence de combat au-delà de la portée visuelle à la fois : comprendre les appels du contrôleur, retrouver les groupes sur la page SA et au radar, et le vocabulaire brevity. Écrans, radar et voix sont des aides simplifiées, pas des données de DCS World ni une simulation de systèmes réels.",
@@ -128,10 +139,6 @@ export const fr = {
     settings: "Paramètres",
     closeAndForget: "Fermer et oublier",
     closeAndForgetTitle: "Fermer ce fichier et l'oublier pour qu'il ne se rouvre pas au rechargement",
-    bvrTrainer: "BVR Trainer",
-    bvrTrainerTitle: "Ouvrir le jeu d'entraînement BVR",
-    multiFileAnalytics: "Analytique multi-fichiers →",
-    multiFileAnalyticsTitle: "Ouvrir la page d'analytique multi-enregistrements",
     dropTitle: "Déposez un fichier Tacview .acmi n'importe où sur cette page",
     dropDesc1:
       "Les enregistrements compressés (.zip) et texte brut sont pris en charge. Le fichier est lu localement et n'est jamais envoyé.",
@@ -507,8 +514,6 @@ export const fr = {
       saveJsonTitle: "Sauvegarder le dataset pré-extrait (.json) pour un rechargement instantané",
       clearAll: "Tout effacer",
       unitsAndSettings: "Unités et paramètres",
-      singleFileViewer: "Lecteur fichier unique →",
-      singleFileViewerTitle: "Ouvrir le lecteur ACMI pour un seul enregistrement",
       batchProgress:
         "Analyse et extraction des conditions initiales : <0>{{done}}</0> sur <1>{{total}}</1> enregistrements ({{workers}} worker(s) parallèle(s))…",
       errorsTitle: "Impossible de lire {{count}} fichier(s)",
@@ -1281,8 +1286,6 @@ export const fr = {
       exportAcmiBtn: "Exporter .acmi ▾",
       exportDisabledTitle: "L'enregistrement ACMI est désactivé en mode démo infinie",
       exportTitle: "Sauvegarder ce combat en .acmi Tacview (fonctionne aussi en cours de combat)",
-      drillsLink: "Exercices",
-      acmiViewerLink: "Lecteur ACMI",
       reconnectingBanner: "Connexion au relais perdue : reconnexion…",
       followFight: "Suivre le combat",
       labels: "Étiquettes",
@@ -1435,8 +1438,6 @@ export const fr = {
       callsigns: "Indicatifs",
       sop: "Valeurs SOP",
       voice: "Voix",
-      trainer: "BVR Trainer",
-      viewer: "Lecteur ACMI",
     },
     menu: {
       intro:
