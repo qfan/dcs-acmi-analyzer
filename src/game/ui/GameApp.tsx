@@ -4,6 +4,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { saveLastFile } from "../../ui/lastFile.ts";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
+import { SiteNav } from "../../ui/SiteNav.tsx";
 import { acmiFileName } from "../acmi.ts";
 import type { NpcStatus } from "../ai/doctrine.ts";
 import type { LobbyAction, LobbyState, NetStatus } from "../engine/protocol.ts";
@@ -664,7 +665,7 @@ export function GameApp() {
       if (showParams || showStart) {
         if (e.key === "Escape") {
           setShowParams(false);
-          if (session) setShowStart(false);
+          setShowStart(false);
         }
         return;
       }
@@ -736,7 +737,6 @@ export function GameApp() {
     stepViewRot,
     showParams,
     showStart,
-    session,
   ]);
 
   useEffect(() => {
@@ -909,6 +909,7 @@ export function GameApp() {
 
   return (
     <div className="g-app">
+      <SiteNav current="game" />
       <header className="g-top">
         <strong className="g-title">{t("game.title")}</strong>
         <span className="g-muted g-hide-narrow">
@@ -1041,9 +1042,6 @@ export function GameApp() {
           )}
         </div>
         <LanguageSelector />
-        <a className="g-link g-hide-narrow" href="./index.html">
-          {t("game.app.acmiViewerLink")}
-        </a>
       </header>
 
       <div className="g-body">
@@ -1062,6 +1060,14 @@ export function GameApp() {
             }}
             onContextMenu={onContextMenu}
           />
+          {!session && !lobby && !showStart && (
+            <div className="g-empty">
+              <p>{t("game.app.noFight")}</p>
+              <button type="button" className="g-primary" onClick={() => setShowStart(true)}>
+                {t("game.app.newGameBtn")}
+              </button>
+            </div>
+          )}
           {session?.paused && session.pauseReason && !ended && (
             <div className="g-banner">
               <span>⏸ {session.pauseReason}</span>
@@ -1337,7 +1343,7 @@ export function GameApp() {
         <StartDialog
           tab={startTab}
           onTab={setStartTab}
-          onClose={session || lobby ? () => setShowStart(false) : null}
+          onClose={() => setShowStart(false)}
           single={
             <SinglePlayerTab
               scenarioId={scenarioId}

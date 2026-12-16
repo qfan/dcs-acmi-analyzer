@@ -1,0 +1,51 @@
+/* Site-wide app switcher (SiteNav). Neutral colours: it sits on four pages with their own themes. */
+.site-nav {
+  flex: none;
+  background: rgba(127, 127, 127, 0.1);
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+  font:
+    13px / 1.2 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Microsoft YaHei",
+    sans-serif;
+  /* On a phone the four links scroll sideways rather than wrap or vanish. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.site-nav a {
+  display: block;
+  padding: 7px 12px 6px;
+  color: inherit;
+  opacity: 0.68;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav a:hover {
+  opacity: 1;
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.site-nav a:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+  opacity: 1;
+}
+
+.site-nav a[aria-current="page"] {
+  opacity: 1;
+  font-weight: 600;
+  border-bottom-color: #3b82f6;
+}

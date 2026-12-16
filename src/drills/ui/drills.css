@@ -1,0 +1,733 @@
+/* BVR Drills: dark cockpit theme, same palette as the BVR Trainer. */
+:root {
+  --d-bg: #0a1018;
+  --d-surface: #111a25;
+  --d-surface-2: #172231;
+  --d-border: #23324a;
+  --d-text: #dbe3ee;
+  --d-muted: #8796ab;
+  --d-accent: #3b82f6;
+  --d-good: #34d399;
+  --d-bad: #f87171;
+  --d-warn: #fbbf24;
+  --d-ddi: #5dff8a;
+  --d-bezel: #1c232b;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--d-bg);
+  color: var(--d-text);
+  font:
+    13px / 1.4 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--d-surface-2);
+  border: 1px solid var(--d-border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--d-accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dr-primary {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: #fff;
+}
+
+kbd {
+  font:
+    11px ui-monospace,
+    Consolas,
+    monospace;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 3px;
+  opacity: 0.7;
+}
+
+.dr-app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dr-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--d-border);
+  background: var(--d-surface);
+  flex-wrap: wrap;
+}
+
+.dr-header h1 {
+  font-size: 16px;
+  margin: 0;
+  margin-right: auto;
+}
+
+.dr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dr-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dr-footer {
+  padding: 10px 16px 18px;
+  color: var(--d-muted);
+  font-size: 12px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.dr-footer a {
+  color: var(--d-muted);
+}
+
+/* ----- menu ----- */
+.dr-menu {
+  padding: 16px;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.dr-intro,
+.dr-keys {
+  color: var(--d-muted);
+  max-width: 900px;
+}
+
+.dr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.dr-card {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dr-card h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.dr-card p {
+  margin: 0;
+}
+
+.dr-card > .dr-primary {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.dr-coming {
+  opacity: 0.5;
+}
+
+.dr-best-line {
+  color: var(--d-muted);
+  font-size: 12px;
+}
+
+.dr-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dr-label {
+  min-width: 108px;
+  color: var(--d-muted);
+}
+
+.dr-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.dr-seg button {
+  border-radius: 0;
+  padding: 3px 8px;
+  margin-left: -1px;
+}
+
+.dr-seg button:first-child {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
+}
+
+.dr-seg button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.dr-seg button.on {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: #fff;
+  position: relative;
+}
+
+/* ----- cockpit: left DDI + right DDI on top, AMPCD below ----- */
+.dr-cockpit {
+  --s: min(calc((100vw - 40px) / 2), calc((100vh - 72px) / 2));
+  display: grid;
+  grid-template-columns: var(--s) var(--s);
+  grid-template-rows: var(--s) var(--s);
+  gap: 8px;
+  justify-content: center;
+  padding: 8px;
+}
+
+.dr-left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.dr-right {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dr-ampcd {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+  justify-self: center;
+  width: var(--s);
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .dr-cockpit {
+    --s: min(calc(100vw - 16px), calc((100vh - 80px) / 2.2));
+    grid-template-columns: var(--s);
+    grid-template-rows: auto var(--s) var(--s);
+  }
+  .dr-left {
+    grid-row: 1;
+    height: auto;
+  }
+  .dr-right {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dr-ampcd {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+.dr-ddi {
+  background: var(--d-bezel);
+  border: 1px solid #2c3640;
+  border-radius: 10px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dr-ddi-mid {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.dr-screen {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dr-osb-row {
+  display: flex;
+  justify-content: space-around;
+  height: 22px;
+  padding: 0 26px;
+}
+
+.dr-osb-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 26px;
+}
+
+.dr-osb {
+  font:
+    10px ui-monospace,
+    Consolas,
+    monospace;
+  padding: 0 2px;
+  min-width: 22px;
+  height: 20px;
+  border-radius: 3px;
+  background: #2a333d;
+  border-color: #3a4652;
+  color: #b9c4cf;
+  white-space: nowrap;
+}
+
+.dr-osb-col .dr-osb {
+  width: 24px;
+  min-width: 0;
+  height: 26px;
+  font-size: 9px;
+}
+
+.dr-osb.blank {
+  visibility: hidden;
+}
+
+.dr-osb.on {
+  color: var(--d-ddi);
+}
+
+.dr-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Left DDI: the drill's prompt and answers, drawn as green-on-black display text. */
+.dr-panel {
+  height: 100%;
+  overflow: auto;
+  padding: 10px 12px;
+  color: var(--d-ddi);
+  font:
+    13px / 1.45 ui-monospace,
+    Consolas,
+    monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #03110a;
+}
+
+.dr-panel button {
+  background: transparent;
+  border-color: rgba(93, 255, 138, 0.45);
+  color: var(--d-ddi);
+  font: inherit;
+}
+
+.dr-panel .dr-primary {
+  background: rgba(93, 255, 138, 0.18);
+}
+
+.dr-panel-head {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(93, 255, 138, 0.3);
+  padding-bottom: 4px;
+}
+
+.dr-status {
+  opacity: 0.75;
+  margin: 0;
+}
+
+.dr-subs p {
+  margin: 0 0 6px;
+}
+
+.dr-subs p.other {
+  opacity: 0.55;
+}
+
+.dr-prompt {
+  margin: 0;
+  color: #e7ffe9;
+}
+
+.dr-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.dr-reverse {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.dr-reverse label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dr-reverse input {
+  width: 72px;
+  background: #000;
+  border: 1px solid rgba(93, 255, 138, 0.5);
+  color: var(--d-ddi);
+  padding: 4px 6px;
+  font:
+    16px ui-monospace,
+    Consolas,
+    monospace;
+}
+
+.dr-feedback p {
+  margin: 0 0 4px;
+}
+
+.dr-feedback p:first-child {
+  color: #fff;
+}
+
+.dr-panel-foot {
+  margin-top: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ----- brevity and results ----- */
+.dr-brevity,
+.dr-results {
+  max-width: 720px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 18px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dr-question {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+.dr-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dr-options button {
+  text-align: left;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* After answering: the answer and your pick stay at full strength; the rest fade. */
+.dr-options button:disabled {
+  opacity: 1;
+}
+
+.dr-options button.other {
+  opacity: 0.45;
+}
+
+/* Right: solid double border. Wrong pick: dashed border. Colour is a second cue only. */
+.dr-options button.right {
+  border: 3px double var(--d-good);
+  background: rgba(52, 211, 153, 0.15);
+}
+
+.dr-options button.wrong {
+  border: 2px dashed var(--d-bad);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.dr-mark {
+  width: 1.1em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dr-option-text {
+  flex: 1;
+}
+
+.dr-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.dr-verdict {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dr-big {
+  font-size: 28px;
+  margin: 0;
+}
+
+.dr-best {
+  color: var(--d-good);
+}
+
+.dr-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ----- dialogs ----- */
+.dr-modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 12px;
+  overflow: auto;
+  z-index: 10;
+}
+
+.dr-modal {
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  padding: 16px;
+  width: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dr-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dr-modal-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.dr-hint {
+  color: var(--d-muted);
+  margin: 0;
+}
+
+.dr-warn {
+  color: var(--d-warn);
+  margin: 0;
+}
+
+.dr-fieldset {
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dr-fieldset legend {
+  color: var(--d-muted);
+  padding: 0 4px;
+}
+
+.dr-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dr-field > span:first-child {
+  min-width: 200px;
+}
+
+.dr-field input[type="number"] {
+  width: 84px;
+}
+
+.dr-field input,
+.dr-field select {
+  background: var(--d-bg);
+  border: 1px solid var(--d-border);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.dr-unit {
+  color: var(--d-muted);
+  min-width: 48px;
+}
+
+.dr-src {
+  color: var(--d-muted);
+  font-size: 11px;
+}
+
+.dr-src.changed {
+  color: var(--d-warn);
+}
+
+.dr-name-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dr-name-row .dr-field > span:first-child {
+  min-width: 0;
+}
+
+.dr-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dr-file {
+  border: 1px solid var(--d-border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  background: var(--d-surface-2);
+}
+
+.dr-file input {
+  display: none;
+}
+
+.dr-range {
+  width: 140px;
+  accent-color: var(--d-accent);
+}
+
+/* Picture: the question's group names, one per row. */
+.dr-chips-wide {
+  grid-template-columns: 1fr;
+}
+
+/* Sort: the scenario (a plain box) and radio lines (a bar on the left, quoted) look different. */
+.dr-situation,
+.dr-radio {
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.dr-situation {
+  border: 1px solid rgba(93, 255, 138, 0.35);
+  border-radius: 4px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dr-radio {
+  border-left: 3px solid currentColor;
+  font-style: italic;
+}
+
+.dr-situation p,
+.dr-radio p {
+  margin: 2px 0 0;
+}
+
+.dr-box-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.dr-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-timer.low {
+  text-decoration: underline;
+}
+
+.dr-rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dr-rules li {
+  margin-bottom: 4px;
+}
+
+.dr-rules ol {
+  margin: 0 0 4px;
+  padding-left: 20px;
+}
+
+.dr-rules hr {
+  border: 0;
+  border-top: 1px solid currentColor;
+  opacity: 0.4;
+  margin: 10px 0;
+}

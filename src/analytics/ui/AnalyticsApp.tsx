@@ -5,6 +5,7 @@ import { bvrTrainerLabel } from "../../acmi/source.ts";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { SettingsPanel } from "../../ui/SettingsPanel.tsx";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
+import { SiteNav } from "../../ui/SiteNav.tsx";
 import { formatDuration } from "../../ui/Summary.tsx";
 import {
   anonymizeDataset,
@@ -329,6 +330,7 @@ export function AnalyticsApp() {
 
   return (
     <div className="app analytics-app">
+      <SiteNav current="analytics" />
       <header className="topbar">
         <div className="brand-group">
           <h1>{t("analytics.app.title")}</h1>
@@ -413,9 +415,6 @@ export function AnalyticsApp() {
           >
             {t("analytics.app.unitsAndSettings")}
           </button>
-          <a href="./index.html" className="nav-link-btn" title={t("analytics.app.singleFileViewerTitle")}>
-            {t("analytics.app.singleFileViewer")}
-          </a>
           <LanguageSelector className="secondary" />
           <input
             ref={fileInputRef}
