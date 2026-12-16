@@ -29,8 +29,12 @@ It has four pages, with an app switcher at the top of each to move between them:
     the right call, against an optional timer. An optional rules card comes before each item.
   - **Labels:** 2–3 groups on the SA page; name the Type 3 label (azimuth, range, wall, ladder,
     vic, champagne) and see the label call with its dimensions.
+  - **Correlate:** hear a BRAA call while your radar and SA page show several groups; click the
+    group it describes, or answer CLEAN when nothing on your scope is within the SOP's correlation
+    tolerance. A near-miss decoy sits just outside it.
   - **Timeline:** a range and a closure rate; say which timeline step is due (commit, tactical,
-    meld, employ, crank, defend) from your own SOP ranges, or how many seconds to a step.
+    meld, employ, crank, defend) from your own SOP ranges, how many seconds to a step, or which
+    way to crank after the shot.
   - **Brevity:** brevity words and their meanings, as flash cards.
 
   Every drill has difficulty settings, adapts to what you miss, and keeps personal bests. Callsigns,

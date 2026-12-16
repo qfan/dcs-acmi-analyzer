@@ -452,8 +452,8 @@ profile, but with this split in place from the start.
 | 2 | Drill 5 (sort), all cases incl. strength 3 and disagreements (built) | 2 days |
 | 3 | Drill 3 (Type 2 picture) + targeting priority (built) | 2–3 days |
 | 4 | Drill 4 (Type 3 labels, then leading edge/waves); recognise part built | 2–3 days |
-| 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first) | 2–3 days |
-| 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use; timeline and closure cards built | 1–2 days |
+| 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first); correlate part built | 2–3 days |
+| 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use; timeline, closure and crank cards built | 1–2 days |
 | Later | Clip-bank or cloud voice; opt-in voice answers; F-14 profile; shareable seeds and leaderboards over the existing relay | — |
 
 Phase 0+1 alone tackles the "I heard numbers and couldn't find it" problem; play it for a week before
@@ -528,15 +528,34 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
   - The feedback gives the label call with its dimensions ("3 GROUPS VIC 10 DEEP, 12 WIDE").
   - Not built yet: 4–6 groups (box, lead-trail), opening/closing and weighted, the *reconstruct*
     part (hear a Type 3 call, place the groups), leading edge and waves.
+- **Drill 6, Correlate** (`gen/correlate.ts`, `ui/CorrelateDrill.tsx`), the *correlate* part:
+  - A BRAA call (THREAT when inside threat range) plays while the radar and SA page show 1–4
+    groups in front. Click the group the call describes, or press CLEAN. 10 items a set.
+  - Cases: match (one group within the SOP correlation tolerance, ±5° and ±5 nm by default), near
+    miss (a decoy 2.5–6 beyond the tolerance in bearing or range, plus the match), and clean (the
+    called group is gone; the nearest contact is often the decoy).
+  - Generated items keep clear margins: called-group members within 0.8 of the tolerance, the
+    decoy at least 1.5 outside it, other groups 5 outside and 6 nm apart. A test checks this over
+    300 seeds.
+  - The feedback gives the called bearing and range, the picked contact's, and the signed
+    differences. Readouts (cursor bearing and range) can be turned off.
+  - Not built yet: the *meld* part (set cursor range, elevation and azimuth so the called group is
+    in coverage).
 - **Drill 8, Timeline** (`gen/timeline.ts`, `ui/TimelineDrill.tsx`), quick cards and closure:
   - Ladder cards: "group at 38 nm, hot: what is due now?" The answer is the nearest step already
     reached (commit, tactical, meld, employ, crank, defend), taken from the player's SOP ranges,
     so edited ranges change the answers. Defend always comes with a spike; crank sometimes does.
   - Closure cards: "52 nm, 1,200 kt (20 nm/min): seconds to meld?" Whole seconds; wrong options
     are the usual slips (time to merge, ×3 rule of thumb, rate doubled or halved).
-  - Ladder, closure or mixed (about 1 closure card in 4). 10 cards a set.
-  - Not built yet: the *decide* part (banzai / skate / abort, crank direction). It waits until the
-    rules for it are agreed.
+  - Crank cards (C3): "you just shot the hot group at bearing 015, 27 nm, heading 000; other
+    group bearing 350". Pick the crank: away from other groups when they sit on one side of the
+    target, else the short way, to the SOP crank angle off the nose. Wrong options are the mirror
+    crank, a beam turn and too shallow a crank. A small nose-up scope shows the picture and, after
+    the answer, the right heading. When other groups sit on both sides the rule doesn't settle it,
+    so those pictures are not generated.
+  - Ladder, closure, crank or mixed (about 1 closure and 1 crank card in 5). 10 cards a set.
+  - Not built yet: the *decide* part (banzai / skate / abort). It waits until the rules for it are
+    agreed.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
 - **Shared:**
   - All four time modes; difficulty switches for elevation coverage, azimuth limits, instant scan,
