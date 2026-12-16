@@ -32,7 +32,8 @@ import type { DrillContext } from "./context.ts";
 export const SORTS_PER_SET = 12;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
 
-type Phase = "answer" | "feedback" | "done";
+/** brief: the rules card is up and the contacts are hidden, until Ready (rules-first setting). */
+type Phase = "brief" | "answer" | "feedback" | "done";
 type Step = "shoot" | "comm" | "none";
 
 interface Run {
@@ -45,6 +46,9 @@ interface Run {
 }
 
 export const sortSetKey = (s: SortDifficulty): string => `sort:${s.role}:${s.cases}:T${s.timerS}`;
+
+const RULES_BASIC = ["priorities", "azimuth", "range"] as const;
+const RULES_ALL = ["single", "strength3", "disagree"] as const;
 
 function tracksOf(run: Run): DisplayTrack[] {
   return run.item.world.contacts
@@ -88,6 +92,22 @@ export function SortDrill({
   const [now, setNow] = useState(() => performance.now());
   const [, setTick] = useState(0);
 
+  /** Shows the contacts, plays the other fighter's call and starts the clock. */
+  const go = useCallback(
+    (run: Run) => {
+      run.startedAt = performance.now();
+      phaseRef.current = "answer";
+      setPhase("answer");
+      if (run.item.partnerCall)
+        dc.voice.play(run.item.partnerCall, {
+          rate: dc.voiceSettings.rate,
+          volume: dc.voiceSettings.volume,
+          radioFx: dc.voiceSettings.radioFx,
+        });
+    },
+    [dc],
+  );
+
   const startItem = useCallback(
     (index: number) => {
       dc.voice.stopAll();
@@ -113,17 +133,18 @@ export function SortDrill({
       setTick((x) => x + 1);
       setGraded(null);
       setStep("shoot");
-      phaseRef.current = "answer";
-      setPhase("answer");
-      if (item.partnerCall)
-        dc.voice.play(item.partnerCall, {
-          rate: dc.voiceSettings.rate,
-          volume: dc.voiceSettings.volume,
-          radioFx: dc.voiceSettings.radioFx,
-        });
+      if (d.briefing) {
+        phaseRef.current = "brief";
+        setPhase("brief");
+      } else go(run);
     },
-    [baseSeed, d, dc, progress],
+    [baseSeed, d, dc, progress, go],
   );
+
+  const ready = () => {
+    const run = runRef.current;
+    if (run && phaseRef.current === "brief") go(run);
+  };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
   useEffect(() => {
@@ -195,7 +216,8 @@ export function SortDrill({
         if (d.timerS > 0) setNow(tNow);
         if (d.timerS > 0 && (tNow - run.startedAt) / 1000 > d.timerS) finish(null, true);
       }
-      const tracks = tracksOf(run);
+      // While the rules are up the scope stays empty, so reading them isn't free look time.
+      const tracks = ph === "brief" ? [] : tracksOf(run);
       const fb = ph === "feedback";
       if (radRef.current) {
         const [c, w, h] = fitCanvas(radRef.current);
@@ -258,6 +280,10 @@ export function SortDrill({
     const onKey = (e: KeyboardEvent) => {
       const ph = phaseRef.current;
       if (e.key === "Escape") return onExit();
+      if (ph === "brief" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        return ready();
+      }
       if (ph === "feedback" && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         return next();
@@ -354,7 +380,18 @@ export function SortDrill({
               )}
             </p>
           )}
-          {run?.item.partnerCall && (
+          {phase === "brief" && (
+            <div className="dr-rules">
+              <p className="dr-prompt">{t("drills.sort.rulesTitle")}</p>
+              <ul>
+                {RULES_BASIC.map((k) => (
+                  <li key={k}>{t(`drills.sort.rules.${k}`)}</li>
+                ))}
+                {d.cases === "all" && RULES_ALL.map((k) => <li key={k}>{t(`drills.sort.rules.${k}`)}</li>)}
+              </ul>
+            </div>
+          )}
+          {phase !== "brief" && run?.item.partnerCall && (
             <div className="dr-subs">
               <p className="other">“{subtitle(run.item.partnerCall)}”</p>
             </div>
@@ -392,6 +429,11 @@ export function SortDrill({
             </div>
           )}
           <div className="dr-panel-foot">
+            {phase === "brief" && (
+              <button type="button" className="dr-primary" onClick={ready}>
+                {t("drills.cockpit.ready")}
+              </button>
+            )}
             {phase === "feedback" && (
               <button type="button" className="dr-primary" onClick={next}>
                 {run && run.index + 1 >= SORTS_PER_SET

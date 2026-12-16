@@ -1531,6 +1531,9 @@ export const en = {
           "Basic: azimuth, range and altitude sorts. All: also a single contact, strength 3 and strength disagreements.",
         timer: "Time limit",
         timerOff: "Off",
+        briefing: "Rules first",
+        briefingHint:
+          "Show the sort rules before each item, with the contacts hidden until you press Ready. The clock starts then.",
       },
       brevity: {
         title: "Brevity",
@@ -1628,6 +1631,18 @@ export const en = {
     },
     sort: {
       you: { lead: "You: {{callsign}}, lead", wing: "You: {{callsign}}, wing" },
+      rulesTitle: "The sort contract",
+      rules: {
+        priorities: "Lead sorts left, lead (nearer), high. Wing sorts right, trail (farther), low.",
+        azimuth: "Azimuth first. Strength 2 and sortable in azimuth: no call.",
+        range:
+          'Not sortable in azimuth: lead calls "sort range", wing answers "sorted trail". Same azimuth and range: sort by altitude ("sort altitude", "sorted low").',
+        single: 'Single contact: call "single only", or agree with "same". Wing shoots, lead holds.',
+        strength3:
+          'Strength 3: call it, or agree with "same". Lead shoots the two left contacts, wing the right one.',
+        disagree:
+          'Disagreement: he who sees two shoots two (and says "strength 2"); he who sees one shoots none.',
+      },
       promptShoot: "Click the contacts you shoot on the radar, then confirm. Hold if you shoot none.",
       shoot: "Shoot ({{n}})",
       hold: "Hold",

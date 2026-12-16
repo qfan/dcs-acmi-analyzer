@@ -498,6 +498,8 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
 - **Drill 5, Sort** (`gen/sort.ts`, `ui/SortDrill.tsx`):
   - One melded group on the radar in an expanded (EXP) window, your role (lead / wing / either)
     and sometimes the other fighter's call (spoken and shown).
+  - "Rules first" (on by default): the sort contract shows before each item with the scopes empty;
+    Ready shows the contacts, plays the other fighter's call and starts the clock.
   - Answer: click the contacts you shoot (or Hold), then pick the call. Shots 60, call 40; over the
     time limit (off / 8 s / 5 s) scores nothing. 12 items a set.
   - Cases: azimuth, range, altitude (basic); single contact, strength 3, "sees 2" and "sees 1"

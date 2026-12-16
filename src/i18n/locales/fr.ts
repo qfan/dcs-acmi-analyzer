@@ -1539,6 +1539,9 @@ export const fr = {
           "De base : sorts en azimut, en distance et en altitude. Tous : aussi contact unique, strength 3 et désaccords de strength.",
         timer: "Temps limite",
         timerOff: "Aucun",
+        briefing: "Règles d'abord",
+        briefingHint:
+          "Afficher les règles du sort avant chaque item, contacts masqués jusqu'à Prêt. Le chrono démarre alors.",
       },
       brevity: {
         title: "Brevity",
@@ -1637,6 +1640,20 @@ export const fr = {
     },
     sort: {
       you: { lead: "Vous : {{callsign}}, leader", wing: "Vous : {{callsign}}, ailier" },
+      rulesTitle: "Le contrat de sort",
+      rules: {
+        priorities:
+          "Le leader prend gauche, tête (le plus proche), haut. L'ailier prend droite, queue (le plus loin), bas.",
+        azimuth: "L'azimut d'abord. Strength 2 et séparables en azimut : aucun appel.",
+        range:
+          "Non séparables en azimut : le leader annonce « sort range », l'ailier répond « sorted trail ». Même azimut et même distance : sort en altitude (« sort altitude », « sorted low »).",
+        single:
+          "Contact unique : annoncez « single only », ou confirmez par « same ». L'ailier tire, le leader retient.",
+        strength3:
+          "Strength 3 : annoncez-le, ou confirmez par « same ». Le leader tire sur les deux contacts de gauche, l'ailier sur celui de droite.",
+        disagree:
+          "Désaccord : qui en voit deux en tire deux (et annonce « strength 2 ») ; qui en voit un ne tire pas.",
+      },
       promptShoot:
         "Cliquez sur le radar les contacts sur lesquels vous tirez, puis confirmez. Hold si vous ne tirez pas.",
       shoot: "Tirer ({{n}})",

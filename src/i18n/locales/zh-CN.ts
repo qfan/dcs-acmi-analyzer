@@ -1496,6 +1496,8 @@ export const zhCN = {
         casesHint: "基础：方位、距离、高度 sort。全部：另含单一目标、strength 3 和目标数量分歧。",
         timer: "时限",
         timerOff: "无",
+        briefing: "先看规则",
+        briefingHint: "每题前先显示 sort 规则，目标隐藏，按“就绪”后显示并开始计时。",
       },
       brevity: {
         title: "简语（Brevity）",
@@ -1592,6 +1594,16 @@ export const zhCN = {
     },
     sort: {
       you: { lead: "你：{{callsign}}，长机", wing: "你：{{callsign}}，僚机" },
+      rulesTitle: "Sort 约定",
+      rules: {
+        priorities: "长机取左、前（较近）、高；僚机取右、后（较远）、低。",
+        azimuth: "方位优先。Strength 2 且可按方位分开：无需呼叫。",
+        range:
+          '方位分不开：长机呼叫 "sort range"，僚机回答 "sorted trail"。方位和距离都相同：按高度 sort（"sort altitude"、"sorted low"）。',
+        single: '单一目标：呼叫 "single only"，或以 "same" 确认。僚机射击，长机保持。',
+        strength3: 'Strength 3：呼叫它，或以 "same" 确认。长机射击左侧两个目标，僚机射击右侧一个。',
+        disagree: '分歧：看到两个的打两个（并呼叫 "strength 2"）；只看到一个的不射击。',
+      },
       promptShoot: "在雷达上点击你要射击的目标，然后确认。不射击则选 Hold。",
       shoot: "射击（{{n}}）",
       hold: "Hold",

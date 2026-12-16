@@ -51,6 +51,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.sort.role = pick(d.sort.role, ["lead", "wing", "random"], "random");
   d.sort.cases = pick(d.sort.cases, ["basic", "all"], "all");
   d.sort.timerS = pick(d.sort.timerS, [0, 5, 8], 8);
+  d.sort.briefing = d.sort.briefing !== false;
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;

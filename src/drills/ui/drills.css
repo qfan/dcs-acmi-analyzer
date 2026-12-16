@@ -684,3 +684,12 @@ kbd {
 .dr-timer.low {
   text-decoration: underline;
 }
+
+.dr-rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dr-rules li {
+  margin-bottom: 4px;
+}

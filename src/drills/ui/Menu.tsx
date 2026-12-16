@@ -391,6 +391,13 @@ export function Menu({
             value={so.timerS}
             onChange={(v) => setSo({ timerS: v })}
           />
+          <Seg
+            label={t("drills.menu.sort.briefing")}
+            hint={t("drills.menu.sort.briefingHint")}
+            options={onOff}
+            value={so.briefing}
+            onChange={(v) => setSo({ briefing: v })}
+          />
           <p className="dr-best-line">{best(sortSetKey(so))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("sort")}>
             {t("drills.menu.start")}

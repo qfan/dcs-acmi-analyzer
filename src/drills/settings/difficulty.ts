@@ -92,6 +92,8 @@ export interface SortDifficulty {
   cases: "basic" | "all";
   /** Seconds to answer, or 0 for no limit. */
   timerS: 0 | 5 | 8;
+  /** Show the sort rules before each item, contacts hidden, until Ready; the clock starts then. */
+  briefing: boolean;
 }
 
 export interface DrillDifficulty {
@@ -121,7 +123,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   braa: { ...COCKPIT_DEFAULTS, mode: "braa" },
   mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
-  sort: { role: "random", cases: "all", timerS: 8 },
+  sort: { role: "random", cases: "all", timerS: 8, briefing: true },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 
