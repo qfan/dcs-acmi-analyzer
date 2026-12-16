@@ -71,10 +71,35 @@ export interface MixedDifficulty extends CockpitDifficulty {
   level: 2 | 3 | 4;
 }
 
+/** Drill 3, Picture: a Type 2 picture of 2–3 groups; place them, then answer one question. */
+export interface PictureDifficulty {
+  groups: "2" | "3" | "mixed";
+  /** Place a marker for each group on the SA page. */
+  place: boolean;
+  /** Answer one question about the picture (closest, heavy, highest). At least one of the two is on. */
+  question: boolean;
+  /** SA page view: 2 north-up, 3 the real SA page, 4 without the cursor readout. */
+  level: 2 | 3 | 4;
+  /** On: the groups show as datalink tracks, and a marker snaps to the track it is put on. */
+  datalink: boolean;
+  leadIn: LeadIn;
+}
+
+/** Drill 5, Sort: a melded group on the radar; shoot your sort contract and make the right call. */
+export interface SortDifficulty {
+  role: "lead" | "wing" | "random";
+  /** basic: azimuth, range and altitude sorts. all: also single contact, strength 3 and disagreements. */
+  cases: "basic" | "all";
+  /** Seconds to answer, or 0 for no limit. */
+  timerS: 0 | 5 | 8;
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
   mixed: MixedDifficulty;
+  picture: PictureDifficulty;
+  sort: SortDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
@@ -95,6 +120,8 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   bullseye: { ...COCKPIT_DEFAULTS, level: 1, mode: "plot", askTrack: false, gradeAgainst: "call" },
   braa: { ...COCKPIT_DEFAULTS, mode: "braa" },
   mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
+  picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
+  sort: { role: "random", cases: "all", timerS: 8 },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

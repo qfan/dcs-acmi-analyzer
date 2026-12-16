@@ -47,6 +47,8 @@ export interface SaViewOpts {
 export interface SaMarker {
   pos: V3;
   kind: "truth" | "truthNow" | "answer";
+  /** Number beside the marker; an answer and a truth with the same label are joined by a line. */
+  label?: string;
 }
 
 export interface SaDrawInput {
@@ -291,8 +293,27 @@ export function drawSaPage(ctx: CanvasRenderingContext2D, w: number, h: number, 
     }
     ctx.lineWidth = 1;
   }
-  const truth = inp.markers?.find((m) => m.kind === "truth");
-  const ans = inp.markers?.find((m) => m.kind === "answer");
+  // Labels, and a line from each labelled answer to its truth.
+  ctx.font = `bold ${font}px ui-monospace, Consolas, monospace`;
+  for (const m of inp.markers ?? []) {
+    if (!m.label) continue;
+    const [x, y] = toScreen(cam, m.pos.x, m.pos.y);
+    ctx.fillStyle = m.kind === "answer" ? SA.answer : SA.truth;
+    ctx.textAlign = "left";
+    ctx.fillText(m.label, x + 11, y - 11);
+    const t = m.kind === "answer" && inp.markers?.find((k) => k.kind === "truth" && k.label === m.label);
+    if (t) {
+      ctx.strokeStyle = SA.answer;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      line(ctx, [x, y], toScreen(cam, t.pos.x, t.pos.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  ctx.font = `${font}px ui-monospace, Consolas, monospace`;
+  const truth = inp.markers?.find((m) => m.kind === "truth" && !m.label);
+  const ans = inp.markers?.find((m) => m.kind === "answer" && !m.label);
   if (truth && ans) {
     ctx.strokeStyle = SA.answer;
     ctx.setLineDash([4, 4]);

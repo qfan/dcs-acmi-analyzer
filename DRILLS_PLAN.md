@@ -449,8 +449,8 @@ profile, but with this split in place from the start.
 |---|---|---|
 | 0 | Page shell, set runner, scoring/progress; SOP profile, callsigns, difficulty + persistence and their dialogs; `geo.ts`, `groups.ts`, `radar.ts`; drill world with `stepJet`, scripts, controller snapshot and the four time modes; CallScript, spoken-form rules, VoiceProvider + browser-tts; cockpit profile interface + Hornet radar and SA page, checked against the symbol checklist | 5–7 days |
 | 1 | Drill 1 (bullseye) and Drill 2 (BRAA to radar) with the full ladder, frozen through real time, and the difficulty switches; Drill 9 (brevity) as filler | 2–3 days |
-| 2 | Drill 5 (sort), all cases incl. strength 3 and disagreements | 2 days |
-| 3 | Drill 3 (Type 2 picture) + targeting priority | 2–3 days |
+| 2 | Drill 5 (sort), all cases incl. strength 3 and disagreements (built) | 2 days |
+| 3 | Drill 3 (Type 2 picture) + targeting priority (built) | 2–3 days |
 | 4 | Drill 4 (Type 3 labels, then leading edge/waves) | 2–3 days |
 | 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first) | 2–3 days |
 | 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use | 1–2 days |
@@ -461,7 +461,8 @@ building the rest.
 
 ### Status (2026-12-15)
 
-Phase 0+1 is built: `drills.html` and `src/drills/`, with tests in `tests/drills.test.ts`.
+Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/drills.test.ts` and
+`tests/drills-picture-sort.test.ts`.
 
 - **Drill 1, Bullseye:**
   - Call → SA page, display levels 1–4, optional track follow-up, and reverse mode.
@@ -482,6 +483,30 @@ Phase 0+1 is built: `drills.html` and `src/drills/`, with tests in `tests/drills
   - Ownship, bullseye and groups stay; each call is about a group not called yet.
   - Sets grow to 12 calls at 3–4 per picture so pictures come out whole.
   - In Mixed, each follow-up draws its kind by the ratio and picks a group whose range fits it.
+- **Drill 3, Picture** (`gen/picture.ts`, `ui/PictureDrill.tsx`):
+  - A Type 2 picture of 2–3 groups in bullseye format, in the brief's order ("PICTURE, 3 GROUPS,
+    LEAD GROUP BULLSEYE …"), leading edge first.
+  - Shapes: azimuth, range, wall, ladder, vic, champagne; each is a sub-case for adaptive weighting.
+  - Group names follow the AIC Type 2 brief: LEAD / MIDDLE / TRAIL along the threat axis (from
+    the picture to ownship), cardinal names across it, combined names ("NORTH TRAIL GROUP").
+  - Two parts, each switchable (one always stays on): place a numbered marker per group on the SA
+    page, then one question: closest to you, heavy, or highest. Questions are generated with one
+    clear answer (altitudes 4,000 ft apart, one heavy group, a 3 nm margin for closest).
+  - Scored 70% placement, 30% question; with datalink on, markers snap to tracks.
+  - Frozen only, 8 pictures a set. Not built yet: moving time modes, the "later call updates the
+    picture" ladder step, and a "which group do you target?" rule beyond "closest".
+- **Drill 5, Sort** (`gen/sort.ts`, `ui/SortDrill.tsx`):
+  - One melded group on the radar in an expanded (EXP) window, your role (lead / wing / either)
+    and sometimes the other fighter's call (spoken and shown).
+  - Answer: click the contacts you shoot (or Hold), then pick the call. Shots 60, call 40; over the
+    time limit (off / 8 s / 5 s) scores nothing. 12 items a set.
+  - Cases: azimuth, range, altitude (basic); single contact, strength 3, "sees 2" and "sees 1"
+    (all). The rules live in `solveSort`, tested case by case.
+  - Our wording where the briefs give none: "sort altitude" / "sorted low" for the elevation sort,
+    "same" to agree with a strength call, "strength 2" to disagree with "single only". Azimuth-
+    sortable is taken as at least 3° apart; generated pairs are 4.5°+ or under 1°. Check these.
+  - Not built yet: "locked NN thousand", late breakouts, the lead's DT2, datalink showing the other
+    fighter's designation, elevation coverage making the "sees 1" case.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
 - **Shared:**
   - All four time modes; difficulty switches for elevation coverage, azimuth limits, instant scan,

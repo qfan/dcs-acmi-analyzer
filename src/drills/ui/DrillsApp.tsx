@@ -19,6 +19,8 @@ import { CockpitDrill } from "./CockpitDrill.tsx";
 import type { DrillContext } from "./context.ts";
 import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
+import { PictureDrill } from "./PictureDrill.tsx";
+import { SortDrill } from "./SortDrill.tsx";
 
 /** Fixes values the menus can't produce (hand-edited or older saves). */
 function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
@@ -39,6 +41,16 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.braa.mode = pick(d.braa.mode, ["braa", "aspect"], "braa");
   d.mixed.bullseyePct = Math.max(0, Math.min(100, Math.round(d.mixed.bullseyePct / 10) * 10));
   d.mixed.level = pick(d.mixed.level, [2, 3, 4], def.mixed.level);
+  const p = d.picture;
+  p.groups = pick(p.groups, ["2", "3", "mixed"], "mixed");
+  p.place = p.place !== false;
+  p.question = p.question !== false || !p.place;
+  p.level = pick(p.level, [2, 3, 4], def.picture.level);
+  p.datalink = p.datalink === true;
+  p.leadIn = pick(p.leadIn, ["random", "ready", "none"], "random");
+  d.sort.role = pick(d.sort.role, ["lead", "wing", "random"], "random");
+  d.sort.cases = pick(d.sort.cases, ["basic", "all"], "all");
+  d.sort.timerS = pick(d.sort.timerS, [0, 5, 8], 8);
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;
@@ -120,6 +132,8 @@ export function DrillsApp() {
         {(running === "bullseye" || running === "braa" || running === "mixed") && (
           <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />
         )}
+        {running === "picture" && <PictureDrill ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "sort" && <SortDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
       </main>
       {running === null && <SiteFooter product="drills" className="dr-footer" />}

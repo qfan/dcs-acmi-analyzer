@@ -662,3 +662,25 @@ kbd {
   width: 140px;
   accent-color: var(--d-accent);
 }
+
+/* Picture: the question's group names, one per row. */
+.dr-chips-wide {
+  grid-template-columns: 1fr;
+}
+
+/* Sort: your role and the countdown. */
+.dr-sort-role {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.dr-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-timer.low {
+  text-decoration: underline;
+}

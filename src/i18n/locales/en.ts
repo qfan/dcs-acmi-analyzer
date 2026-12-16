@@ -1510,6 +1510,28 @@ export const en = {
         levelHint:
           "2 is north-up around ownship. 3 is the real SA page with the cursor's bullseye readout. 4 takes the readout away.",
       },
+      picture: {
+        title: "Picture",
+        desc: "Hear a Type 2 picture of 2–3 groups. Place each group on the SA page in the order called, then answer one question: closest, heavy or highest.",
+        groups: "Groups",
+        groupsMixed: "2–3",
+        place: "Place groups",
+        question: "Question",
+        partsHint: "Turn either part off to drill the other; one always stays on.",
+      },
+      sort: {
+        title: "Sort",
+        desc: "A melded group on an expanded radar, your role in the section, and sometimes a call from the other fighter. Shoot your sort contract and make the right call, against the clock.",
+        role: "Your role",
+        roles: { lead: "Lead", wing: "Wing", random: "Either" },
+        cases: "Cases",
+        casesBasic: "Basic",
+        casesAll: "All",
+        casesHint:
+          "Basic: azimuth, range and altitude sorts. All: also a single contact, strength 3 and strength disagreements.",
+        timer: "Time limit",
+        timerOff: "Off",
+      },
       brevity: {
         title: "Brevity",
         desc: "Brevity words and their meanings, weighted toward the ones you miss.",
@@ -1528,8 +1550,6 @@ export const en = {
         speak: "Speak the word",
       },
       coming: {
-        sort: "Sort",
-        picture: "Picture",
         labels: "Labels",
         correlate: "Correlate and meld",
         calls: "Make the call",
@@ -1588,6 +1608,66 @@ export const en = {
       newBest: "New personal best.",
       again: "Again",
       menu: "Menu",
+    },
+    picture: {
+      promptPlace: "Click where group {{k}} of {{n}} is on the SA page, in the order called.",
+      undo: "Undo",
+      undoHint: "Take back the last marker (Backspace)",
+      question: {
+        closest: "Which group is closest to you?",
+        heavy: "Which group is heavy?",
+        highest: "Which group is highest?",
+      },
+      answer: {
+        closest: "Closest: {{group}}",
+        heavy: "Heavy: {{group}}",
+        highest: "Highest: {{group}}",
+      },
+      legend:
+        "On the SA page: ○ and a number mark each group; ✕ and the same number your marker, joined by a dashed line.",
+    },
+    sort: {
+      you: { lead: "You: {{callsign}}, lead", wing: "You: {{callsign}}, wing" },
+      promptShoot: "Click the contacts you shoot on the radar, then confirm. Hold if you shoot none.",
+      shoot: "Shoot ({{n}})",
+      hold: "Hold",
+      promptComm: "Your call?",
+      noComm: "No call",
+      tooSlow: "Over the {{s}} s limit.",
+      shouldHold: "Hold your shot.",
+      shouldShoot: "Shoot the ringed contacts ({{n}}).",
+      shouldSay: "Call: {{comm}}",
+      legend: "On the radar: ○ the contacts to shoot · □ your shots.",
+      why: {
+        azimuth: {
+          lead: "Sortable in azimuth, strength 2: no call needed. Lead takes the left contact.",
+          wing: "Sortable in azimuth, strength 2: no call needed. Wing takes the right contact.",
+        },
+        range: {
+          lead: "Not sortable in azimuth: lead directs a range sort and takes the lead (nearer) contact.",
+          wing: 'Lead called a range sort: wing takes the trail (farther) contact and answers "sorted trail".',
+        },
+        altitude: {
+          lead: "Same azimuth and range: sort by altitude. Lead directs it and takes the high contact.",
+          wing: "Lead called an altitude sort: wing takes the low contact.",
+        },
+        single: {
+          lead: 'Single contact: wing shoots, lead holds and sanitizes. Call "single only", or agree with "same".',
+          wing: 'Single contact: wing shoots, lead holds. Call "single only", or agree with "same".',
+        },
+        strength3: {
+          lead: 'Strength 3: lead shoots the two left contacts, wing the right one. Call it, or agree with "same".',
+          wing: 'Strength 3: wing shoots the right contact, lead the two left ones. Call it, or agree with "same".',
+        },
+        sees2: {
+          lead: "The other fighter sees one, you see two: he who sees two shoots two.",
+          wing: "The other fighter sees one, you see two: he who sees two shoots two.",
+        },
+        sees1: {
+          lead: "You see one, the other fighter sees two: he who sees one shoots none.",
+          wing: "You see one, the other fighter sees two: he who sees one shoots none.",
+        },
+      },
     },
     brevity: {
       verdictRight: "✓ Right.",

@@ -8,11 +8,15 @@ import {
   type DrillDifficulty,
   LEAD_INS,
   type MixedDifficulty,
+  type PictureDifficulty,
+  type SortDifficulty,
   TIME_MODES,
 } from "../settings/difficulty.ts";
 import { setKey } from "./CockpitDrill.tsx";
+import { pictureSetKey } from "./PictureDrill.tsx";
+import { sortSetKey } from "./SortDrill.tsx";
 
-export type DrillId = "bullseye" | "braa" | "mixed" | "brevity";
+export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "sort" | "brevity";
 
 function Seg<T extends string | number | boolean>({
   label,
@@ -136,7 +140,7 @@ function CockpitSettings<D extends CockpitDifficulty>({
   );
 }
 
-const COMING = ["sort", "picture", "labels", "correlate", "calls", "timeline"] as const;
+const COMING = ["labels", "correlate", "calls", "timeline"] as const;
 
 export function Menu({
   difficulty,
@@ -160,6 +164,22 @@ export function Menu({
   const setBr = (p: Partial<BraaDifficulty>) => setDifficulty({ ...difficulty, braa: { ...br, ...p } });
   const setBv = (p: Partial<DrillDifficulty["brevity"]>) =>
     setDifficulty({ ...difficulty, brevity: { ...bv, ...p } });
+  const pc = difficulty.picture;
+  const so = difficulty.sort;
+  // Placing and the question: turning one off turns the other on, so a picture always asks something.
+  const setPc = (p: Partial<PictureDifficulty>) => {
+    const n = { ...pc, ...p };
+    if (!n.place && !n.question) {
+      if (p.place === false) n.question = true;
+      else n.place = true;
+    }
+    setDifficulty({ ...difficulty, picture: n });
+  };
+  const setSo = (p: Partial<SortDifficulty>) => setDifficulty({ ...difficulty, sort: { ...so, ...p } });
+  const onOff = [
+    { v: false, label: t("drills.menu.off") },
+    { v: true, label: t("drills.menu.on") },
+  ];
 
   const best = (key: string) => {
     const b = progress.bests[key];
@@ -279,6 +299,100 @@ export function Menu({
           <CockpitSettings d={mx} set={setMx} radarFocus />
           <p className="dr-best-line">{best(setKey("mixed", difficulty))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("mixed")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.picture.title")}</h2>
+          <p>{t("drills.menu.picture.desc")}</p>
+          <Seg
+            label={t("drills.menu.picture.groups")}
+            options={[
+              { v: "2" as const, label: "2" },
+              { v: "3" as const, label: "3" },
+              { v: "mixed" as const, label: t("drills.menu.picture.groupsMixed") },
+            ]}
+            value={pc.groups}
+            onChange={(v) => setPc({ groups: v })}
+          />
+          <Seg
+            label={t("drills.menu.picture.place")}
+            hint={t("drills.menu.picture.partsHint")}
+            options={onOff}
+            value={pc.place}
+            onChange={(v) => setPc({ place: v })}
+          />
+          <Seg
+            label={t("drills.menu.picture.question")}
+            hint={t("drills.menu.picture.partsHint")}
+            options={onOff}
+            value={pc.question}
+            onChange={(v) => setPc({ question: v })}
+          />
+          <Seg
+            label={t("drills.menu.mixed.display")}
+            hint={t("drills.menu.mixed.levelHint")}
+            options={([2, 3, 4] as const).map((l) => ({
+              v: l,
+              label: t(`drills.menu.bullseye.levels.l${l}`),
+            }))}
+            value={pc.level}
+            onChange={(v) => setPc({ level: v })}
+          />
+          <Seg
+            label={t("drills.menu.datalink")}
+            hint={t("drills.menu.datalinkHint")}
+            options={onOff}
+            value={pc.datalink}
+            onChange={(v) => setPc({ datalink: v })}
+          />
+          <Seg
+            label={t("drills.menu.leadIn")}
+            hint={t("drills.menu.leadInHint")}
+            options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
+            value={pc.leadIn}
+            onChange={(v) => setPc({ leadIn: v })}
+          />
+          <p className="dr-best-line">{best(pictureSetKey(pc))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("picture")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.sort.title")}</h2>
+          <p>{t("drills.menu.sort.desc")}</p>
+          <Seg
+            label={t("drills.menu.sort.role")}
+            options={(["lead", "wing", "random"] as const).map((v) => ({
+              v,
+              label: t(`drills.menu.sort.roles.${v}`),
+            }))}
+            value={so.role}
+            onChange={(v) => setSo({ role: v })}
+          />
+          <Seg
+            label={t("drills.menu.sort.cases")}
+            hint={t("drills.menu.sort.casesHint")}
+            options={[
+              { v: "basic" as const, label: t("drills.menu.sort.casesBasic") },
+              { v: "all" as const, label: t("drills.menu.sort.casesAll") },
+            ]}
+            value={so.cases}
+            onChange={(v) => setSo({ cases: v })}
+          />
+          <Seg
+            label={t("drills.menu.sort.timer")}
+            options={([0, 8, 5] as const).map((v) => ({
+              v,
+              label: v === 0 ? t("drills.menu.sort.timerOff") : `${v} s`,
+            }))}
+            value={so.timerS}
+            onChange={(v) => setSo({ timerS: v })}
+          />
+          <p className="dr-best-line">{best(sortSetKey(so))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("sort")}>
             {t("drills.menu.start")}
           </button>
         </section>

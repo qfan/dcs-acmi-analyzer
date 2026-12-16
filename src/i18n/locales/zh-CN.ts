@@ -1476,6 +1476,27 @@ export const zhCN = {
         display: "SA 页",
         levelHint: "2：以本机为中心、北朝上。3：真实 SA 页，带光标的 bullseye 读数。4：去掉该读数。",
       },
+      picture: {
+        title: "Picture 态势",
+        desc: "听一段 2–3 个编组的 Type 2 picture。按播报顺序在 SA 页上标出每个编组，再回答一个问题：最近、heavy 或最高的编组。",
+        groups: "编组数",
+        groupsMixed: "2–3",
+        place: "标出编组",
+        question: "问题",
+        partsHint: "关闭其中一项可专练另一项；至少保留一项。",
+      },
+      sort: {
+        title: "Sort 分配目标",
+        desc: "放大雷达上的一个已 meld 编组、你在双机中的角色，有时还有僚机/长机的呼叫。在时限内射击你的 sort 目标并做出正确呼叫。",
+        role: "你的角色",
+        roles: { lead: "长机", wing: "僚机", random: "随机" },
+        cases: "情形",
+        casesBasic: "基础",
+        casesAll: "全部",
+        casesHint: "基础：方位、距离、高度 sort。全部：另含单一目标、strength 3 和目标数量分歧。",
+        timer: "时限",
+        timerOff: "无",
+      },
       brevity: {
         title: "简语（Brevity）",
         desc: "简语及其含义，答错的词会更常出现。",
@@ -1494,8 +1515,6 @@ export const zhCN = {
         speak: "朗读该词",
       },
       coming: {
-        sort: "Sort 分配目标",
-        picture: "Picture 态势图",
         labels: "编组队形标签",
         correlate: "相关与 meld",
         calls: "发出呼叫",
@@ -1554,6 +1573,65 @@ export const zhCN = {
       newBest: "新的个人最好成绩。",
       again: "再来一组",
       menu: "菜单",
+    },
+    picture: {
+      promptPlace: "按播报顺序，在 SA 页上点击第 {{k}}/{{n}} 个编组的位置。",
+      undo: "撤销",
+      undoHint: "撤回上一个标记（退格键）",
+      question: {
+        closest: "哪个编组离你最近？",
+        heavy: "哪个编组是 heavy？",
+        highest: "哪个编组最高？",
+      },
+      answer: {
+        closest: "最近：{{group}}",
+        heavy: "Heavy：{{group}}",
+        highest: "最高：{{group}}",
+      },
+      legend: "SA 页上：○ 加编号标出各编组；✕ 加相同编号是你的标记，以虚线相连。",
+    },
+    sort: {
+      you: { lead: "你：{{callsign}}，长机", wing: "你：{{callsign}}，僚机" },
+      promptShoot: "在雷达上点击你要射击的目标，然后确认。不射击则选 Hold。",
+      shoot: "射击（{{n}}）",
+      hold: "Hold",
+      promptComm: "你的呼叫？",
+      noComm: "不呼叫",
+      tooSlow: "超过 {{s}} 秒时限。",
+      shouldHold: "应保持不射击。",
+      shouldShoot: "应射击圈出的目标（{{n}}）。",
+      shouldSay: "呼叫：{{comm}}",
+      legend: "雷达上：○ 应射击的目标 · □ 你的射击。",
+      why: {
+        azimuth: {
+          lead: "可按方位分开，strength 2：无需呼叫。长机取左侧目标。",
+          wing: "可按方位分开，strength 2：无需呼叫。僚机取右侧目标。",
+        },
+        range: {
+          lead: "方位上分不开：长机下令按距离 sort，并取前方（较近）目标。",
+          wing: '长机已呼叫按距离 sort：僚机取后方（较远）目标，并回答 "sorted trail"。',
+        },
+        altitude: {
+          lead: "方位和距离都相同：按高度 sort。长机下令并取高的目标。",
+          wing: "长机已呼叫按高度 sort：僚机取低的目标。",
+        },
+        single: {
+          lead: '单一目标：僚机射击，长机保持并警戒。呼叫 "single only"，或以 "same" 确认。',
+          wing: '单一目标：僚机射击，长机保持。呼叫 "single only"，或以 "same" 确认。',
+        },
+        strength3: {
+          lead: 'Strength 3：长机射击左侧两个目标，僚机射击右侧一个。呼叫它，或以 "same" 确认。',
+          wing: 'Strength 3：僚机射击右侧目标，长机射击左侧两个。呼叫它，或以 "same" 确认。',
+        },
+        sees2: {
+          lead: "对方只看到一个，你看到两个：看到两个的打两个。",
+          wing: "对方只看到一个，你看到两个：看到两个的打两个。",
+        },
+        sees1: {
+          lead: "你只看到一个，对方看到两个：只看到一个的不射击。",
+          wing: "你只看到一个，对方看到两个：只看到一个的不射击。",
+        },
+      },
     },
     brevity: {
       verdictRight: "✓ 正确。",

@@ -1518,6 +1518,28 @@ export const fr = {
         levelHint:
           "2 : nord en haut autour de l'avion. 3 : la vraie page SA, avec la lecture bullseye du curseur. 4 : sans cette lecture.",
       },
+      picture: {
+        title: "Picture",
+        desc: "Écoutez une picture Type 2 de 2 à 3 groupes. Placez chaque groupe sur la page SA dans l'ordre annoncé, puis répondez à une question : le plus proche, le heavy ou le plus haut.",
+        groups: "Groupes",
+        groupsMixed: "2–3",
+        place: "Placer les groupes",
+        question: "Question",
+        partsHint: "Désactivez une partie pour travailler l'autre ; l'une reste toujours active.",
+      },
+      sort: {
+        title: "Sort",
+        desc: "Un groupe meldé sur un radar agrandi, votre rôle dans la patrouille, et parfois un appel de l'autre chasseur. Tirez votre contrat de sort et faites le bon appel, contre la montre.",
+        role: "Votre rôle",
+        roles: { lead: "Leader", wing: "Ailier", random: "Au choix" },
+        cases: "Cas",
+        casesBasic: "De base",
+        casesAll: "Tous",
+        casesHint:
+          "De base : sorts en azimut, en distance et en altitude. Tous : aussi contact unique, strength 3 et désaccords de strength.",
+        timer: "Temps limite",
+        timerOff: "Aucun",
+      },
       brevity: {
         title: "Brevity",
         desc: "Les mots brevity et leur sens, en insistant sur ceux que vous ratez.",
@@ -1536,8 +1558,6 @@ export const fr = {
         speak: "Prononcer le mot",
       },
       coming: {
-        sort: "Sort",
-        picture: "Picture",
         labels: "Labels",
         correlate: "Corrélation et meld",
         calls: "Faire l'appel",
@@ -1597,6 +1617,67 @@ export const fr = {
       newBest: "Nouveau record personnel.",
       again: "Recommencer",
       menu: "Menu",
+    },
+    picture: {
+      promptPlace: "Cliquez où se trouve le groupe {{k}} sur {{n}} sur la page SA, dans l'ordre annoncé.",
+      undo: "Annuler",
+      undoHint: "Retirer le dernier marqueur (Retour arrière)",
+      question: {
+        closest: "Quel groupe est le plus proche de vous ?",
+        heavy: "Quel groupe est heavy ?",
+        highest: "Quel groupe est le plus haut ?",
+      },
+      answer: {
+        closest: "Le plus proche : {{group}}",
+        heavy: "Heavy : {{group}}",
+        highest: "Le plus haut : {{group}}",
+      },
+      legend:
+        "Sur la page SA : ○ et un numéro marquent chaque groupe ; ✕ et le même numéro votre marqueur, reliés par un pointillé.",
+    },
+    sort: {
+      you: { lead: "Vous : {{callsign}}, leader", wing: "Vous : {{callsign}}, ailier" },
+      promptShoot:
+        "Cliquez sur le radar les contacts sur lesquels vous tirez, puis confirmez. Hold si vous ne tirez pas.",
+      shoot: "Tirer ({{n}})",
+      hold: "Hold",
+      promptComm: "Votre appel ?",
+      noComm: "Pas d'appel",
+      tooSlow: "Au-delà de la limite de {{s}} s.",
+      shouldHold: "Retenez votre tir.",
+      shouldShoot: "Tirez sur les contacts cerclés ({{n}}).",
+      shouldSay: "Appel : {{comm}}",
+      legend: "Sur le radar : ○ les contacts à tirer · □ vos tirs.",
+      why: {
+        azimuth: {
+          lead: "Séparables en azimut, strength 2 : aucun appel. Le leader prend le contact de gauche.",
+          wing: "Séparables en azimut, strength 2 : aucun appel. L'ailier prend le contact de droite.",
+        },
+        range: {
+          lead: "Non séparables en azimut : le leader ordonne un sort en distance et prend le contact de tête (le plus proche).",
+          wing: "Le leader a annoncé un sort en distance : l'ailier prend le contact de queue (le plus loin) et répond « sorted trail ».",
+        },
+        altitude: {
+          lead: "Même azimut et même distance : sort en altitude. Le leader l'ordonne et prend le contact haut.",
+          wing: "Le leader a annoncé un sort en altitude : l'ailier prend le contact bas.",
+        },
+        single: {
+          lead: "Contact unique : l'ailier tire, le leader retient et surveille. Annoncez « single only », ou confirmez par « same ».",
+          wing: "Contact unique : l'ailier tire, le leader retient. Annoncez « single only », ou confirmez par « same ».",
+        },
+        strength3: {
+          lead: "Strength 3 : le leader tire sur les deux contacts de gauche, l'ailier sur celui de droite. Annoncez-le, ou confirmez par « same ».",
+          wing: "Strength 3 : l'ailier tire sur le contact de droite, le leader sur les deux de gauche. Annoncez-le, ou confirmez par « same ».",
+        },
+        sees2: {
+          lead: "L'autre chasseur en voit un, vous en voyez deux : qui en voit deux en tire deux.",
+          wing: "L'autre chasseur en voit un, vous en voyez deux : qui en voit deux en tire deux.",
+        },
+        sees1: {
+          lead: "Vous en voyez un, l'autre chasseur en voit deux : qui en voit un ne tire pas.",
+          wing: "Vous en voyez un, l'autre chasseur en voit deux : qui en voit un ne tire pas.",
+        },
+      },
     },
     brevity: {
       verdictRight: "✓ Juste.",

@@ -44,6 +44,7 @@ import {
   stepRadar,
 } from "../world/radar.ts";
 import { stepWorld, takeSnapshot, WORLD_DT } from "../world/world.ts";
+import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 
 /** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
@@ -107,19 +108,6 @@ function saView(kind: CockpitKind, d: CockpitDifficulty, scale: number): SaViewO
     };
   }
   return { center: "own", orientation: "heading", scaleNm: scale, bullsRings: false, cursorReadout: true };
-}
-
-function fitCanvas(c: HTMLCanvasElement): [CanvasRenderingContext2D | null, number, number] {
-  const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth;
-  const h = c.clientHeight;
-  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-  }
-  const ctx = c.getContext("2d");
-  ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return [ctx, w, h];
 }
 
 function tracksFor(run: Run, datalink: boolean, reverse: boolean): DisplayTrack[] {

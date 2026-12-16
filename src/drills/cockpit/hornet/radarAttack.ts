@@ -33,15 +33,24 @@ export const DDI = {
 
 const ELEV_SCALE_DEG = 20;
 
+/** EXP: the scope shows only this window of azimuth (deg off the nose) and range (nm). */
+export interface ScopeWindow {
+  azLo: number;
+  azHi: number;
+  rLo: number;
+  rHi: number;
+}
+
 export interface BScopeLayout {
   x0: number;
   x1: number;
   y0: number;
   y1: number;
+  win?: ScopeWindow;
 }
 
-export function bScopeLayout(w: number, h: number): BScopeLayout {
-  return { x0: w * 0.13, x1: w * 0.94, y0: h * 0.09, y1: h * 0.88 };
+export function bScopeLayout(w: number, h: number, win?: ScopeWindow): BScopeLayout {
+  return { x0: w * 0.13, x1: w * 0.94, y0: h * 0.09, y1: h * 0.88, win };
 }
 
 export interface RadarDrawInput {
@@ -60,28 +69,42 @@ export interface RadarDrawInput {
   /** Track ids ringed after an answer: the correct ones, and the one the player picked. */
   truthIds?: string[];
   answerId?: string | null;
+  /** More picked tracks (boxed like answerId). */
+  answerIds?: string[];
+  /** EXP window, if expanded. */
+  win?: ScopeWindow;
 }
+
+const azSpan = (L: BScopeLayout, r: RadarState): [number, number] =>
+  L.win ? [L.win.azLo, L.win.azHi] : [-r.spec.gimbalAzDeg, r.spec.gimbalAzDeg];
+const rangeSpan = (L: BScopeLayout, r: RadarState): [number, number] =>
+  L.win ? [L.win.rLo, L.win.rHi] : [0, r.rangeScaleNm];
 
 export function azToX(L: BScopeLayout, r: RadarState, azDeg: number): number {
-  const g = r.spec.gimbalAzDeg;
-  return L.x0 + ((azDeg + g) / (2 * g)) * (L.x1 - L.x0);
+  const [a, b] = azSpan(L, r);
+  return L.x0 + ((azDeg - a) / (b - a)) * (L.x1 - L.x0);
 }
 
-export const rangeToY = (L: BScopeLayout, r: RadarState, nm: number): number =>
-  L.y1 - (nm / r.rangeScaleNm) * (L.y1 - L.y0);
+export const rangeToY = (L: BScopeLayout, r: RadarState, nm: number): number => {
+  const [a, b] = rangeSpan(L, r);
+  return L.y1 - ((nm - a) / (b - a)) * (L.y1 - L.y0);
+};
 
 export function screenToBScope(L: BScopeLayout, r: RadarState, x: number, y: number) {
-  const g = r.spec.gimbalAzDeg;
+  const [a, b] = azSpan(L, r);
+  const [ra, rb] = rangeSpan(L, r);
   return {
-    azDeg: ((x - L.x0) / (L.x1 - L.x0)) * 2 * g - g,
-    rangeNm: ((L.y1 - y) / (L.y1 - L.y0)) * r.rangeScaleNm,
+    azDeg: a + ((x - L.x0) / (L.x1 - L.x0)) * (b - a),
+    rangeNm: ra + ((L.y1 - y) / (L.y1 - L.y0)) * (rb - ra),
   };
 }
 
 /** Where a track sits on the B-scope, or null when it is off the display. */
 export function trackOnScope(L: BScopeLayout, w: DrillWorld, r: RadarState, t: DisplayTrack) {
   const los = lineOfSight(w, t.pos);
-  if (Math.abs(los.azDeg) > r.spec.gimbalAzDeg || los.rangeNm > r.rangeScaleNm) return null;
+  const [a, b] = azSpan(L, r);
+  const [ra, rb] = rangeSpan(L, r);
+  if (los.azDeg < a || los.azDeg > b || los.rangeNm < ra || los.rangeNm > rb) return null;
   return { x: azToX(L, r, los.azDeg), y: rangeToY(L, r, los.rangeNm), los };
 }
 
@@ -141,7 +164,7 @@ export function drawRadarAttack(
   inp: RadarDrawInput,
 ): void {
   const { world, radar: r, opts } = inp;
-  const L = bScopeLayout(w, h);
+  const L = bScopeLayout(w, h, inp.win);
   const font = Math.max(10, Math.round(w / 34));
   ctx.fillStyle = DDI.bg;
   ctx.fillRect(0, 0, w, h);
@@ -153,7 +176,7 @@ export function drawRadarAttack(
   ctx.strokeStyle = DDI.dim;
   ctx.strokeRect(L.x0, L.y0, L.x1 - L.x0, L.y1 - L.y0);
   ctx.beginPath();
-  for (const az of [-60, -30, 0, 30, 60]) {
+  for (const az of L.win ? [] : [-60, -30, 0, 30, 60]) {
     const x = azToX(L, r, az);
     ctx.moveTo(x, L.y1);
     ctx.lineTo(x, L.y1 + (az === 0 ? 8 : 5));
@@ -234,7 +257,7 @@ export function drawRadarAttack(
 
   // Readouts. DCS-check: exact positions.
   ctx.fillStyle = DDI.fg;
-  text(ctx, inp.silent ? "SIL" : "TWS", L.x0, L.y0 - font);
+  text(ctx, inp.silent ? "SIL" : L.win ? "TWS EXP" : "TWS", L.x0, L.y0 - font);
   text(ctx, String(r.rangeScaleNm), L.x1, L.y0 - font, "right");
   text(
     ctx,
@@ -261,15 +284,10 @@ export function drawRadarAttack(
   // Bullseye on the scope: a circle with an arrow pointing north.
   const ownHdg = hdgDeg(world.own.jet);
   const bLos = lineOfSight(world, world.bulls);
-  if (Math.abs(bLos.azDeg) <= r.spec.gimbalAzDeg && bLos.rangeNm <= r.rangeScaleNm)
-    drawBullsSymbol(
-      ctx,
-      azToX(L, r, bLos.azDeg),
-      rangeToY(L, r, bLos.rangeNm),
-      font * 0.4,
-      DDI.fg,
-      (ownHdg * Math.PI) / 180,
-    );
+  const bx = azToX(L, r, bLos.azDeg);
+  const by = rangeToY(L, r, bLos.rangeNm);
+  if (Math.abs(bLos.azDeg) <= r.spec.gimbalAzDeg && bx >= L.x0 && bx <= L.x1 && by >= L.y0 && by <= L.y1)
+    drawBullsSymbol(ctx, bx, by, font * 0.4, DDI.fg, (ownHdg * Math.PI) / 180);
 
   // Tracks.
   ctx.save();
@@ -301,7 +319,7 @@ export function drawRadarAttack(
       ctx.stroke();
       ctx.lineWidth = 1;
     }
-    if (inp.answerId === t.id) {
+    if (inp.answerId === t.id || inp.answerIds?.includes(t.id)) {
       ctx.strokeStyle = DDI.answer;
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x - sz * 2, p.y - sz * 2, sz * 4, sz * 4);
