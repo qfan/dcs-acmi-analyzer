@@ -520,6 +520,46 @@ kbd {
   font-weight: 600;
 }
 
+/* Crank cards (Timeline drill): a small nose-up scope. Shapes as well as colour tell the marks apart. */
+.dr-crank-scope {
+  width: 240px;
+  max-width: 100%;
+  align-self: center;
+  background: var(--d-surface-2);
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+}
+
+.dr-crank-scope .nose {
+  stroke: var(--d-muted);
+  stroke-dasharray: 2 4;
+}
+
+.dr-crank-scope .own {
+  fill: var(--d-ddi);
+}
+
+.dr-crank-scope .target {
+  fill: var(--d-bad);
+}
+
+.dr-crank-scope .other {
+  fill: none;
+  stroke: var(--d-text);
+  stroke-width: 2;
+}
+
+.dr-crank-scope .answer {
+  stroke: var(--d-good);
+  stroke-width: 3;
+}
+
+.dr-crank-scope .wrong {
+  stroke: var(--d-bad);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
 /* The explanation under a verdict (Timeline drill) reads as plain text. */
 .dr-why {
   margin: 4px 0 0;

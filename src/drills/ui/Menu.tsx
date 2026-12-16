@@ -478,7 +478,7 @@ export function Menu({
           <Seg
             label={t("drills.menu.timeline.cards")}
             hint={t("drills.menu.timeline.cardsHint")}
-            options={(["ladder", "closure", "mixed"] as const).map((v) => ({
+            options={(["ladder", "closure", "crank", "mixed"] as const).map((v) => ({
               v,
               label: t(`drills.menu.timeline.cardKinds.${v}`),
             }))}

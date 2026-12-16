@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   CLOSURES_KT,
+  crankTurn,
   dueAt,
   makeTimelineCard,
   rangesFor,
   TIMELINE_EVENTS,
   TIMELINE_SUBCASES,
+  targetSide,
   timelineCorrect,
   timelineLadder,
 } from "../src/drills/gen/timeline.ts";
 import { DEFAULT_SOP, type SopProfile } from "../src/drills/settings/sop.ts";
+import { angleDiffDeg } from "../src/drills/world/geo.ts";
 import { makeRng } from "../src/game/sim/rng.ts";
 
 describe("drills: timeline", () => {
@@ -93,13 +96,80 @@ describe("drills: timeline", () => {
     }
   });
 
-  it("mixes about one closure card in four, and leans toward weak sub-cases", () => {
+  it("makes crank cards: away from other groups, else the short way, to the SOP crank angle", () => {
+    const seen = new Set<string>();
+    for (let s = 1; s < 500; s++) {
+      const c = makeTimelineCard(makeRng(s), DEFAULT_SOP, "crank");
+      if (c.kind !== "crank") throw new Error("crank only");
+      expect(TIMELINE_SUBCASES[c.subCase]).toBe("crankDir");
+      // The shot was taken inside employ range and outside the defend range.
+      expect(c.target.rangeNm).toBeLessThanOrEqual(DEFAULT_SOP.employMinNm);
+      expect(c.target.rangeNm).toBeGreaterThan(DEFAULT_SOP.defendNltNm);
+      const off = angleDiffDeg(c.target.bearingDeg, c.ownHdgDeg);
+      expect(Math.abs(off)).toBeGreaterThanOrEqual(8);
+      expect(Math.abs(off)).toBeLessThanOrEqual(30);
+      // The answer puts the target at the crank angle off the nose.
+      expect(
+        Math.abs(Math.abs(angleDiffDeg(c.target.bearingDeg, c.answerHdgDeg)) - DEFAULT_SOP.crankAtaDeg),
+      ).toBeLessThanOrEqual(1);
+      const dir = crankTurn(c, c.answerHdgDeg);
+      if (c.reason === "short") {
+        expect(c.others).toEqual([]);
+        // The short way: turn away from the side the target is on.
+        expect(dir).toBe(targetSide(c) === "right" ? "left" : "right");
+      } else {
+        expect(c.others.length).toBeGreaterThan(0);
+        const sides = c.others.map((o) => Math.sign(angleDiffDeg(o.bearingDeg, c.target.bearingDeg)));
+        expect(new Set(sides).size).toBe(1);
+        // Away from them: others left of the target, crank right.
+        expect(dir).toBe(sides[0] === -1 ? "right" : "left");
+      }
+      expect(c.options).toHaveLength(4);
+      expect(new Set(c.options).size).toBe(4);
+      expect(c.options).toContain(c.answerHdgDeg);
+      expect(c.options.every((h) => Number.isInteger(h) && h >= 0 && h < 360)).toBe(true);
+      // The mirror crank is always offered, so the card tests the direction.
+      const mirror =
+        (c.target.bearingDeg -
+          (c.answerHdgDeg === (c.target.bearingDeg + DEFAULT_SOP.crankAtaDeg) % 360 ? 1 : -1) *
+            DEFAULT_SOP.crankAtaDeg +
+          360) %
+        360;
+      expect(c.options).toContain(mirror);
+      expect(timelineCorrect(c, c.answerHdgDeg)).toBe(true);
+      expect(timelineCorrect(c, mirror)).toBe(false);
+      seen.add(`${c.reason}:${dir}`);
+      // An "away" card where the away side is the long way round really tests the rule.
+      if (c.reason === "away" && dir !== (targetSide(c) === "right" ? "left" : "right"))
+        seen.add("away-long");
+    }
+    expect([...seen].sort()).toEqual(["away-long", "away:left", "away:right", "short:left", "short:right"]);
+  });
+
+  it("follows the SOP crank angle", () => {
+    const sop: SopProfile = { ...DEFAULT_SOP, crankAtaDeg: 60 };
+    for (let s = 1; s < 100; s++) {
+      const c = makeTimelineCard(makeRng(s), sop, "crank");
+      if (c.kind !== "crank") throw new Error("crank only");
+      expect(Math.abs(Math.abs(angleDiffDeg(c.target.bearingDeg, c.answerHdgDeg)) - 60)).toBeLessThanOrEqual(
+        1,
+      );
+    }
+  });
+
+  it("mixes about one closure and one crank card in five, and leans toward weak sub-cases", () => {
     const rng = makeRng(7);
     let closure = 0;
-    for (let i = 0; i < 2000; i++)
-      if (makeTimelineCard(rng, DEFAULT_SOP, "mixed").kind === "closure") closure++;
-    expect(closure / 2000).toBeGreaterThan(0.18);
-    expect(closure / 2000).toBeLessThan(0.32);
+    let crank = 0;
+    for (let i = 0; i < 2000; i++) {
+      const k = makeTimelineCard(rng, DEFAULT_SOP, "mixed").kind;
+      if (k === "closure") closure++;
+      if (k === "crank") crank++;
+    }
+    expect(closure / 2000).toBeGreaterThan(0.14);
+    expect(closure / 2000).toBeLessThan(0.27);
+    expect(crank / 2000).toBeGreaterThan(0.14);
+    expect(crank / 2000).toBeLessThan(0.27);
 
     const w = TIMELINE_SUBCASES.map((sc) => (sc === "meld" ? 20 : 1));
     let meld = 0;

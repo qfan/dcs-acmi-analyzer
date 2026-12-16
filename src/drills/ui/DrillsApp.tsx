@@ -58,7 +58,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.labels.groups = pick(d.labels.groups, ["2", "3", "mixed"], "mixed");
   d.labels.level = pick(d.labels.level, [2, 3], def.labels.level);
   d.correlate.readouts = d.correlate.readouts !== false;
-  d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "mixed"], "mixed");
+  d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "crank", "mixed"], "mixed");
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;

@@ -1558,11 +1558,11 @@ export const fr = {
       },
       timeline: {
         title: "Timeline",
-        desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), et combien de secondes avant une étape à un rapprochement donné.",
+        desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), combien de secondes avant une étape à un rapprochement donné, et de quel côté cranker après le tir.",
         cards: "Cartes",
         cardsHint:
-          "Échelle : quelle étape est due à une distance. Rapprochement : secondes avant une étape. Mélangé : environ une carte de rapprochement sur quatre.",
-        cardKinds: { ladder: "Échelle", closure: "Rapprochement", mixed: "Mélangé" },
+          "Échelle : quelle étape est due à une distance. Rapprochement : secondes avant une étape. Crank : de quel côté cranker après le tir. Mélangé : les trois, surtout l'échelle.",
+        cardKinds: { ladder: "Échelle", closure: "Rapprochement", crank: "Crank", mixed: "Mélangé" },
       },
       brevity: {
         title: "Brevity",
@@ -1779,6 +1779,23 @@ export const fr = {
         "{{kt}} kt, c'est {{perMin}} nm par minute. Reste {{dist}} nm : {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
       pickStep: "Quelle étape de la timeline est due maintenant ?",
       pickTime: "Choisissez le temps.",
+      pickCrank: "De quel côté crankez-vous ?",
+      crank: "Vous venez de tirer sur le groupe hot : relèvement {{brg}}, {{nm}} nm. Votre cap est {{hdg}}.",
+      crankOthers: "Autres groupes : {{list}}.",
+      crankOther: "relèvement {{brg}}, {{nm}} nm",
+      crankNone: "Aucun autre groupe.",
+      crankOption: { left: "Crank à gauche, cap {{hdg}}", right: "Crank à droite, cap {{hdg}}" },
+      crankWhy: {
+        awayLeft:
+          "Les autres groupes sont à droite de votre cible : crankez à gauche, à l'opposé, jusqu'à avoir la cible à {{ata}}° du nez : cap {{hdg}}.",
+        awayRight:
+          "Les autres groupes sont à gauche de votre cible : crankez à droite, à l'opposé, jusqu'à avoir la cible à {{ata}}° du nez : cap {{hdg}}.",
+        shortLeft:
+          "Aucun autre groupe à éviter : crankez par le plus court. La cible est à droite du nez : virez à gauche jusqu'à l'avoir à {{ata}}° : cap {{hdg}}.",
+        shortRight:
+          "Aucun autre groupe à éviter : crankez par le plus court. La cible est à gauche du nez : virez à droite jusqu'à l'avoir à {{ata}}° : cap {{hdg}}.",
+      },
+      scopeAria: "Scope nez en haut : vous en bas, votre cible en point, les autres groupes en carrés.",
       verdictWrong: "✗ Faux.",
       events: {
         commit: "COMMIT",

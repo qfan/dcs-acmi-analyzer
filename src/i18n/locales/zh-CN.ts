@@ -1513,10 +1513,11 @@ export const zhCN = {
       },
       timeline: {
         title: "时间线",
-        desc: "针对一个 hot 编组的 BVR 时间线快速卡片，使用你的 SOP 数值：某个距离上该做哪一步（commit、战术距离、meld、发射、crank、防御），以及在给定接近率下到某一步还有几秒。",
+        desc: "针对一个 hot 编组的 BVR 时间线快速卡片，使用你的 SOP 数值：某个距离上该做哪一步（commit、战术距离、meld、发射、crank、防御）、在给定接近率下到某一步还有几秒，以及发射后往哪边 crank。",
         cards: "卡片",
-        cardsHint: "阶梯：某个距离上该做哪一步。接近率：到某一步还有几秒。混合：约四张卡中有一张接近率卡。",
-        cardKinds: { ladder: "阶梯", closure: "接近率", mixed: "混合" },
+        cardsHint:
+          "阶梯：某个距离上该做哪一步。接近率：到某一步还有几秒。Crank：发射后往哪边 crank。混合：三种都有，以阶梯为主。",
+        cardKinds: { ladder: "阶梯", closure: "接近率", crank: "Crank", mixed: "混合" },
       },
       brevity: {
         title: "简语（Brevity）",
@@ -1718,6 +1719,21 @@ export const zhCN = {
         "{{kt}} kt 即每分钟 {{perMin}} nm。还剩 {{dist}} nm：{{dist}} ÷ {{perMin}} × 60 = {{s}} 秒。",
       pickStep: "现在该做时间线上的哪一步？",
       pickTime: "选择时间。",
+      pickCrank: "往哪边 crank？",
+      crank: "你刚向 hot 编组发射：方位 {{brg}}，{{nm}} nm。你的航向 {{hdg}}。",
+      crankOthers: "其他编组：{{list}}。",
+      crankOther: "方位 {{brg}}，{{nm}} nm",
+      crankNone: "没有其他编组。",
+      crankOption: { left: "向左 crank，航向 {{hdg}}", right: "向右 crank，航向 {{hdg}}" },
+      crankWhy: {
+        awayLeft: "其他编组在目标右侧，所以向左 crank 远离它们，直到目标偏离机头 {{ata}}°：航向 {{hdg}}。",
+        awayRight: "其他编组在目标左侧，所以向右 crank 远离它们，直到目标偏离机头 {{ata}}°：航向 {{hdg}}。",
+        shortLeft:
+          "没有需要避开的其他编组，所以走近的一边。目标在机头右侧：向左转到目标偏离 {{ata}}°：航向 {{hdg}}。",
+        shortRight:
+          "没有需要避开的其他编组，所以走近的一边。目标在机头左侧：向右转到目标偏离 {{ata}}°：航向 {{hdg}}。",
+      },
+      scopeAria: "机头朝上的示意图：你在下方，目标为圆点，其他编组为方块。",
       verdictWrong: "✗ 错误。",
       events: {
         commit: "COMMIT",

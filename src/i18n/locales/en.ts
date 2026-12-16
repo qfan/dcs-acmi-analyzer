@@ -1550,11 +1550,11 @@ export const en = {
       },
       timeline: {
         title: "Timeline",
-        desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), and seconds until a step at a given closure.",
+        desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), seconds until a step at a given closure, and which way to crank after the shot.",
         cards: "Cards",
         cardsHint:
-          "Ladder: which step is due at a range. Closure: seconds until a step. Mixed: about one closure card in four.",
-        cardKinds: { ladder: "Ladder", closure: "Closure", mixed: "Mixed" },
+          "Ladder: which step is due at a range. Closure: seconds until a step. Crank: which way to crank after the shot. Mixed: all three, mostly ladder.",
+        cardKinds: { ladder: "Ladder", closure: "Closure", crank: "Crank", mixed: "Mixed" },
       },
       brevity: {
         title: "Brevity",
@@ -1764,6 +1764,23 @@ export const en = {
         "{{kt}} kt is {{perMin}} nm a minute. {{dist}} nm to go: {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
       pickStep: "Which step of the timeline is due now?",
       pickTime: "Pick the time.",
+      pickCrank: "Which way do you crank?",
+      crank: "You just shot the hot group: bearing {{brg}}, {{nm}} nm. Your heading is {{hdg}}.",
+      crankOthers: "Other groups: {{list}}.",
+      crankOther: "bearing {{brg}}, {{nm}} nm",
+      crankNone: "No other groups.",
+      crankOption: { left: "Crank left, heading {{hdg}}", right: "Crank right, heading {{hdg}}" },
+      crankWhy: {
+        awayLeft:
+          "The other groups are right of your target, so crank left, away from them, until the target is {{ata}}° off the nose: heading {{hdg}}.",
+        awayRight:
+          "The other groups are left of your target, so crank right, away from them, until the target is {{ata}}° off the nose: heading {{hdg}}.",
+        shortLeft:
+          "No other group to keep clear of, so crank the short way. The target is right of the nose: turn left until it is {{ata}}° off: heading {{hdg}}.",
+        shortRight:
+          "No other group to keep clear of, so crank the short way. The target is left of the nose: turn right until it is {{ata}}° off: heading {{hdg}}.",
+      },
+      scopeAria: "Nose-up scope: you at the bottom, your target as a dot, other groups as squares.",
       verdictWrong: "✗ Wrong.",
       events: {
         commit: "COMMIT",

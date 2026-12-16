@@ -109,9 +109,9 @@ export interface CorrelateDifficulty {
   readouts: boolean;
 }
 
-/** Drill 8, Timeline: which timeline step is due at a range, and closure arithmetic. */
+/** Drill 8, Timeline: which timeline step is due at a range, closure arithmetic, crank direction. */
 export interface TimelineDifficulty {
-  cards: "ladder" | "closure" | "mixed";
+  cards: "ladder" | "closure" | "crank" | "mixed";
 }
 
 export interface DrillDifficulty {
