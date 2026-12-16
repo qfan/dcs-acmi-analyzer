@@ -1519,6 +1519,12 @@ export const en = {
         question: "Question",
         partsHint: "Turn either part off to drill the other; one always stays on.",
       },
+      labels: {
+        title: "Labels",
+        desc: "A picture of 2–3 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic or champagne. Then see the label call with its dimensions.",
+        levelHint:
+          "2 is north-up around ownship. 3 is the real SA page, heading up. Either way, the threat axis runs from the picture to you.",
+      },
       sort: {
         title: "Sort",
         desc: "A melded group on an expanded radar, your role in the section, and sometimes a call from the other fighter. Shoot your sort contract and make the right call, against the clock.",
@@ -1553,7 +1559,6 @@ export const en = {
         speak: "Speak the word",
       },
       coming: {
-        labels: "Labels",
         correlate: "Correlate and meld",
         calls: "Make the call",
         timeline: "Timeline and decide",
@@ -1707,6 +1712,20 @@ export const en = {
           lead: "You see one, the other fighter sees two: he who sees one shoots none.",
           wing: "You see one, the other fighter sees two: he who sees one shoots none.",
         },
+      },
+    },
+    labels: {
+      prompt: "Which label fits this picture, seen from you?",
+      why: {
+        azimuth2:
+          "AZIMUTH: two groups side by side across the threat axis. The number is how far apart they are.",
+        range2:
+          "RANGE: two groups one behind the other along the threat axis. The number is how far apart they are.",
+        wall: "WALL: three groups abreast across the threat axis. The number is the width between the outside groups.",
+        ladder:
+          "LADDER: three groups in trail along the threat axis. The number is the depth from the lead to the trail group.",
+        vic: "VIC: one group out in front, two behind it split across the axis. Depth and width are given.",
+        champagne: "CHAMPAGNE: two groups in front split across the axis, one behind. The reverse of a vic.",
       },
     },
     brevity: {

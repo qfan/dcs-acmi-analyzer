@@ -1527,6 +1527,12 @@ export const fr = {
         question: "Question",
         partsHint: "Désactivez une partie pour travailler l'autre ; l'une reste toujours active.",
       },
+      labels: {
+        title: "Labels",
+        desc: "Une picture de 2 à 3 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic ou champagne. Puis voyez l'appel du label avec ses dimensions.",
+        levelHint:
+          "2 : nord en haut, centré sur l'avion. 3 : la vraie page SA, cap en haut. Dans les deux cas, l'axe de menace va de la picture vers vous.",
+      },
       sort: {
         title: "Sort",
         desc: "Un groupe meldé sur un radar agrandi, votre rôle dans la patrouille, et parfois un appel de l'autre chasseur. Tirez votre contrat de sort et faites le bon appel, contre la montre.",
@@ -1561,7 +1567,6 @@ export const fr = {
         speak: "Prononcer le mot",
       },
       coming: {
-        labels: "Labels",
         correlate: "Corrélation et meld",
         calls: "Faire l'appel",
         timeline: "Timeline et décision",
@@ -1719,6 +1724,21 @@ export const fr = {
           lead: "Vous en voyez un, l'autre chasseur en voit deux : qui en voit un ne tire pas.",
           wing: "Vous en voyez un, l'autre chasseur en voit deux : qui en voit un ne tire pas.",
         },
+      },
+    },
+    labels: {
+      prompt: "Quel label correspond à cette picture, vue depuis votre position ?",
+      why: {
+        azimuth2:
+          "AZIMUTH : deux groupes côte à côte, en travers de l'axe de menace. Le chiffre est l'écart entre eux.",
+        range2:
+          "RANGE : deux groupes l'un derrière l'autre, le long de l'axe de menace. Le chiffre est l'écart entre eux.",
+        wall: "WALL : trois groupes de front, en travers de l'axe de menace. Le chiffre est la largeur entre les groupes extérieurs.",
+        ladder:
+          "LADDER : trois groupes en file le long de l'axe de menace. Le chiffre est la profondeur du groupe de tête au groupe de queue.",
+        vic: "VIC : un groupe en avant, deux derrière, écartés de part et d'autre de l'axe. Profondeur et largeur sont données.",
+        champagne:
+          "CHAMPAGNE : deux groupes en avant, écartés de part et d'autre de l'axe, et un derrière. L'inverse d'un vic.",
       },
     },
     brevity: {

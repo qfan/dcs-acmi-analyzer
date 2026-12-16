@@ -6,6 +6,7 @@ import {
   type BullseyeDifficulty,
   type CockpitDifficulty,
   type DrillDifficulty,
+  type LabelsDifficulty,
   LEAD_INS,
   type MixedDifficulty,
   type PictureDifficulty,
@@ -13,10 +14,11 @@ import {
   TIME_MODES,
 } from "../settings/difficulty.ts";
 import { setKey } from "./CockpitDrill.tsx";
+import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
 
-export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "sort" | "brevity";
+export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "labels" | "sort" | "brevity";
 
 function Seg<T extends string | number | boolean>({
   label,
@@ -140,7 +142,7 @@ function CockpitSettings<D extends CockpitDifficulty>({
   );
 }
 
-const COMING = ["labels", "correlate", "calls", "timeline"] as const;
+const COMING = ["correlate", "calls", "timeline"] as const;
 
 export function Menu({
   difficulty,
@@ -176,6 +178,8 @@ export function Menu({
     setDifficulty({ ...difficulty, picture: n });
   };
   const setSo = (p: Partial<SortDifficulty>) => setDifficulty({ ...difficulty, sort: { ...so, ...p } });
+  const lb = difficulty.labels;
+  const setLb = (p: Partial<LabelsDifficulty>) => setDifficulty({ ...difficulty, labels: { ...lb, ...p } });
   const onOff = [
     { v: false, label: t("drills.menu.off") },
     { v: true, label: t("drills.menu.on") },
@@ -356,6 +360,35 @@ export function Menu({
           />
           <p className="dr-best-line">{best(pictureSetKey(pc))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("picture")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.labels.title")}</h2>
+          <p>{t("drills.menu.labels.desc")}</p>
+          <Seg
+            label={t("drills.menu.picture.groups")}
+            options={[
+              { v: "2" as const, label: "2" },
+              { v: "3" as const, label: "3" },
+              { v: "mixed" as const, label: t("drills.menu.picture.groupsMixed") },
+            ]}
+            value={lb.groups}
+            onChange={(v) => setLb({ groups: v })}
+          />
+          <Seg
+            label={t("drills.menu.mixed.display")}
+            hint={t("drills.menu.labels.levelHint")}
+            options={([2, 3] as const).map((l) => ({
+              v: l,
+              label: t(`drills.menu.bullseye.levels.l${l}`),
+            }))}
+            value={lb.level}
+            onChange={(v) => setLb({ level: v })}
+          />
+          <p className="dr-best-line">{best(labelsSetKey(lb))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("labels")}>
             {t("drills.menu.start")}
           </button>
         </section>

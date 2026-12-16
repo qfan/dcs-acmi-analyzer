@@ -18,6 +18,7 @@ import { BrevityDrill } from "./BrevityDrill.tsx";
 import { CockpitDrill } from "./CockpitDrill.tsx";
 import type { DrillContext } from "./context.ts";
 import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
+import { LabelsDrill } from "./LabelsDrill.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
 import { PictureDrill } from "./PictureDrill.tsx";
 import { SortDrill } from "./SortDrill.tsx";
@@ -52,6 +53,8 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.sort.cases = pick(d.sort.cases, ["basic", "all"], "all");
   d.sort.timerS = pick(d.sort.timerS, [0, 5, 8], 8);
   d.sort.briefing = d.sort.briefing !== false;
+  d.labels.groups = pick(d.labels.groups, ["2", "3", "mixed"], "mixed");
+  d.labels.level = pick(d.labels.level, [2, 3], def.labels.level);
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;
@@ -135,6 +138,7 @@ export function DrillsApp() {
         )}
         {running === "picture" && <PictureDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "sort" && <SortDrill ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "labels" && <LabelsDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
       </main>
       {running === null && <SiteFooter product="drills" className="dr-footer" />}

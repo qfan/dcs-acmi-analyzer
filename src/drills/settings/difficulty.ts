@@ -96,12 +96,20 @@ export interface SortDifficulty {
   briefing: boolean;
 }
 
+/** Drill 4, Labels: name the shape of a 2–3 group picture shown on the SA page. */
+export interface LabelsDifficulty {
+  groups: "2" | "3" | "mixed";
+  /** SA page view: 2 north-up, 3 the real heading-up SA page. */
+  level: 2 | 3;
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
   mixed: MixedDifficulty;
   picture: PictureDifficulty;
   sort: SortDifficulty;
+  labels: LabelsDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
@@ -124,6 +132,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
   sort: { role: "random", cases: "all", timerS: 8, briefing: true },
+  labels: { groups: "mixed", level: 3 },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

@@ -1485,6 +1485,12 @@ export const zhCN = {
         question: "问题",
         partsHint: "关闭其中一项可专练另一项；至少保留一项。",
       },
+      labels: {
+        title: "编组队形标签",
+        desc: "SA 页上显示一个 2–3 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic 或 champagne。答完后可看到带尺寸的标签呼叫。",
+        levelHint:
+          "2 以本机为中心，北朝上。3 是真实的 SA 页，航向朝上。两种方式下，威胁轴都从 picture 指向你。",
+      },
       sort: {
         title: "Sort 分配目标",
         desc: "放大雷达上的一个已 meld 编组、你在双机中的角色，有时还有僚机/长机的呼叫。在时限内射击你的 sort 目标并做出正确呼叫。",
@@ -1517,7 +1523,6 @@ export const zhCN = {
         speak: "朗读该词",
       },
       coming: {
-        labels: "编组队形标签",
         correlate: "相关与 meld",
         calls: "发出呼叫",
         timeline: "时间线与决策",
@@ -1666,6 +1671,17 @@ export const zhCN = {
           lead: "你只看到一个，对方看到两个：只看到一个的不射击。",
           wing: "你只看到一个，对方看到两个：只看到一个的不射击。",
         },
+      },
+    },
+    labels: {
+      prompt: "从你的位置看，这个 picture 是哪种标签？",
+      why: {
+        azimuth2: "AZIMUTH：两个编组沿威胁轴横向并列。数字是两者的间距。",
+        range2: "RANGE：两个编组沿威胁轴前后排列。数字是两者的间距。",
+        wall: "WALL：三个编组横跨威胁轴并排。数字是两侧编组之间的宽度。",
+        ladder: "LADDER：三个编组沿威胁轴纵向排列。数字是从前导编组到尾随编组的纵深。",
+        vic: "VIC：一个编组在前，两个在后，分列轴线两侧。给出纵深和宽度。",
+        champagne: "CHAMPAGNE：两个编组在前，分列轴线两侧，一个在后。与 vic 相反。",
       },
     },
     brevity: {

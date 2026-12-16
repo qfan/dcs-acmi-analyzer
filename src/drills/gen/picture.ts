@@ -120,6 +120,8 @@ export function makePictureItem(
   names: Names,
   sop: SopProfile,
   formationWeights: readonly number[] = FORMATIONS.map(() => 1),
+  /** How far ownship may sit off the threat axis, sideways (nm). */
+  lateralNm = 18,
 ): PictureItem {
   const rng = makeRng(seed);
   const allowed = formationsFor(d.groups);
@@ -146,7 +148,11 @@ export function makePictureItem(
   let own = fromPolar(centre, axisDeg, between(rng, 45, 65));
   let question = wanted;
   for (let k = 0; k < 40; k++) {
-    own = fromPolar(fromPolar(centre, axisDeg, between(rng, 45, 65)), axisDeg + 90, between(rng, -18, 18));
+    own = fromPolar(
+      fromPolar(centre, axisDeg, between(rng, 45, 65)),
+      axisDeg + 90,
+      between(rng, -lateralNm, lateralNm),
+    );
     if (question !== "closest") break;
     const r = pos.map((p) => distNm(own, p)).sort((a, b) => a - b);
     if ((r[1] ?? 0) - (r[0] ?? 0) >= CLOSEST_MARGIN_NM) break;
