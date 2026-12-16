@@ -1436,6 +1436,19 @@ export const en = {
       callsigns: "Callsigns",
       sop: "SOP numbers",
       voice: "Voice",
+      progress: "Progress",
+    },
+    progress: {
+      title: "Progress",
+      summary: "Personal bests at {{bests}} settings, and {{weak}} weak spots right now.",
+      backupHint:
+        "Progress and settings live in this browser. A backup file carries both to another browser or computer.",
+      save: "Save a backup",
+      load: "Load a backup",
+      loadConfirm: "Replace your progress and all settings with the ones in this backup?",
+      loadFailed: "That file is not a BVR Drills backup.",
+      reset: "Reset bests and progress",
+      resetConfirm: "Reset all personal bests and the adaptive weighting?",
     },
     menu: {
       intro:
@@ -1957,8 +1970,6 @@ export const en = {
       subtitles: "Subtitles while the call plays",
       subtitlesHint: "Off by default: hear it, then read it after you answer. Turn it on while learning.",
       test: "Test voice",
-      resetProgress: "Reset bests and progress",
-      resetProgressConfirm: "Reset all personal bests and the adaptive weighting?",
     },
   },
 } as const;

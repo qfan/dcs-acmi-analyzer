@@ -346,6 +346,7 @@ src/drills/
   progress.ts           personal bests, set history, Leitner boxes
   weakSpots.ts          the weak-spots list
   focus.ts              focused sets on one weak spot
+  backup.ts             progress and settings to and from one JSON file
 tests/drills*.test.ts
 ```
 

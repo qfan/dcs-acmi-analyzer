@@ -1440,6 +1440,19 @@ export const fr = {
       callsigns: "Indicatifs",
       sop: "Valeurs SOP",
       voice: "Voix",
+      progress: "Progression",
+    },
+    progress: {
+      title: "Progression",
+      summary: "Records personnels pour {{bests}} réglages, et {{weak}} points faibles en ce moment.",
+      backupHint:
+        "La progression et les réglages sont gardés dans ce navigateur. Un fichier de sauvegarde les emporte vers un autre navigateur ou ordinateur.",
+      save: "Enregistrer une sauvegarde",
+      load: "Charger une sauvegarde",
+      loadConfirm: "Remplacer votre progression et tous les réglages par ceux de cette sauvegarde ?",
+      loadFailed: "Ce fichier n'est pas une sauvegarde de BVR Drills.",
+      reset: "Effacer records et progression",
+      resetConfirm: "Effacer tous les records personnels et la pondération adaptative ?",
     },
     menu: {
       intro:
@@ -1974,8 +1987,6 @@ export const fr = {
       subtitlesHint:
         "Désactivés par défaut : écoutez, puis lisez après avoir répondu. Activez-les pour apprendre.",
       test: "Tester la voix",
-      resetProgress: "Effacer records et progression",
-      resetProgressConfirm: "Effacer tous les records personnels et la pondération adaptative ?",
     },
   },
 } as const;

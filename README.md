@@ -52,8 +52,9 @@ bests and a short history of recent scores. The end of each set lists what you m
 lists your current weak spots: you can practise one in a focused set, where most items are that
 case, or run a short session that takes the top weak spot of up to three drills in turn. Focused
 sets don't count toward your bests. Callsigns, the SOP numbers the drills grade against (threat
-range, correlation tolerance and so on) and the voice can all be changed, and are kept in the
-browser. The procedures follow community AIC and BVR briefs, written in our own words; check them
+range, correlation tolerance and so on) and the voice can all be changed. Settings and progress are
+kept in the browser, and the Progress dialog saves them to a backup file that another browser can
+load. The procedures follow community AIC and BVR briefs, written in our own words; check them
 against your squadron's SOP.
 
 The pages are available in English, French and Simplified Chinese.

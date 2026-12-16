@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
 import { SiteFooter } from "../../ui/SiteFooter.tsx";
 import { SiteNav } from "../../ui/SiteNav.tsx";
+import { type Backup, makeBackup } from "../backup.ts";
 import { type Focus, focusDifficulty } from "../focus.ts";
-import { loadProgress, resetProgress } from "../progress.ts";
+import { loadProgress, resetProgress, saveProgress } from "../progress.ts";
 import {
   type DrillDifficulty,
   difficultyStore,
@@ -20,7 +21,7 @@ import { BrevityDrill } from "./BrevityDrill.tsx";
 import { CockpitDrill } from "./CockpitDrill.tsx";
 import { CorrelateDrill } from "./CorrelateDrill.tsx";
 import type { DrillContext, SessionStep } from "./context.ts";
-import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
+import { NamesDialog, ProgressDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
 import { LabelsDrill } from "./LabelsDrill.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
 import { PictureDrill } from "./PictureDrill.tsx";
@@ -69,7 +70,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   return d;
 }
 
-type Dialog = "sop" | "names" | "voice" | null;
+type Dialog = "sop" | "names" | "voice" | "progress" | null;
 
 export function DrillsApp() {
   const { t } = useTranslation();
@@ -150,6 +151,16 @@ export function DrillsApp() {
     };
   }, [session, runFocused]);
 
+  /** Replaces progress and every setting with a loaded backup, and saves them. */
+  const loadBackup = (b: Backup) => {
+    saveProgress(b.progress);
+    setProgress(b.progress);
+    setSop(sanitizeSop(b.sop));
+    setNames(sanitizeNames(b.names));
+    setDifficulty(sanitizeDifficulty(b.difficulty));
+    setVoice(b.voice);
+  };
+
   const ctx: DrillContext = useMemo(
     () => ({
       sop,
@@ -190,6 +201,9 @@ export function DrillsApp() {
           </button>
           <button type="button" onClick={() => setDialog("voice")} disabled={!!running}>
             {t("drills.header.voice")}
+          </button>
+          <button type="button" onClick={() => setDialog("progress")} disabled={!!running}>
+            {t("drills.header.progress")}
           </button>
           <LanguageSelector />
         </div>
@@ -238,7 +252,15 @@ export function DrillsApp() {
           provider={voice}
           names={sanitizeNames(names)}
           onChange={setVoice}
-          onResetProgress={() => setProgress(resetProgress())}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === "progress" && (
+        <ProgressDialog
+          progress={progress}
+          makeBackup={() => makeBackup({ progress, sop, names, difficulty, voice: voiceSettings })}
+          onLoad={loadBackup}
+          onReset={() => setProgress(resetProgress())}
           onClose={() => setDialog(null)}
         />
       )}

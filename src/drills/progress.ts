@@ -26,8 +26,11 @@ export interface Progress {
 /** How many recent set scores are kept per settings key, for the trend on the menu. */
 export const HISTORY_SETS = 12;
 
-export function loadProgress(): Progress {
-  const v = readKey(KEY) as Partial<Progress> | null;
+export const loadProgress = (): Progress => sanitizeProgress(readKey(KEY));
+
+/** Keeps only well-formed entries of a saved or imported progress object. */
+export function sanitizeProgress(raw: unknown): Progress {
+  const v = raw as Partial<Progress> | null;
   const bests: Record<string, Best> = {};
   const boxes: Record<string, number> = {};
   const history: Record<string, number[]> = {};

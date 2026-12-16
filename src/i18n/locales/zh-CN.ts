@@ -1404,6 +1404,18 @@ export const zhCN = {
       callsigns: "呼号",
       sop: "SOP 数值",
       voice: "语音",
+      progress: "进度",
+    },
+    progress: {
+      title: "进度",
+      summary: "已有 {{bests}} 种设置的个人最好成绩，当前有 {{weak}} 个薄弱点。",
+      backupHint: "进度和设置保存在这个浏览器里。备份文件可以把它们带到另一个浏览器或电脑。",
+      save: "保存备份",
+      load: "载入备份",
+      loadConfirm: "用这个备份替换你的进度和所有设置？",
+      loadFailed: "这个文件不是 BVR Drills 的备份。",
+      reset: "重置最好成绩和进度",
+      resetConfirm: "重置所有个人最好成绩和自适应权重？",
     },
     menu: {
       intro:
@@ -1904,8 +1916,6 @@ export const zhCN = {
       subtitles: "呼叫播放时显示字幕",
       subtitlesHint: "默认关闭：先听，作答后再看文字。学习阶段可以打开。",
       test: "试听",
-      resetProgress: "重置最好成绩和进度",
-      resetProgressConfirm: "重置所有个人最好成绩和自适应权重？",
     },
   },
 } as const;
