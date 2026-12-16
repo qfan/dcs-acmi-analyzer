@@ -1629,6 +1629,11 @@ export const en = {
       legend:
         "On the SA page: ○ and a number mark each group; ✕ and the same number your marker, joined by a dashed line.",
     },
+    set: {
+      avg: "avg {{score}}",
+      title: "Item {{n}} of {{of}} in this set.",
+      avgTitle: "Your average score so far: {{score}} out of 100, over {{done}} answered.",
+    },
     sort: {
       situation: "Situation",
       radio: "Radio · {{callsign}}",

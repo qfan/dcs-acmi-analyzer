@@ -1592,6 +1592,11 @@ export const zhCN = {
       },
       legend: "SA 页上：○ 加编号标出各编组；✕ 加相同编号是你的标记，以虚线相连。",
     },
+    set: {
+      avg: "平均 {{score}}",
+      title: "本组第 {{n}} 题，共 {{of}} 题。",
+      avgTitle: "目前平均得分：{{score}}/100，已答 {{done}} 题。",
+    },
     sort: {
       situation: "情境",
       radio: "无线电 · {{callsign}}",

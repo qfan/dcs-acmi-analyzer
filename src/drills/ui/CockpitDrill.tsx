@@ -46,6 +46,7 @@ import {
 import { stepWorld, takeSnapshot, WORLD_DT } from "../world/world.ts";
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
+import { SetCounter } from "./SetCounter.tsx";
 
 /** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
 export const itemsPerSet = (callsPerPicture: number): number => (callsPerPicture >= 3 ? 12 : 10);
@@ -758,8 +759,6 @@ export function CockpitDrill({
 
   // ----- left DDI content -----
   const run = runRef.current;
-  const total = results.length;
-  const sumScore = results.reduce((s, r) => s + r.score, 0);
   const prompt =
     step === "place"
       ? t("drills.cockpit.promptPlace")
@@ -899,10 +898,7 @@ export function CockpitDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t(`drills.menu.${kind}.title`)}</span>
-            <span>
-              {Math.min(ITEMS_PER_SET, (run?.index ?? 0) + 1)}/{ITEMS_PER_SET}
-              {total > 0 && ` · ${Math.round(sumScore / total)}`}
-            </span>
+            <SetCounter index={run?.index ?? 0} of={ITEMS_PER_SET} scores={results.map((r) => r.score)} />
           </div>
           {perPicture > 1 && run && (
             <p className="dr-status">

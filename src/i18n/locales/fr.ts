@@ -1638,6 +1638,11 @@ export const fr = {
       legend:
         "Sur la page SA : ○ et un numéro marquent chaque groupe ; ✕ et le même numéro votre marqueur, reliés par un pointillé.",
     },
+    set: {
+      avg: "moy. {{score}}",
+      title: "Item {{n}} sur {{of}} de cette série.",
+      avgTitle: "Votre score moyen jusqu'ici : {{score}} sur 100, sur {{done}} réponses.",
+    },
     sort: {
       situation: "Situation",
       radio: "Radio · {{callsign}}",

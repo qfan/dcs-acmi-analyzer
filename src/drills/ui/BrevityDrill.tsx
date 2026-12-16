@@ -7,6 +7,7 @@ import { weightedIndex } from "../gen/common.ts";
 import { type Progress, recordItem, recordSet, saveProgress } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { DrillContext } from "./context.ts";
+import { SetCounter } from "./SetCounter.tsx";
 
 const ITEMS = 10;
 
@@ -157,9 +158,7 @@ export function BrevityDrill({
     <div className="dr-brevity">
       <div className="dr-panel-head">
         <span>{t("drills.menu.brevity.title")}</span>
-        <span>
-          {index + 1}/{ITEMS}
-        </span>
+        <SetCounter index={index} of={ITEMS} />
       </div>
       <p className="dr-question">{card.askTerm ? card.term.meaning : card.term.term}</p>
       <p className="dr-prompt">

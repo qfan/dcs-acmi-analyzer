@@ -34,6 +34,7 @@ import { bearingText, polarOf } from "../world/geo.ts";
 import { makeRadar, type RadarOptions, type RadarState } from "../world/radar.ts";
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
+import { SetCounter } from "./SetCounter.tsx";
 
 export const PICTURES_PER_SET = 8;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -350,8 +351,6 @@ export function PictureDrill({
   });
 
   const run = runRef.current;
-  const total = results.length;
-  const sumScore = results.reduce((s, r) => s + r.score, 0);
 
   if (phase === "done" && summary) {
     return (
@@ -425,10 +424,7 @@ export function PictureDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.picture.title")}</span>
-            <span>
-              {Math.min(PICTURES_PER_SET, (run?.index ?? 0) + 1)}/{PICTURES_PER_SET}
-              {total > 0 && ` · ${Math.round(sumScore / total)}`}
-            </span>
+            <SetCounter index={run?.index ?? 0} of={PICTURES_PER_SET} scores={results.map((r) => r.score)} />
           </div>
           {phase === "lead" && (
             <p className="dr-status">

@@ -29,6 +29,7 @@ import { makeRadar, type RadarOptions, type RadarState } from "../world/radar.ts
 import { hdgDeg } from "../world/world.ts";
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
+import { SetCounter } from "./SetCounter.tsx";
 
 export const SORTS_PER_SET = 12;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -364,8 +365,6 @@ export function SortDrill({
   }
 
   const run = runRef.current;
-  const total = results.length;
-  const sumScore = results.reduce((s, r) => s + r.score, 0);
   const s = run?.item.situation;
   const left =
     run && d.timerS > 0
@@ -403,10 +402,7 @@ export function SortDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.sort.title")}</span>
-            <span>
-              {Math.min(SORTS_PER_SET, (run?.index ?? 0) + 1)}/{SORTS_PER_SET}
-              {total > 0 && ` · ${Math.round(sumScore / total)}`}
-            </span>
+            <SetCounter index={run?.index ?? 0} of={SORTS_PER_SET} scores={results.map((r) => r.score)} />
           </div>
           {s && run && (
             // The scenario, styled apart from radio lines so it never reads as someone talking.
