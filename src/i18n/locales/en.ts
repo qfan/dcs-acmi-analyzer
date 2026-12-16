@@ -1519,6 +1519,13 @@ export const en = {
         question: "Question",
         partsHint: "Turn either part off to drill the other; one always stays on.",
       },
+      correlate: {
+        title: "Correlate",
+        desc: "Hear a BRAA call while your radar shows a few contacts. Designate the group that matches the call within your SOP's correlation tolerance, or answer CLEAN if none does. Some contacts sit just outside it.",
+        readouts: "Cursor readout",
+        readoutsHint:
+          "On: the radar cursor shows its bearing and range from you. Off: read them off the scope (azimuth plus your heading).",
+      },
       labels: {
         title: "Labels",
         desc: "A picture of 2–3 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic or champagne. Then see the label call with its dimensions.",
@@ -1567,7 +1574,6 @@ export const en = {
         speak: "Speak the word",
       },
       coming: {
-        correlate: "Correlate and meld",
         calls: "Make the call",
       },
     },
@@ -1720,6 +1726,20 @@ export const en = {
           wing: "You see one, the other fighter sees two: he who sees one shoots none.",
         },
       },
+    },
+    correlate: {
+      prompt: "Designate the contact that matches the call (within {{deg}}° and {{nm}} nm), or answer CLEAN.",
+      called: "Called: BRAA {{be}}. Tolerance: {{deg}}° and {{nm}} nm.",
+      where: "{{be}} ({{db}}°, {{dr}} nm from the call)",
+      match: "The called group was at {{where}}: it correlates.",
+      cleanNearest: "Nothing within the tolerance. The nearest contact was at {{where}}: you are CLEAN.",
+      clean: "Nothing within the tolerance: you are CLEAN.",
+      yourPick: "Your pick was at {{where}}: outside the tolerance.",
+      notClean: "The called group was on your radar, so this was not CLEAN.",
+      cleanButton: "CLEAN",
+      cleanHint: "No contact matches the call (key C)",
+      osbRangeUp: "Radar range scale up",
+      osbRangeDown: "Radar range scale down",
     },
     labels: {
       prompt: "Which label fits this picture, seen from you?",

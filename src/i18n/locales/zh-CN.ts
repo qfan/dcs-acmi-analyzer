@@ -1485,6 +1485,12 @@ export const zhCN = {
         question: "问题",
         partsHint: "关闭其中一项可专练另一项；至少保留一项。",
       },
+      correlate: {
+        title: "关联",
+        desc: "在雷达显示几个目标时听一条 BRAA 呼叫。指定在你 SOP 关联容差内与呼叫相符的编队；如果没有相符的，回答 CLEAN。有些目标恰好在容差之外。",
+        readouts: "光标读数",
+        readoutsHint: "开：雷达光标显示它相对你的方位和距离。关：从显示器上读（方位角加你的航向）。",
+      },
       labels: {
         title: "编组队形标签",
         desc: "SA 页上显示一个 2–3 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic 或 champagne。答完后可看到带尺寸的标签呼叫。",
@@ -1530,7 +1536,6 @@ export const zhCN = {
         speak: "朗读该词",
       },
       coming: {
-        correlate: "相关与 meld",
         calls: "发出呼叫",
       },
     },
@@ -1678,6 +1683,20 @@ export const zhCN = {
           wing: "你只看到一个，对方看到两个：只看到一个的不射击。",
         },
       },
+    },
+    correlate: {
+      prompt: "指定与呼叫相符的目标（{{deg}}° 和 {{nm}} 海里以内），或回答 CLEAN。",
+      called: "呼叫：BRAA {{be}}。容差：{{deg}}° 和 {{nm}} 海里。",
+      where: "{{be}}（与呼叫相差 {{db}}°，{{dr}} 海里）",
+      match: "被呼叫的编队在 {{where}}：相符。",
+      cleanNearest: "容差内没有目标。最近的目标在 {{where}}：你是 CLEAN。",
+      clean: "容差内没有目标：你是 CLEAN。",
+      yourPick: "你选的目标在 {{where}}：在容差之外。",
+      notClean: "被呼叫的编队在你的雷达上，所以不是 CLEAN。",
+      cleanButton: "CLEAN",
+      cleanHint: "没有目标与呼叫相符（C 键）",
+      osbRangeUp: "增大雷达距离刻度",
+      osbRangeDown: "减小雷达距离刻度",
     },
     labels: {
       prompt: "从你的位置看，这个 picture 是哪种标签？",

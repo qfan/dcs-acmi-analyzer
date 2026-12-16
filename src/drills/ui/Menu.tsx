@@ -5,6 +5,7 @@ import {
   type BraaDifficulty,
   type BullseyeDifficulty,
   type CockpitDifficulty,
+  type CorrelateDifficulty,
   type DrillDifficulty,
   type LabelsDifficulty,
   LEAD_INS,
@@ -15,12 +16,22 @@ import {
   type TimelineDifficulty,
 } from "../settings/difficulty.ts";
 import { setKey } from "./CockpitDrill.tsx";
+import { correlateSetKey } from "./CorrelateDrill.tsx";
 import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
 import { timelineSetKey } from "./TimelineDrill.tsx";
 
-export type DrillId = "bullseye" | "braa" | "mixed" | "picture" | "labels" | "sort" | "timeline" | "brevity";
+export type DrillId =
+  | "bullseye"
+  | "braa"
+  | "mixed"
+  | "correlate"
+  | "picture"
+  | "labels"
+  | "sort"
+  | "timeline"
+  | "brevity";
 
 function Seg<T extends string | number | boolean>({
   label,
@@ -144,7 +155,7 @@ function CockpitSettings<D extends CockpitDifficulty>({
   );
 }
 
-const COMING = ["correlate", "calls"] as const;
+const COMING = ["calls"] as const;
 
 export function Menu({
   difficulty,
@@ -180,6 +191,9 @@ export function Menu({
     setDifficulty({ ...difficulty, picture: n });
   };
   const setSo = (p: Partial<SortDifficulty>) => setDifficulty({ ...difficulty, sort: { ...so, ...p } });
+  const cr = difficulty.correlate;
+  const setCr = (p: Partial<CorrelateDifficulty>) =>
+    setDifficulty({ ...difficulty, correlate: { ...cr, ...p } });
   const lb = difficulty.labels;
   const setLb = (p: Partial<LabelsDifficulty>) => setDifficulty({ ...difficulty, labels: { ...lb, ...p } });
   const tl = difficulty.timeline;
@@ -308,6 +322,22 @@ export function Menu({
           <CockpitSettings d={mx} set={setMx} radarFocus />
           <p className="dr-best-line">{best(setKey("mixed", difficulty))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("mixed")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.correlate.title")}</h2>
+          <p>{t("drills.menu.correlate.desc")}</p>
+          <Seg
+            label={t("drills.menu.correlate.readouts")}
+            hint={t("drills.menu.correlate.readoutsHint")}
+            options={onOff}
+            value={cr.readouts}
+            onChange={(v) => setCr({ readouts: v })}
+          />
+          <p className="dr-best-line">{best(correlateSetKey(cr))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("correlate")}>
             {t("drills.menu.start")}
           </button>
         </section>

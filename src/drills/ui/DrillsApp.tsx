@@ -16,6 +16,7 @@ import { type SopProfile, sanitizeSop, sopStore } from "../settings/sop.ts";
 import { createVoice } from "../voice/provider.ts";
 import { BrevityDrill } from "./BrevityDrill.tsx";
 import { CockpitDrill } from "./CockpitDrill.tsx";
+import { CorrelateDrill } from "./CorrelateDrill.tsx";
 import type { DrillContext } from "./context.ts";
 import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
 import { LabelsDrill } from "./LabelsDrill.tsx";
@@ -56,6 +57,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.sort.briefing = d.sort.briefing !== false;
   d.labels.groups = pick(d.labels.groups, ["2", "3", "mixed"], "mixed");
   d.labels.level = pick(d.labels.level, [2, 3], def.labels.level);
+  d.correlate.readouts = d.correlate.readouts !== false;
   d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "mixed"], "mixed");
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
@@ -138,6 +140,7 @@ export function DrillsApp() {
         {(running === "bullseye" || running === "braa" || running === "mixed") && (
           <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />
         )}
+        {running === "correlate" && <CorrelateDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "picture" && <PictureDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "sort" && <SortDrill ctx={ctx} progress={progress} onExit={exit} />}
         {running === "labels" && <LabelsDrill ctx={ctx} progress={progress} onExit={exit} />}

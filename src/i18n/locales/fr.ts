@@ -1527,6 +1527,13 @@ export const fr = {
         question: "Question",
         partsHint: "Désactivez une partie pour travailler l'autre ; l'une reste toujours active.",
       },
+      correlate: {
+        title: "Corrélation",
+        desc: "Écoutez un appel BRAA pendant que votre radar affiche quelques contacts. Désignez le groupe qui correspond à l'appel dans la tolérance de corrélation de votre SOP, ou répondez CLEAN si aucun ne correspond. Certains contacts sont juste en dehors.",
+        readouts: "Lecture du curseur",
+        readoutsHint:
+          "Activé : le curseur radar affiche son relèvement et sa distance depuis vous. Désactivé : lisez-les sur l'écran (azimut plus votre cap).",
+      },
       labels: {
         title: "Labels",
         desc: "Une picture de 2 à 3 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic ou champagne. Puis voyez l'appel du label avec ses dimensions.",
@@ -1575,7 +1582,6 @@ export const fr = {
         speak: "Prononcer le mot",
       },
       coming: {
-        correlate: "Corrélation et meld",
         calls: "Faire l'appel",
       },
     },
@@ -1732,6 +1738,21 @@ export const fr = {
           wing: "Vous en voyez un, l'autre chasseur en voit deux : qui en voit un ne tire pas.",
         },
       },
+    },
+    correlate: {
+      prompt:
+        "Désignez le contact qui correspond à l'appel (à {{deg}}° et {{nm}} nm près), ou répondez CLEAN.",
+      called: "Appel : BRAA {{be}}. Tolérance : {{deg}}° et {{nm}} nm.",
+      where: "{{be}} ({{db}}°, {{dr}} nm par rapport à l'appel)",
+      match: "Le groupe appelé était à {{where}} : il correspond.",
+      cleanNearest: "Rien dans la tolérance. Le contact le plus proche était à {{where}} : vous êtes CLEAN.",
+      clean: "Rien dans la tolérance : vous êtes CLEAN.",
+      yourPick: "Votre choix était à {{where}} : hors tolérance.",
+      notClean: "Le groupe appelé était sur votre radar : ce n'était pas CLEAN.",
+      cleanButton: "CLEAN",
+      cleanHint: "Aucun contact ne correspond à l'appel (touche C)",
+      osbRangeUp: "Augmenter l'échelle radar",
+      osbRangeDown: "Réduire l'échelle radar",
     },
     labels: {
       prompt: "Quel label correspond à cette picture, vue depuis votre position ?",
