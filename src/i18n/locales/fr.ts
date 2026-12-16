@@ -1742,6 +1742,24 @@ export const fr = {
         },
       },
     },
+    weak: {
+      title: "Vos points faibles",
+      desc: "Ce que vous avez manqué le plus récemment. Chaque exercice y revient déjà plus souvent ; lancez-en un pour les travailler.",
+      missed: "manqué la dernière fois",
+      once: "juste une fois depuis",
+      practise: "S'entraîner",
+      octant: "cible au {{dir}} du bullseye",
+      sort: {
+        azimuth: "sort en azimut",
+        range: "sort en distance",
+        altitude: "sort en altitude",
+        single: "contact unique",
+        strength3: "strength 3",
+        sees2: "désaccord, vous en voyez deux",
+        sees1: "désaccord, vous en voyez un",
+      },
+      correlate: { match: "correspondance", nearMiss: "presque", clean: "clean" },
+    },
     correlate: {
       prompt:
         "Désignez le contact qui correspond à l'appel (à {{deg}}° et {{nm}} nm près), ou répondez CLEAN.",

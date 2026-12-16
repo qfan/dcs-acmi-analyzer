@@ -21,6 +21,7 @@ import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
 import { timelineSetKey } from "./TimelineDrill.tsx";
+import { WeakSpots } from "./WeakSpots.tsx";
 
 export type DrillId =
   | "bullseye"
@@ -214,6 +215,7 @@ export function Menu({
   return (
     <div className="dr-menu">
       <p className="dr-intro">{t("drills.menu.intro")}</p>
+      <WeakSpots progress={progress} onStart={onStart} />
       <div className="dr-cards">
         <section className="dr-card">
           <h2>{t("drills.menu.bullseye.title")}</h2>

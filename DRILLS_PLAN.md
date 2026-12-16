@@ -570,6 +570,10 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     datalink and other groups.
   - Say again, where the first repeat is free.
   - Leitner weighting by sub-case and personal bests per settings.
+  - A "weak spots" panel on the menu (`weakSpots.ts`, `ui/WeakSpots.tsx`) lists up to 8
+    sub-cases in Leitner box 1 (missed last time) or 2 (right once since), named in the player's
+    words ("Sort: strength 3", "Bullseye: target NE of the bullseye"), each with a Practise button
+    that starts its drill. It hides when there is nothing to show.
   - SOP, callsign and voice dialogs, saved in `localStorage` (`bvr-drills.*.v1`).
   - SOP export and import as JSON.
   - English, French and Simplified Chinese UI.

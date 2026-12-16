@@ -173,6 +173,35 @@ kbd {
   opacity: 0.5;
 }
 
+/* Weak spots: a full-width card above the drill cards. */
+.dr-weak {
+  margin-bottom: 14px;
+}
+
+.dr-weak ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dr-weak li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-weak-name {
+  flex: 1;
+}
+
+.dr-weak-box {
+  color: var(--d-muted);
+  font-size: 12px;
+}
+
 .dr-best-line {
   color: var(--d-muted);
   font-size: 12px;
