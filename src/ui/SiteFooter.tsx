@@ -2,18 +2,22 @@ import { Trans, useTranslation } from "react-i18next";
 
 const REPO_URL = "https://github.com/qfan/dcs-acmi-analyzer";
 
-/** About / disclaimer footer shown on the viewer, the analytics page and the BVR Trainer game. */
+/** About / disclaimer footer shown on the viewer, the analytics page, the BVR Trainer and the BVR Drills. */
 export function SiteFooter({
   product = "viewer",
   className,
 }: {
-  product?: "viewer" | "game";
+  product?: "viewer" | "game" | "drills";
   className?: string;
 }) {
   const { t } = useTranslation();
   return (
     <footer className={className ? `site-footer ${className}` : "site-footer"}>
-      {product === "game" ? (
+      {product === "drills" ? (
+        <p>
+          <Trans i18nKey="footer.drillsIntro" components={[<strong key="0" />]} />
+        </p>
+      ) : product === "game" ? (
         <p>
           <Trans i18nKey="footer.gameIntro" components={[<strong key="0" />]} />
         </p>

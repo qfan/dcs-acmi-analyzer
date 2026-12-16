@@ -1,0 +1,142 @@
+/** BVR Drills: short, repeatable trainers for single BVR skills (see DRILLS_PLAN.md). */
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { LanguageSelector } from "../../i18n/LanguageSelector.tsx";
+import { SiteFooter } from "../../ui/SiteFooter.tsx";
+import { loadProgress, resetProgress } from "../progress.ts";
+import {
+  type DrillDifficulty,
+  difficultyStore,
+  type VoiceSettings,
+  voiceStore,
+} from "../settings/difficulty.ts";
+import { type Names, namesStore, sanitizeNames } from "../settings/names.ts";
+import { type SopProfile, sanitizeSop, sopStore } from "../settings/sop.ts";
+import { createVoice } from "../voice/provider.ts";
+import { BrevityDrill } from "./BrevityDrill.tsx";
+import { CockpitDrill } from "./CockpitDrill.tsx";
+import type { DrillContext } from "./context.ts";
+import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
+import { type DrillId, Menu } from "./Menu.tsx";
+
+/** Fixes values the menus can't produce (hand-edited or older saves). */
+function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
+  const pick = <T,>(v: T, ok: readonly T[], dflt: T): T => (ok.includes(v) ? v : dflt);
+  const def = difficultyStore.defaults;
+  for (const k of ["bullseye", "braa"] as const) {
+    const c = d[k];
+    c.timeMode = pick(c.timeMode, ["frozen", "freezeAfterCall", "realtime", "traffic"], "frozen");
+    c.timeScale = pick(c.timeScale, [0.5, 1], 1);
+    c.distractors = pick(c.distractors, [0, 1, 2], 1);
+    c.controllerDelayS = Math.max(0, Math.min(15, c.controllerDelayS));
+  }
+  d.bullseye.level = pick(d.bullseye.level, [1, 2, 3, 4], def.bullseye.level);
+  d.bullseye.mode = pick(d.bullseye.mode, ["plot", "reverse"], "plot");
+  d.bullseye.gradeAgainst = pick(d.bullseye.gradeAgainst, ["call", "now"], "call");
+  d.braa.mode = pick(d.braa.mode, ["braa", "aspect"], "braa");
+  d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
+  d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
+  return d;
+}
+
+type Dialog = "sop" | "names" | "voice" | null;
+
+export function DrillsApp() {
+  const { t } = useTranslation();
+  const [sop, setSopState] = useState<SopProfile>(() => sanitizeSop(sopStore.load()));
+  const [names, setNamesState] = useState<Names>(() => sanitizeNames(namesStore.load()));
+  const [difficulty, setDiffState] = useState<DrillDifficulty>(() =>
+    sanitizeDifficulty(difficultyStore.load()),
+  );
+  const [voiceSettings, setVoiceState] = useState<VoiceSettings>(() => voiceStore.load());
+  const [progress, setProgress] = useState(loadProgress);
+  const [running, setRunning] = useState<DrillId | null>(null);
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine only when the voice changes
+  const voice = useMemo(() => createVoice(voiceSettings), [voiceSettings.voiceURI]);
+  useEffect(() => {
+    document.title = t("drills.pageTitle");
+  }, [t]);
+
+  const setSop = (s: SopProfile) => {
+    setSopState(s);
+    sopStore.save(s);
+  };
+  const setNames = (n: Names) => {
+    setNamesState(n);
+    namesStore.save(n);
+  };
+  const setDifficulty = (d: DrillDifficulty) => {
+    setDiffState(d);
+    difficultyStore.save(d);
+  };
+  const setVoice = (v: VoiceSettings) => {
+    setVoiceState(v);
+    voiceStore.save(v);
+  };
+
+  const ctx: DrillContext = useMemo(
+    () => ({ sop, names: sanitizeNames(names), difficulty, voiceSettings, voice }),
+    [sop, names, difficulty, voiceSettings, voice],
+  );
+  const exit = () => {
+    voice.stopAll();
+    setRunning(null);
+  };
+
+  return (
+    <div className="dr-app">
+      <header className="dr-header">
+        <h1>{t("drills.title")}</h1>
+        <div className="dr-header-actions">
+          <button type="button" onClick={() => setDialog("names")} disabled={!!running}>
+            {t("drills.header.callsigns")}
+          </button>
+          <button type="button" onClick={() => setDialog("sop")} disabled={!!running}>
+            {t("drills.header.sop")}
+          </button>
+          <button type="button" onClick={() => setDialog("voice")} disabled={!!running}>
+            {t("drills.header.voice")}
+          </button>
+          <LanguageSelector />
+          <a className="dr-link" href="./game.html">
+            {t("drills.header.trainer")}
+          </a>
+          <a className="dr-link" href="./index.html">
+            {t("drills.header.viewer")}
+          </a>
+        </div>
+      </header>
+      <main className="dr-main">
+        {running === null && (
+          <Menu
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            progress={progress}
+            onStart={setRunning}
+          />
+        )}
+        {(running === "bullseye" || running === "braa") && (
+          <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />
+        )}
+        {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
+      </main>
+      {running === null && <SiteFooter product="drills" className="dr-footer" />}
+      {dialog === "sop" && <SopDialog sop={sop} onChange={setSop} onClose={() => setDialog(null)} />}
+      {dialog === "names" && (
+        <NamesDialog names={names} onChange={setNames} onClose={() => setDialog(null)} />
+      )}
+      {dialog === "voice" && (
+        <VoiceDialog
+          voice={voiceSettings}
+          provider={voice}
+          names={sanitizeNames(names)}
+          onChange={setVoice}
+          onResetProgress={() => setProgress(resetProgress())}
+          onClose={() => setDialog(null)}
+        />
+      )}
+    </div>
+  );
+}

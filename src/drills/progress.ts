@@ -1,0 +1,61 @@
+/**
+ * Personal bests and adaptive weights, saved per browser. Each drill has a few sub-cases (bearing
+ * octant from the bullseye, aspect band, brevity term); misses raise a sub-case's weight so the next
+ * items lean toward it, and hits lower it again (a light Leitner box).
+ */
+import type { ItemResult, SetSummary } from "./scoring.ts";
+import { readKey, writeKey } from "./settings/store.ts";
+
+const KEY = "bvr-drills.progress.v1";
+
+export interface Best {
+  score: number;
+  avgTimeS: number;
+  at: string;
+}
+
+export interface Progress {
+  bests: Record<string, Best>;
+  /** Leitner box (1 = weakest … 5 = known) per drill sub-case: `${drill}:${subCase}`. */
+  boxes: Record<string, number>;
+}
+
+export function loadProgress(): Progress {
+  const v = readKey(KEY) as Partial<Progress> | null;
+  const bests: Record<string, Best> = {};
+  const boxes: Record<string, number> = {};
+  if (v && typeof v === "object") {
+    for (const [k, b] of Object.entries(v.bests ?? {}))
+      if (b && typeof b.score === "number" && typeof b.avgTimeS === "number")
+        bests[k] = { score: b.score, avgTimeS: b.avgTimeS, at: String(b.at ?? "") };
+    for (const [k, n] of Object.entries(v.boxes ?? {}))
+      if (typeof n === "number" && n >= 1 && n <= 5) boxes[k] = Math.round(n);
+  }
+  return { bests, boxes };
+}
+
+export const saveProgress = (p: Progress): void => writeKey(KEY, p);
+
+export const resetProgress = (): Progress => {
+  writeKey(KEY, null);
+  return { bests: {}, boxes: {} };
+};
+
+/** Weight per sub-case 0..n-1: box 1 → 2, box 3 (unseen) → 0.5, box 5 → 0.125. */
+export function subCaseWeights(p: Progress, drill: string, n: number): number[] {
+  return Array.from({ length: n }, (_, i) => 2 ** (3 - (p.boxes[`${drill}:${i}`] ?? 3)) / 2);
+}
+
+export function recordItem(p: Progress, drill: string, r: ItemResult): void {
+  const k = `${drill}:${r.subCase}`;
+  const box = p.boxes[k] ?? 3;
+  p.boxes[k] = r.correct ? Math.min(5, box + 1) : 1;
+}
+
+/** Records a finished set; returns true when it is a new personal best (higher score, or same score faster). */
+export function recordSet(p: Progress, key: string, s: SetSummary): boolean {
+  const old = p.bests[key];
+  const better = !old || s.score > old.score || (s.score === old.score && s.avgTimeS < old.avgTimeS);
+  if (better) p.bests[key] = { score: s.score, avgTimeS: s.avgTimeS, at: new Date().toISOString() };
+  return better;
+}

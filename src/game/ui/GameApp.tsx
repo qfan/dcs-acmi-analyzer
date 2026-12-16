@@ -1041,6 +1041,9 @@ export function GameApp() {
           )}
         </div>
         <LanguageSelector />
+        <a className="g-link g-hide-narrow" href="./drills.html">
+          {t("game.app.drillsLink")}
+        </a>
         <a className="g-link g-hide-narrow" href="./index.html">
           {t("game.app.acmiViewerLink")}
         </a>

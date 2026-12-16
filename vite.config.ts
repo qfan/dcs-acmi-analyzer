@@ -46,6 +46,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, "index.html"),
         analytics: resolve(import.meta.dirname, "analytics.html"),
         game: resolve(import.meta.dirname, "game.html"),
+        drills: resolve(import.meta.dirname, "drills.html"),
       },
     },
   },
