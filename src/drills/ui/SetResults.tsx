@@ -1,8 +1,8 @@
 /** The end-of-set screen shared by every drill: score, what was missed, and what to do next. */
 import { useTranslation } from "react-i18next";
-import type { Focus } from "../focus.ts";
 import type { ItemResult, SetSummary } from "../scoring.ts";
 import { setMisses, type WeakDrill } from "../weakSpots.ts";
+import type { DrillContext } from "./context.ts";
 import { subCaseName } from "./WeakSpots.tsx";
 
 /** How many missed sub-cases the screen lists. */
@@ -15,7 +15,7 @@ export function SetResults({
   results,
   onAgain,
   onExit,
-  onPractise,
+  ctx,
 }: {
   /** The set's drill; Mixed passes "mixed" and each item names its own. */
   drill: WeakDrill | "mixed";
@@ -24,11 +24,13 @@ export function SetResults({
   results: readonly ItemResult[];
   onAgain: () => void;
   onExit: () => void;
-  onPractise: (f: Focus) => void;
+  ctx: Pick<DrillContext, "practise" | "session">;
 }) {
   const { t } = useTranslation();
   const misses = setMisses(results, drill).slice(0, SHOWN);
   const top = misses[0];
+  const session = ctx.session;
+  const next = session?.next;
   return (
     <div className="dr-results">
       <h2>{t("drills.results.title")}</h2>
@@ -55,15 +57,30 @@ export function SetResults({
           </ul>
         </div>
       )}
+      {session && (
+        <p className="dr-session-note">
+          {next
+            ? t("drills.session.step", { step: session.step, total: session.total })
+            : t("drills.session.done", { n: session.total })}
+        </p>
+      )}
       <div className="dr-actions">
-        <button type="button" className="dr-primary" onClick={onAgain}>
+        {next && (
+          <button type="button" className="dr-primary" onClick={session.advance}>
+            {t("drills.session.next", {
+              drill: t(`drills.menu.${next.drill}.title`),
+              name: subCaseName(t, { ...next, box: 1 }),
+            })}
+          </button>
+        )}
+        <button type="button" className={next ? undefined : "dr-primary"} onClick={onAgain}>
           {t("drills.results.again")}
         </button>
         {top && (
           <button
             type="button"
             title={t("drills.weak.practiseTitle", { name: subCaseName(t, { ...top, box: 1 }) })}
-            onClick={() => onPractise({ drill: top.drill, subCase: top.subCase })}
+            onClick={() => ctx.practise({ drill: top.drill, subCase: top.subCase })}
           >
             {t("drills.results.practise", { name: subCaseName(t, { ...top, box: 1 }) })}
           </button>

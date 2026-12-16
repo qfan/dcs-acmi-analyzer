@@ -1749,6 +1749,13 @@ export const fr = {
         },
       },
     },
+    session: {
+      start: "Lancer une séance ({{n}} séries)",
+      desc: "Une série ciblée sur le premier point faible de chaque exercice, l'une après l'autre.",
+      step: "Séance : série {{step}} sur {{total}}",
+      next: "Suivant : {{drill}}, {{name}}",
+      done: "Séance terminée : {{n}} séries ciblées.",
+    },
     weak: {
       title: "Vos points faibles",
       desc: "Ce que vous avez manqué le plus récemment. « S'entraîner » lance une série où environ trois items sur cinq portent sur ce cas.",

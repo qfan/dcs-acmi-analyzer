@@ -401,7 +401,7 @@ export function CorrelateDrill({
           startItem(0);
         }}
         onExit={onExit}
-        onPractise={dc.practise}
+        ctx={dc}
       />
     );
 

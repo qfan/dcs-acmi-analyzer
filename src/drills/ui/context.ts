@@ -15,4 +15,16 @@ export interface DrillContext {
   focus: Focus | null;
   /** Starts a focused set on one sub-case (from the results screen). */
   practise: (f: Focus) => void;
+  /** Where the set stands in a weak-spot session, or null outside one. */
+  session: SessionStep | null;
+}
+
+export interface SessionStep {
+  /** 1-based number of the running set. */
+  step: number;
+  total: number;
+  /** The next set, or null when this is the last. */
+  next: Focus | null;
+  /** Starts the next set. */
+  advance: () => void;
 }

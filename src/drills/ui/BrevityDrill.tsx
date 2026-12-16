@@ -140,7 +140,7 @@ export function BrevityDrill({
           setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
         }}
         onExit={onExit}
-        onPractise={ctx.practise}
+        ctx={ctx}
       />
     );
 

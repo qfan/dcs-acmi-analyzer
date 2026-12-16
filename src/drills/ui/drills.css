@@ -631,6 +631,15 @@ kbd {
   color: var(--d-good);
 }
 
+.dr-weak-session {
+  margin-top: 10px;
+}
+
+.dr-session-note {
+  margin: 0;
+  color: var(--d-muted);
+}
+
 /* Results: the sub-cases missed in the set just finished. */
 .dr-misses h3 {
   margin: 0 0 4px;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Progress } from "../src/drills/progress.ts";
 import { recordItem } from "../src/drills/progress.ts";
-import { SUBCASE_COUNTS, setMisses, weakSpots } from "../src/drills/weakSpots.ts";
+import { SESSION_SETS, SUBCASE_COUNTS, sessionPlan, setMisses, weakSpots } from "../src/drills/weakSpots.ts";
 
 const empty = (): Progress => ({ bests: {}, boxes: {}, history: {} });
 const hit = (subCase: number) => ({ score: 100, timeS: 1, subCase, correct: true });
@@ -68,5 +68,30 @@ describe("drills: misses in one set", () => {
 
   it("is empty for a clean set", () => {
     expect(setMisses([hit(0), hit(1)], "labels")).toEqual([]);
+  });
+});
+
+describe("drills: weak-spot session", () => {
+  it("takes the top weak spot of each drill, misses first, up to SESSION_SETS", () => {
+    const p = empty();
+    p.boxes = {
+      "sort:1": 2,
+      "sort:0": 1,
+      "labels:3": 1,
+      "labels:4": 1,
+      "brevity:5": 2,
+      "picture:2": 2,
+      "timeline:0": 5,
+    };
+    const plan = sessionPlan(p);
+    expect(plan.length).toBe(SESSION_SETS);
+    expect(plan.map((s) => `${s.drill}:${s.subCase}`)).toEqual(["labels:3", "sort:0", "picture:2"]);
+  });
+
+  it("is empty with nothing weak, and shorter when few drills have weak spots", () => {
+    expect(sessionPlan(empty())).toEqual([]);
+    const p = empty();
+    p.boxes = { "sort:0": 1, "sort:1": 1 };
+    expect(sessionPlan(p).map((s) => s.drill)).toEqual(["sort"]);
   });
 });

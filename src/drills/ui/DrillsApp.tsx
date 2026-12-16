@@ -15,10 +15,11 @@ import {
 import { type Names, namesStore, sanitizeNames } from "../settings/names.ts";
 import { type SopProfile, sanitizeSop, sopStore } from "../settings/sop.ts";
 import { createVoice } from "../voice/provider.ts";
+import { sessionPlan } from "../weakSpots.ts";
 import { BrevityDrill } from "./BrevityDrill.tsx";
 import { CockpitDrill } from "./CockpitDrill.tsx";
 import { CorrelateDrill } from "./CorrelateDrill.tsx";
-import type { DrillContext } from "./context.ts";
+import type { DrillContext, SessionStep } from "./context.ts";
 import { NamesDialog, SopDialog, VoiceDialog } from "./Dialogs.tsx";
 import { LabelsDrill } from "./LabelsDrill.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
@@ -83,6 +84,8 @@ export function DrillsApp() {
   const [focus, setFocus] = useState<Focus | null>(null);
   // Bumped on every start so a drill remounts even when the same drill starts again.
   const [runId, setRunId] = useState(0);
+  // A weak-spot session: the planned focused sets and which one is running.
+  const [session, setSession] = useState<{ plan: Focus[]; at: number } | null>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new engine only when the voice changes
@@ -108,7 +111,7 @@ export function DrillsApp() {
     voiceStore.save(v);
   };
 
-  const practise = useCallback(
+  const runFocused = useCallback(
     (f: Focus) => {
       voice.stopAll();
       setFocus({ drill: f.drill, subCase: f.subCase });
@@ -117,6 +120,35 @@ export function DrillsApp() {
     },
     [voice],
   );
+  /** A focused set chosen by hand ends any session. */
+  const practise = useCallback(
+    (f: Focus) => {
+      setSession(null);
+      runFocused(f);
+    },
+    [runFocused],
+  );
+  const startSession = () => {
+    const plan = sessionPlan(progress).map(({ drill, subCase }) => ({ drill, subCase }));
+    const first = plan[0];
+    if (!first) return;
+    setSession({ plan, at: 0 });
+    runFocused(first);
+  };
+  const sessionStep = useMemo((): SessionStep | null => {
+    if (!session) return null;
+    const next = session.plan[session.at + 1] ?? null;
+    return {
+      step: session.at + 1,
+      total: session.plan.length,
+      next,
+      advance: () => {
+        if (!next) return;
+        setSession({ ...session, at: session.at + 1 });
+        runFocused(next);
+      },
+    };
+  }, [session, runFocused]);
 
   const ctx: DrillContext = useMemo(
     () => ({
@@ -127,16 +159,19 @@ export function DrillsApp() {
       voice,
       focus,
       practise,
+      session: sessionStep,
     }),
-    [sop, names, difficulty, voiceSettings, voice, focus, practise],
+    [sop, names, difficulty, voiceSettings, voice, focus, practise, sessionStep],
   );
   const exit = () => {
     voice.stopAll();
     setRunning(null);
     setFocus(null);
+    setSession(null);
   };
   const start = (id: DrillId) => {
     setFocus(null);
+    setSession(null);
     setRunning(id);
     setRunId((n) => n + 1);
   };
@@ -167,10 +202,13 @@ export function DrillsApp() {
             progress={progress}
             onStart={start}
             onPractise={practise}
+            onSession={startSession}
           />
         )}
         {running !== null && focus && (
           <p className="dr-focus-note">
+            {sessionStep &&
+              `${t("drills.session.step", { step: sessionStep.step, total: sessionStep.total })} · `}
             {t("drills.weak.focus", {
               drill: t(`drills.menu.${focus.drill}.title`),
               name: subCaseName(t, { ...focus, box: 1 }),

@@ -52,6 +52,22 @@ export function weakSpots(p: Progress, max = 8): WeakSpot[] {
   return out.slice(0, max);
 }
 
+/** Sets in a weak-spot session. */
+export const SESSION_SETS = 3;
+
+/**
+ * A short session: the first weak spot of each drill, in weak-spot order, up to `max` sets. One set
+ * per drill keeps the session varied; the rest stay on the list for next time.
+ */
+export function sessionPlan(p: Progress, max = SESSION_SETS): WeakSpot[] {
+  const out: WeakSpot[] = [];
+  for (const s of weakSpots(p, Number.POSITIVE_INFINITY)) {
+    if (out.length >= max) break;
+    if (!out.some((o) => o.drill === s.drill)) out.push(s);
+  }
+  return out;
+}
+
 export interface SetMiss {
   drill: WeakDrill;
   subCase: number;

@@ -873,7 +873,7 @@ export function CockpitDrill({
           startItem(0);
         }}
         onExit={onExit}
-        onPractise={dc.practise}
+        ctx={dc}
       />
     );
   }

@@ -7,7 +7,7 @@ import { FORMATIONS } from "../gen/picture.ts";
 import { SORT_CASES } from "../gen/sort.ts";
 import { TIMELINE_EVENTS, TIMELINE_SUBCASES } from "../gen/timeline.ts";
 import type { Progress } from "../progress.ts";
-import { OCTANTS, type WeakSpot, weakSpots } from "../weakSpots.ts";
+import { OCTANTS, sessionPlan, type WeakSpot, weakSpots } from "../weakSpots.ts";
 import { ASPECTS } from "../world/geo.ts";
 
 /** What a sub-case stands for, in the player's words. */
@@ -41,13 +41,16 @@ export function subCaseName(t: TFunction, s: WeakSpot): string {
 export function WeakSpots({
   progress,
   onPractise,
+  onSession,
 }: {
   progress: Progress;
   onPractise: (spot: WeakSpot) => void;
+  onSession: () => void;
 }) {
   const { t } = useTranslation();
   const spots = weakSpots(progress);
   if (!spots.length) return null;
+  const sets = sessionPlan(progress).length;
   return (
     <section className="dr-card dr-weak">
       <h2>{t("drills.weak.title")}</h2>
@@ -74,6 +77,14 @@ export function WeakSpots({
           );
         })}
       </ul>
+      {sets > 1 && (
+        <div className="dr-actions dr-weak-session">
+          <button type="button" className="dr-primary" onClick={onSession}>
+            {t("drills.session.start", { n: sets })}
+          </button>
+          <span className="dr-weak-box">{t("drills.session.desc")}</span>
+        </div>
+      )}
     </section>
   );
 }

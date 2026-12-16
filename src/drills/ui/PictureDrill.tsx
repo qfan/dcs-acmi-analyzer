@@ -367,7 +367,7 @@ export function PictureDrill({
           startItem(0);
         }}
         onExit={onExit}
-        onPractise={dc.practise}
+        ctx={dc}
       />
     );
   }

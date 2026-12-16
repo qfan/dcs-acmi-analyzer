@@ -345,7 +345,7 @@ export function SortDrill({
           startItem(0);
         }}
         onExit={onExit}
-        onPractise={dc.practise}
+        ctx={dc}
       />
     );
   }

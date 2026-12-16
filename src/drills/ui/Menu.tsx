@@ -166,12 +166,14 @@ export function Menu({
   progress,
   onStart,
   onPractise,
+  onSession,
 }: {
   difficulty: DrillDifficulty;
   setDifficulty: (d: DrillDifficulty) => void;
   progress: Progress;
   onStart: (id: DrillId) => void;
   onPractise: (spot: WeakSpot) => void;
+  onSession: () => void;
 }) {
   const { t } = useTranslation();
   const be = difficulty.bullseye;
@@ -222,7 +224,7 @@ export function Menu({
   return (
     <div className="dr-menu">
       <p className="dr-intro">{t("drills.menu.intro")}</p>
-      <WeakSpots progress={progress} onPractise={onPractise} />
+      <WeakSpots progress={progress} onPractise={onPractise} onSession={onSession} />
       <div className="dr-cards">
         <section className="dr-card">
           <h2>{t("drills.menu.bullseye.title")}</h2>

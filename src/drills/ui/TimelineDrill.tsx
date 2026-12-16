@@ -176,7 +176,7 @@ export function TimelineDrill({
           setShownAt(performance.now());
         }}
         onExit={onExit}
-        onPractise={ctx.practise}
+        ctx={ctx}
       />
     );
 

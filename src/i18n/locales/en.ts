@@ -1737,6 +1737,13 @@ export const en = {
         },
       },
     },
+    session: {
+      start: "Start a session ({{n}} sets)",
+      desc: "One focused set on the top weak spot of each drill, one after another.",
+      step: "Session: set {{step}} of {{total}}",
+      next: "Next: {{drill}}, {{name}}",
+      done: "That's the session: {{n}} focused sets.",
+    },
     weak: {
       title: "Your weak spots",
       desc: "What you missed most recently. Practise runs a set where about three items in five are that case.",
