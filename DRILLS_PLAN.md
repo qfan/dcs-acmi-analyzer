@@ -459,7 +459,7 @@ profile, but with this split in place from the start.
 Phase 0+1 alone tackles the "I heard numbers and couldn't find it" problem; play it for a week before
 building the rest.
 
-### Status (2026-12-15)
+### Status (2026-12-16)
 
 Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/drills.test.ts` and
 `tests/drills-picture-sort.test.ts`.
@@ -511,6 +511,9 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
   - Our wording where the briefs give none: "sort altitude" / "sorted low" for the elevation sort,
     "same" to agree with a strength call, "strength 2" to disagree with "single only". Azimuth-
     sortable is taken as at least 3° apart; generated pairs are 4.5°+ or under 1°. Check these.
+  - The situation ("You are VIPER 1-2, the wingman. Your flight lead, VIPER 1-1, flies …") sits in
+    a boxed panel in plain type; radio lines are italic quotes with a bar and a "Radio · callsign"
+    label, so the two never read alike.
   - Not built yet: "locked NN thousand", late breakouts, the lead's DT2, datalink showing the other
     fighter's designation, elevation coverage making the "sees 1" case.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
@@ -522,6 +525,12 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
   - SOP, callsign and voice dialogs, saved in `localStorage` (`bvr-drills.*.v1`).
   - SOP export and import as JSON.
   - English, French and Simplified Chinese UI.
+  - Answers are marked without relying on colour: ✓/✗, "Answer" / "Your pick" tags, double vs
+    dashed borders; the cockpit drills' results carry a legend.
+  - The panel head's counter reads "7/12 · avg 64" (item of the set, average score so far out of
+    100), spelled out in its hover title.
+  - An app switcher at the top of every page links the viewer, analytics, the Trainer and the
+    Drills.
 
 Deferred or open:
 

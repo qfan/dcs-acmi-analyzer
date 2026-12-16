@@ -3,7 +3,7 @@
 A browser-only viewer and analyser for Tacview `.acmi` recordings. Recordings are opened and analysed
 entirely in the browser; nothing is uploaded anywhere.
 
-It has three pages that link to each other:
+It has four pages, with an app switcher at the top of each to move between them:
 
 - **`index.html`: single-file viewer.** Open one recording to see a map, the kill log, shots and
   optional missile analytics for that recording. The last file you open is kept in your browser
@@ -15,7 +15,25 @@ It has three pages that link to each other:
   and two drills. Radar warning receiver, optional fog of war, onboard missile timers; every
   aircraft, missile and radar number is editable under Parameters. A fight can be exported as an
   `.acmi` file, opened straight in the viewer, or both. The numbers are simplified game values, not
-  real-world or DCS data.
+  real-world or DCS data. The new-game dialog opens on arrival and can be closed (Esc or ×) to
+  reach the rest of the page.
+- **`drills.html`: BVR Drills.** Short, repeatable sets of quick items for single BVR skills
+  (see `DRILLS_PLAN.md`), on F/A-18C-style displays: a radar attack page, an SA page and a status
+  panel. Calls are spoken by the browser's text-to-speech, with optional subtitles.
+  - **Bullseye:** hear a bullseye call and place the group on the SA page, or read one out.
+  - **BRAA to radar:** hear a threat BRAA call, find the group on the radar, call its aspect.
+  - **Mixed calls:** bullseye and BRAA calls at a ratio you set, several calls per picture.
+  - **Picture:** hear a Type 2 picture of 2–3 groups, place each group, then answer a question
+    about it (closest, heavy, highest). Either part can be turned off.
+  - **Sort:** a melded group on the radar as lead or wingman; shoot your sort contract and make
+    the right call, against an optional timer. An optional rules card comes before each item.
+  - **Brevity:** brevity words and their meanings, as flash cards.
+
+  Every drill has difficulty settings, adapts to what you miss, and keeps personal bests. Callsigns,
+  SOP numbers (such as threat range) and the voice are set in dialogs. Settings and progress stay
+  in your browser (`localStorage`). Right and wrong answers are marked with ✓/✗ and line styles,
+  not colour alone. The procedures follow community AIC and BVR briefs, written in our own words;
+  check them against your own squadron's SOP.
 
 ## Requirements
 
@@ -32,7 +50,8 @@ pnpm install
 pnpm dev
 ```
 
-The dev server prints a local URL; the analytics page is at `/analytics.html` (or run `pnpm dev:analytics`).
+The dev server prints a local URL; the other pages are at `/analytics.html` (or run
+`pnpm dev:analytics`), `/game.html` and `/drills.html`.
 
 Checks:
 
@@ -81,6 +100,7 @@ node scripts/botmatch.ts --scenario duel --blue normal --red hard --alt 25000 --
    ├── index.html        single-file viewer (the page visitors land on)
    ├── analytics.html    multi-file analytics
    ├── game.html         BVR Trainer game
+   ├── drills.html       BVR Drills
    ├── assets/           scripts, workers and styles (file names carry a content hash)
    └── samples/          the sample recordings behind the "Load sample" buttons (copied from public/)
    ```
@@ -116,7 +136,8 @@ Dynamics (DCS World) or Raia Software (Tacview). DCS World and Tacview are trade
 respective owners.
 
 The BVR Trainer is a game, not a simulation: its aircraft, missile, radar and AI behaviour are
-simplified estimates, not real-world or DCS World data.
+simplified estimates, not real-world or DCS World data. The BVR Drills' displays only resemble the
+F/A-18C's, and their procedures are one reading of community briefs, not an official standard.
 
 Most of the code was written by AI coding assistants (Claude Code and Google Antigravity) under human
 direction. It is provided as-is, without warranty.
