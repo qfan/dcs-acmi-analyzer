@@ -1,5 +1,5 @@
 /**
- * Runs a set of cockpit drill items (Drill 1 "Bullseye", Drill 2 "BRAA to radar"): plays the calls,
+ * Runs a set of cockpit drill items (Drill 1 "Bullseye", Drill 2 "BRAA to radar", or both mixed): plays the calls,
  * moves the world as the time mode allows, takes the answer on the SA page or the radar, grades it
  * and shows where the group really was.
  */
@@ -21,10 +21,17 @@ import {
 import { type DisplayTrack, displayTracks } from "../cockpit/tracks.ts";
 import { type BraaItem, makeBraaItem } from "../gen/braa.ts";
 import { type BullseyeItem, makeBullseyeItem } from "../gen/bullseye.ts";
+import { makeMixedItem } from "../gen/mixed.ts";
 import { type Graded, gradeBraa, gradeBullseyePlot, gradeBullseyeReverse } from "../grade.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
-import type { BraaDifficulty, BullseyeDifficulty, CockpitDifficulty } from "../settings/difficulty.ts";
+import {
+  type BraaDifficulty,
+  type BullseyeDifficulty,
+  type CockpitDifficulty,
+  LEAD_IN_RANDOM_S,
+  type MixedDifficulty,
+} from "../settings/difficulty.ts";
 import { groupMembers } from "../world/controller.ts";
 import { ASPECTS, type Aspect, bearingText, CARDINALS, type Cardinal, polarOf } from "../world/geo.ts";
 import {
@@ -41,14 +48,18 @@ import type { DrillContext } from "./context.ts";
 export const ITEMS_PER_SET = 10;
 const ANSWER_TIMEOUT_S = 60;
 
-export type CockpitKind = "bullseye" | "braa";
+export type CockpitKind = "bullseye" | "braa" | "mixed";
+/** What one item asks for: a mixed set has both. */
+type ItemKind = "bullseye" | "braa";
 
-type Phase = "call" | "answer" | "feedback" | "done";
+/** lead: the new picture is up and the call hasn't started (see LeadIn). */
+type Phase = "lead" | "call" | "answer" | "feedback" | "done";
 /** What the left DDI is asking for right now. */
-type Step = "place" | "track" | "reverse" | "designate" | "aspect" | "none";
+type Step = "place" | "track" | "reverse" | "designate" | "find" | "aspect" | "none";
 
 interface Run {
   index: number;
+  kind: ItemKind;
   item: BullseyeItem | BraaItem;
   radar: RadarState;
   saCursor: { x: number; y: number } | null;
@@ -68,8 +79,7 @@ interface Run {
   token: number;
 }
 
-const isBullseye = (k: CockpitKind, it: BullseyeItem | BraaItem): it is BullseyeItem =>
-  k === "bullseye" && "octant" in it;
+const isBullseye = (it: BullseyeItem | BraaItem): it is BullseyeItem => "octant" in it;
 
 function radarOpts(d: CockpitDifficulty, aspectMode: boolean): RadarOptions {
   if (aspectMode) return { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -81,8 +91,8 @@ function radarOpts(d: CockpitDifficulty, aspectMode: boolean): RadarOptions {
 }
 
 function saView(kind: CockpitKind, d: CockpitDifficulty, scale: number): SaViewOpts {
-  if (kind === "bullseye") {
-    const lvl = (d as BullseyeDifficulty).level;
+  if (kind === "bullseye" || kind === "mixed") {
+    const lvl = (d as BullseyeDifficulty | MixedDifficulty).level;
     return {
       center: lvl === 1 ? "bulls" : "own",
       orientation: lvl <= 2 ? "north" : "heading",
@@ -126,6 +136,16 @@ function tracksFor(run: Run, datalink: boolean, reverse: boolean): DisplayTrack[
   }
   return tracks;
 }
+/** Personal-best key: one per drill and the settings that change how hard it is. */
+export function setKey(kind: CockpitKind, dd: DrillContext["difficulty"]): string {
+  if (kind === "bullseye")
+    return `bullseye:${dd.bullseye.mode}:L${dd.bullseye.level}:${dd.bullseye.timeMode}`;
+  if (kind === "braa")
+    return `braa:${dd.braa.mode}:${dd.braa.elevationCoverage ? "elev" : "flat"}:${dd.braa.timeMode}`;
+  const m = dd.mixed;
+  return `mixed:${m.bullseyePct}:L${m.level}:${m.elevationCoverage ? "elev" : "flat"}:${m.timeMode}`;
+}
+
 export function CockpitDrill({
   kind,
   ctx: dc,
@@ -138,9 +158,12 @@ export function CockpitDrill({
   onExit: () => void;
 }) {
   const { t } = useTranslation();
-  const d: BullseyeDifficulty | BraaDifficulty =
-    kind === "bullseye" ? dc.difficulty.bullseye : dc.difficulty.braa;
-  const bd = kind === "bullseye" ? dc.difficulty.bullseye : null;
+  const d: BullseyeDifficulty | BraaDifficulty | MixedDifficulty =
+    kind === "bullseye" ? dc.difficulty.bullseye : kind === "braa" ? dc.difficulty.braa : dc.difficulty.mixed;
+  const mixed = kind === "mixed";
+  // Bullseye grading settings; a mixed set grades bullseye items as plain placement against the call.
+  const bd: Pick<BullseyeDifficulty, "askTrack" | "gradeAgainst"> | null =
+    kind === "bullseye" ? dc.difficulty.bullseye : mixed ? { askTrack: false, gradeAgainst: "call" } : null;
   const aspectMode = kind === "braa" && dc.difficulty.braa.mode === "aspect";
   const reverseMode = kind === "bullseye" && dc.difficulty.bullseye.mode === "reverse";
   const ropts = useMemo(() => radarOpts(d, aspectMode), [d, aspectMode]);
@@ -163,6 +186,8 @@ export function CockpitDrill({
   const [, setTick] = useState(0);
   const phaseRef = useRef<Phase>("call");
   phaseRef.current = phase;
+  /** Starts the call when the player says Ready (lead-in "ready"). */
+  const beginRef = useRef<(() => void) | null>(null);
 
   const showSubsLive = dc.voiceSettings.subtitles || !dc.voice.available;
 
@@ -172,30 +197,50 @@ export function CockpitDrill({
       const token = ++tokenRef.current;
       dc.voice.stopAll();
       const seed = baseSeed + index * 7919;
-      const item =
+      const made: { kind: ItemKind; item: BullseyeItem | BraaItem } =
         kind === "bullseye"
-          ? makeBullseyeItem(
-              seed,
-              dc.difficulty.bullseye,
-              dc.names,
-              dc.sop,
-              subCaseWeights(progress, "bullseye", 8),
-            )
-          : makeBraaItem(seed, dc.difficulty.braa, dc.names, dc.sop, subCaseWeights(progress, "braa", 4));
+          ? {
+              kind,
+              item: makeBullseyeItem(
+                seed,
+                dc.difficulty.bullseye,
+                dc.names,
+                dc.sop,
+                subCaseWeights(progress, "bullseye", 8),
+              ),
+            }
+          : kind === "braa"
+            ? {
+                kind,
+                item: makeBraaItem(
+                  seed,
+                  dc.difficulty.braa,
+                  dc.names,
+                  dc.sop,
+                  subCaseWeights(progress, "braa", 4),
+                ),
+              }
+            : makeMixedItem(seed, dc.difficulty.mixed, dc.names, dc.sop, {
+                bullseye: subCaseWeights(progress, "bullseye", 8),
+                braa: subCaseWeights(progress, "braa", 4),
+              });
+      const item = made.item;
       const prev = runRef.current;
       const radar = prev?.radar ?? makeRadar();
       radar.tracks.clear();
       radar.lsId = null;
       if (!prev && kind === "bullseye") setScan(radar, { azWidthDeg: 140, bars: 4 });
-      if (!prev) radar.rangeScaleNm = kind === "bullseye" ? 80 : 40;
+      if (!prev && mixed) setScan(radar, { azWidthDeg: 80, bars: 4 });
+      if (!prev) radar.rangeScaleNm = kind === "braa" ? 40 : 80;
       const run: Run = {
         index,
+        kind: made.kind,
         item,
         radar,
         saCursor: null,
         radCursor: prev?.radCursor ?? { azDeg: 0, rangeNm: radar.rangeScaleNm / 2 },
-        tdc: kind === "bullseye" ? "sa" : "radar",
-        saScale: prev?.saScale ?? (kind === "bullseye" ? 80 : 40),
+        tdc: kind === "braa" ? "radar" : "sa",
+        saScale: prev?.saScale ?? (kind === "braa" ? 40 : 80),
         acc: 0,
         lastFrame: performance.now(),
         ownCallEndedAt: null,
@@ -215,20 +260,26 @@ export function CockpitDrill({
         run.designated = first;
       }
       runRef.current = run;
+      // A mixed set doesn't say which kind of call is coming: the player finds out from the call.
+      const firstStep: Step = mixed ? "find" : kind === "bullseye" ? "place" : "designate";
       setGraded(null);
       setRevInput({ b: "", r: "" });
       setSubs(showSubsLive ? item.calls.map(subtitle) : []);
       if (item.calls.length === 0) {
         run.ownCallEndedAt = performance.now();
         setPhase("answer");
-        setStep(
-          reverseMode ? "reverse" : aspectMode ? "aspect" : kind === "bullseye" ? "place" : "designate",
-        );
+        setStep(reverseMode ? "reverse" : aspectMode ? "aspect" : firstStep);
         return;
       }
-      setPhase("call");
-      setStep(kind === "bullseye" ? "place" : "designate");
-      void (async () => {
+      setStep(firstStep);
+      const begin = () => {
+        if (tokenRef.current !== token || phaseRef.current !== "lead") return;
+        beginRef.current = null;
+        phaseRef.current = "call";
+        setPhase("call");
+        void playCalls();
+      };
+      const playCalls = async () => {
         await dc.voice.ready();
         for (const call of item.calls) {
           if (tokenRef.current !== token) return;
@@ -242,9 +293,18 @@ export function CockpitDrill({
           if (call.forOwnFlight && run.ownCallEndedAt === null) run.ownCallEndedAt = performance.now();
         }
         if (tokenRef.current === token && phaseRef.current === "call") setPhase("answer");
-      })();
+      };
+      phaseRef.current = "lead";
+      setPhase("lead");
+      beginRef.current = null;
+      if (d.leadIn === "none") begin();
+      else if (d.leadIn === "ready") beginRef.current = begin;
+      else {
+        const [lo, hi] = LEAD_IN_RANDOM_S;
+        window.setTimeout(begin, (lo + Math.random() * (hi - lo)) * 1000);
+      }
     },
-    [baseSeed, kind, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
+    [baseSeed, kind, mixed, d.leadIn, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -267,7 +327,7 @@ export function CockpitDrill({
       const timeS = run.ownCallEndedAt === null ? 0 : Math.max(0, (now - run.ownCallEndedAt) / 1000);
       const subCase = "octant" in run.item ? run.item.octant : run.item.subCase;
       const r: ItemResult = { score: g.score, timeS, subCase, correct: g.correct };
-      recordItem(progress, kind, r);
+      recordItem(progress, run.kind, r);
       run.truthIds = g.truthIds;
       run.markers = [
         ...(g.truthCall ? [{ pos: g.truthCall, kind: "truth" as const }] : []),
@@ -282,7 +342,7 @@ export function CockpitDrill({
       setPhase("feedback");
       setStep("none");
     },
-    [dc, kind, progress, d.timeMode],
+    [dc, progress, d.timeMode],
   );
 
   const next = useCallback(() => {
@@ -291,10 +351,7 @@ export function CockpitDrill({
     if (run.index + 1 >= ITEMS_PER_SET) {
       {
         const s = summarize(resultsRef.current);
-        const key =
-          kind === "bullseye"
-            ? `bullseye:${dc.difficulty.bullseye.mode}:L${dc.difficulty.bullseye.level}:${d.timeMode}`
-            : `braa:${dc.difficulty.braa.mode}:${d.elevationCoverage ? "elev" : "flat"}:${d.timeMode}`;
+        const key = setKey(kind, dc.difficulty);
         const best = recordSet(progress, key, s);
         saveProgress(progress);
         setSummary({ s, best });
@@ -303,12 +360,12 @@ export function CockpitDrill({
       return;
     }
     startItem(run.index + 1);
-  }, [kind, dc, d, progress, startItem]);
+  }, [kind, dc, progress, startItem]);
 
   const placeAnswer = useCallback(
     (point: V3, trackId: string | null) => {
       const run = runRef.current;
-      if (!run || !isBullseye(kind, run.item) || !bd) return;
+      if (!run || !isBullseye(run.item) || !bd) return;
       run.placed = { point, trackId };
       run.answerId = trackId;
       if (bd.askTrack) {
@@ -327,13 +384,13 @@ export function CockpitDrill({
       );
       finish(g, [{ pos: point, kind: "answer" }]);
     },
-    [kind, bd, finish],
+    [bd, finish],
   );
 
   const chooseTrack = useCallback(
     (c: Cardinal) => {
       const run = runRef.current;
-      if (!run?.placed || !isBullseye(kind, run.item) || !bd) return;
+      if (!run?.placed || !isBullseye(run.item) || !bd) return;
       const g = gradeBullseyePlot(
         run.item,
         { ...run.placed, track: c },
@@ -345,38 +402,56 @@ export function CockpitDrill({
       );
       finish(g, [{ pos: run.placed.point, kind: "answer" }]);
     },
-    [kind, bd, finish],
+    [bd, finish],
   );
 
   const submitReverse = useCallback(() => {
     const run = runRef.current;
-    if (!run || !isBullseye(kind, run.item)) return;
+    if (!run || !isBullseye(run.item)) return;
     const b = Number.parseInt(revInput.b, 10);
     const r = Number.parseInt(revInput.r, 10);
     if (!Number.isFinite(b) || !Number.isFinite(r)) return;
     finish(gradeBullseyeReverse(run.item, b % 360, r));
-  }, [kind, revInput, finish]);
+  }, [revInput, finish]);
 
   const designate = useCallback(
     (id: string) => {
       const run = runRef.current;
-      if (!run || kind !== "braa" || aspectMode) return;
+      if (run?.kind !== "braa" || aspectMode) return;
       run.designated = id;
       run.answerId = id;
       if (run.radar.tracks.has(id)) run.radar.lsId = id;
       setStep("aspect");
       setTick((x) => x + 1);
     },
-    [kind, aspectMode],
+    [aspectMode],
   );
 
   const chooseAspect = useCallback(
     (a: Aspect) => {
       const run = runRef.current;
-      if (!run || kind !== "braa" || isBullseye(kind, run.item)) return;
-      finish(gradeBraa(run.item as BraaItem, { trackId: run.designated, aspect: a }, dc.sop, run.repeats));
+      if (!run || isBullseye(run.item)) return;
+      finish(gradeBraa(run.item, { trackId: run.designated, aspect: a }, dc.sop, run.repeats));
     },
-    [kind, dc.sop, finish],
+    [dc.sop, finish],
+  );
+
+  /**
+   * Mixed sets: the player clicked the group they think was called. A bullseye item takes it as a
+   * placement; a BRAA item needs a track (then asks the aspect), and an empty spot is a miss.
+   */
+  const found = useCallback(
+    (point: V3, trackId: string | null) => {
+      const run = runRef.current;
+      if (!run) return;
+      if (isBullseye(run.item)) return placeAnswer(point, trackId);
+      if (trackId) return designate(trackId);
+      run.answerId = null;
+      finish(gradeBraa(run.item, { trackId: null, aspect: null }, dc.sop, run.repeats), [
+        { pos: point, kind: "answer" },
+      ]);
+    },
+    [placeAnswer, designate, finish, dc.sop],
   );
 
   const skip = useCallback(() => {
@@ -411,6 +486,7 @@ export function CockpitDrill({
   const datalinkOn = d.datalink && !aspectMode;
   // In the Bullseye drill the radar is silent: the skill is placing the call, not matching a radar track.
   const radarSilent = kind === "bullseye";
+  // A mixed set reads the same cockpit for both kinds of call: radar on, SA view by level.
   const currentTracks = useCallback(
     (run: Run) => tracksFor(run, datalinkOn, reverseMode),
     [datalinkOn, reverseMode],
@@ -516,10 +592,10 @@ export function CockpitDrill({
       if (id && step === "designate") designate(id);
       return;
     }
-    if (step !== "place") return;
+    if (step !== "place" && step !== "find") return;
     const p = saToWorld(cam, sx, sy);
     const tr = id ? currentTracks(run).find((x) => x.id === id) : undefined;
-    placeAnswer(tr ? { ...tr.pos } : { x: p.x, y: p.y, z: 0 }, id);
+    (step === "find" ? found : placeAnswer)(tr ? { ...tr.pos } : { x: p.x, y: p.y, z: 0 }, id);
   };
   const onRadMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const run = runRef.current;
@@ -543,6 +619,11 @@ export function CockpitDrill({
     const id = pickTrack(L, run.item.world, run.radar, currentTracks(run), sx, sy);
     if (id && answering && kind === "braa" && step === "designate") {
       designate(id);
+      return;
+    }
+    if (id && answering && step === "find") {
+      const tr = currentTracks(run).find((x) => x.id === id);
+      if (tr) found({ ...tr.pos }, id);
       return;
     }
     if (id && run.radar.tracks.has(id)) {
@@ -590,6 +671,10 @@ export function CockpitDrill({
       }
       const ph = phaseRef.current;
       if (e.key === "Escape") return onExit();
+      if (ph === "lead" && (e.key === "Enter" || e.key === " ") && beginRef.current) {
+        e.preventDefault();
+        return beginRef.current();
+      }
       if (ph === "feedback" && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         return next();
@@ -621,7 +706,11 @@ export function CockpitDrill({
           rangeNm: Math.max(0, Math.min(run.radar.rangeScaleNm, run.radCursor.rangeNm + dR)),
         };
       }
-      if (e.key === "Enter" && run.tdc === "radar" && kind === "braa" && step === "designate") {
+      if (
+        e.key === "Enter" &&
+        run.tdc === "radar" &&
+        ((kind === "braa" && step === "designate") || step === "find")
+      ) {
         // Designate the track nearest the cursor.
         let best: string | null = null;
         let bd2 = Number.POSITIVE_INFINITY;
@@ -633,7 +722,8 @@ export function CockpitDrill({
             best = tr.id;
           }
         }
-        if (best && bd2 < 4) designate(best);
+        const tr = currentTracks(run).find((x) => x.id === best);
+        if (tr && bd2 < 4) step === "find" ? found({ ...tr.pos }, tr.id) : designate(tr.id);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -653,9 +743,11 @@ export function CockpitDrill({
           ? t("drills.cockpit.promptReverse")
           : step === "designate"
             ? t("drills.cockpit.promptDesignate")
-            : step === "aspect"
-              ? t("drills.cockpit.promptAspect")
-              : "";
+            : step === "find"
+              ? t("drills.cockpit.promptFind")
+              : step === "aspect"
+                ? t("drills.cockpit.promptAspect")
+                : "";
 
   let feedback: string[] = [];
   if (phase === "feedback" && graded && run) {
@@ -666,6 +758,8 @@ export function CockpitDrill({
         ? t("drills.cockpit.correct", { score: graded.score })
         : t("drills.cockpit.wrong", { score: graded.score }),
     ];
+    if (mixed)
+      feedback.push(t(run.kind === "bullseye" ? "drills.cockpit.wasBullseye" : "drills.cockpit.wasThreat"));
     if (graded.errNm !== undefined)
       feedback.push(t("drills.cockpit.missBy", { nm: graded.errNm.toFixed(1) }));
     const truth = graded.truthCall ?? graded.truthNow;
@@ -776,12 +870,17 @@ export function CockpitDrill({
       <Ddi name={t("drills.cockpit.leftDdi")} className="dr-left">
         <div className="dr-panel">
           <div className="dr-panel-head">
-            <span>{t(kind === "bullseye" ? "drills.menu.bullseye.title" : "drills.menu.braa.title")}</span>
+            <span>{t(`drills.menu.${kind}.title`)}</span>
             <span>
               {Math.min(ITEMS_PER_SET, (run?.index ?? 0) + 1)}/{ITEMS_PER_SET}
               {total > 0 && ` · ${Math.round(sumScore / total)}`}
             </span>
           </div>
+          {phase === "lead" && (
+            <p className="dr-status">
+              {t(d.leadIn === "ready" ? "drills.cockpit.standByReady" : "drills.cockpit.standBy")}
+            </p>
+          )}
           {phase === "call" && <p className="dr-status">{t("drills.cockpit.listening")}</p>}
           {subs.length > 0 && (
             <div className="dr-subs">
@@ -859,6 +958,11 @@ export function CockpitDrill({
               >
                 {t("drills.cockpit.sayAgain")}
                 {run.repeats > 0 && ` (${run.repeats})`}
+              </button>
+            )}
+            {phase === "lead" && d.leadIn === "ready" && (
+              <button type="button" className="dr-primary" onClick={() => beginRef.current?.()}>
+                {t("drills.cockpit.ready")}
               </button>
             )}
             {answering && (

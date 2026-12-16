@@ -629,3 +629,8 @@ kbd {
 .dr-file input {
   display: none;
 }
+
+.dr-range {
+  width: 140px;
+  accent-color: var(--d-accent);
+}

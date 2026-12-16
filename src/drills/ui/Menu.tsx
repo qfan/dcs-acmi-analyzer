@@ -6,10 +6,13 @@ import {
   type BullseyeDifficulty,
   type CockpitDifficulty,
   type DrillDifficulty,
+  LEAD_INS,
+  type MixedDifficulty,
   TIME_MODES,
 } from "../settings/difficulty.ts";
+import { setKey } from "./CockpitDrill.tsx";
 
-export type DrillId = "bullseye" | "braa" | "brevity";
+export type DrillId = "bullseye" | "braa" | "mixed" | "brevity";
 
 function Seg<T extends string | number | boolean>({
   label,
@@ -78,6 +81,13 @@ function CockpitSettings<D extends CockpitDifficulty>({
         />
       )}
       <Seg
+        label={t("drills.menu.leadIn")}
+        hint={t("drills.menu.leadInHint")}
+        options={LEAD_INS.map((m) => ({ v: m, label: t(`drills.menu.leadIns.${m}`) }))}
+        value={d.leadIn}
+        onChange={(v) => set({ leadIn: v } as Partial<D>)}
+      />
+      <Seg
         label={t("drills.menu.datalink")}
         hint={t("drills.menu.datalinkHint")}
         options={onOff}
@@ -135,7 +145,9 @@ export function Menu({
   const { t } = useTranslation();
   const be = difficulty.bullseye;
   const br = difficulty.braa;
+  const mx = difficulty.mixed;
   const bv = difficulty.brevity;
+  const setMx = (p: Partial<MixedDifficulty>) => setDifficulty({ ...difficulty, mixed: { ...mx, ...p } });
   const setBe = (p: Partial<BullseyeDifficulty>) =>
     setDifficulty({ ...difficulty, bullseye: { ...be, ...p } });
   const setBr = (p: Partial<BraaDifficulty>) => setDifficulty({ ...difficulty, braa: { ...br, ...p } });
@@ -224,6 +236,42 @@ export function Menu({
             {best(`braa:${br.mode}:${br.elevationCoverage ? "elev" : "flat"}:${br.timeMode}`)}
           </p>
           <button type="button" className="dr-primary" onClick={() => onStart("braa")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.mixed.title")}</h2>
+          <p>{t("drills.menu.mixed.desc")}</p>
+          <div className="dr-row" title={t("drills.menu.mixed.ratioHint")}>
+            <span className="dr-label">{t("drills.menu.mixed.ratio")}</span>
+            <input
+              type="range"
+              className="dr-range"
+              min={0}
+              max={100}
+              step={10}
+              value={mx.bullseyePct}
+              aria-label={t("drills.menu.mixed.ratioHint")}
+              onChange={(e) => setMx({ bullseyePct: Number(e.target.value) })}
+            />
+            <span>
+              {t("drills.menu.mixed.ratioValue", { bulls: mx.bullseyePct, braa: 100 - mx.bullseyePct })}
+            </span>
+          </div>
+          <Seg
+            label={t("drills.menu.mixed.display")}
+            hint={t("drills.menu.mixed.levelHint")}
+            options={([2, 3, 4] as const).map((l) => ({
+              v: l,
+              label: t(`drills.menu.bullseye.levels.l${l}`),
+            }))}
+            value={mx.level}
+            onChange={(v) => setMx({ level: v })}
+          />
+          <CockpitSettings d={mx} set={setMx} radarFocus />
+          <p className="dr-best-line">{best(setKey("mixed", difficulty))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("mixed")}>
             {t("drills.menu.start")}
           </button>
         </section>

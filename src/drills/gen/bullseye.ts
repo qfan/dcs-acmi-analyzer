@@ -38,19 +38,25 @@ export function makeBullseyeItem(
   names: Names,
   sop: SopProfile,
   octantWeights: readonly number[] = [1, 1, 1, 1, 1, 1, 1, 1],
+  /** Range (nm) from ownship to the group; mixed calls keep bullseye calls outside threat range. */
+  ownRangeNm: readonly [number, number] = [15, 60],
 ): BullseyeItem {
   const rng = makeRng(seed);
   const octant = weightedIndex(rng, octantWeights);
   const tBear = wrap360(octant * 45 + between(rng, -22.5, 22.5));
   const tPos = fromPolar({ x: 0, y: 0 }, tBear, between(rng, 12, 70));
 
-  // Ownship: somewhere around the bullseye, 15–60 nm from the group.
+  // Ownship: somewhere around the bullseye, `ownRangeNm` from the group.
+  const [rLo, rHi] = ownRangeNm;
   let own = fromPolar({ x: 0, y: 0 }, between(rng, 0, 360), between(rng, 5, 55));
   for (let i = 0; i < 50; i++) {
     const r = distNm(own, tPos);
-    if (r >= 15 && r <= 60) break;
+    if (r >= rLo && r <= rHi) break;
     own = fromPolar({ x: 0, y: 0 }, between(rng, 0, 360), between(rng, 5, 55));
   }
+  // Rarely no luck around the bullseye: place ownship off the group instead.
+  if (distNm(own, tPos) < rLo || distNm(own, tPos) > rHi)
+    own = fromPolar(tPos, between(rng, 0, 360), between(rng, rLo, rHi));
   const toTarget = polarOf(own, tPos).bearingDeg;
   const ownHdg = wrap360(toTarget + between(rng, -70, 70));
   const moving = isMoving(d);

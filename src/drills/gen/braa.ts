@@ -49,6 +49,8 @@ export function makeBraaItem(
   names: Names,
   sop: SopProfile,
   aspectWeights: readonly number[] = [1, 1, 1, 1],
+  /** Range (nm) from ownship to the group; mixed calls keep BRAA calls inside threat range. */
+  rangeNm: readonly [number, number] = [12, 55],
 ): BraaItem {
   const rng = makeRng(seed);
   const moving = isMoving(d) && d.mode === "braa";
@@ -68,7 +70,7 @@ export function makeBraaItem(
   const wanted = ASPECTS[subCase] as Aspect;
   const [taLo, taHi] = TA_RANGES[wanted];
   const off = between(rng, -55, 55);
-  const range = between(rng, 12, 55);
+  const range = between(rng, rangeNm[0], rangeNm[1]);
   const tPos = fromPolar(own, wrap360(ownHdg + off), range);
   // Altitude: anywhere from 6k to 40k, so the group is often outside a centred 4-bar scan.
   const altFt = Math.round(between(rng, 6, 40)) * 1000;

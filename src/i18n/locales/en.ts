@@ -1440,6 +1440,10 @@ export const en = {
       off: "Off",
       on: "On",
       timeMode: "Time",
+      leadIn: "Lead-in",
+      leadInHint:
+        "Time to read the picture before the call. Random: the call comes unannounced 3–8 s after the new picture. Ready: it waits until you press Ready (Enter). The world holds still meanwhile; the radar keeps scanning.",
+      leadIns: { random: "Random 3–8 s", ready: "Ready button", none: "None" },
       timeModeHint:
         "Frozen: the world stops at the controller's picture. Freeze after call: it moves while the call plays. Real time: it keeps moving while you answer. Traffic: real time, plus calls to other flights.",
       timeModes: {
@@ -1490,6 +1494,16 @@ export const en = {
         braa: "BRAA call",
         aspect: "Aspect only",
       },
+      mixed: {
+        title: "Mixed calls",
+        desc: "A mix of bullseye calls (groups outside threat range) and THREAT BRAA calls (inside it). Nothing tells you which is coming: hear the call, then find the group by the right reference.",
+        ratio: "Mix",
+        ratioValue: "{{bulls}}% bullseye · {{braa}}% BRAA",
+        ratioHint: "Chance that an item is a bullseye call; the rest are THREAT BRAA calls.",
+        display: "SA page",
+        levelHint:
+          "2 is north-up around ownship. 3 is the real SA page with the cursor's bullseye readout. 4 takes the readout away.",
+      },
       brevity: {
         title: "Brevity",
         desc: "Brevity words and their meanings, weighted toward the ones you miss.",
@@ -1520,11 +1534,17 @@ export const en = {
       leftDdi: "Left DDI",
       rightDdi: "Right DDI: radar",
       ampcd: "AMPCD: SA page",
+      standBy: "New picture. Stand by for the call…",
+      standByReady: "New picture. Read it, then press Ready (Enter) for the call.",
+      ready: "Ready",
       listening: "Listening…",
       promptPlace: "Click the group on the SA page.",
       promptTrack: "Its track?",
       promptReverse: "Read out the ringed group's bullseye.",
       promptDesignate: "Find the group on the radar and designate it (click it on the radar or the SA page).",
+      promptFind: "Find the called group: click it on the SA page or the radar.",
+      wasBullseye: "That was a bullseye call.",
+      wasThreat: "That was a THREAT BRAA call.",
       promptAspect: "Its aspect?",
       correct: "Correct · {{score}}",
       wrong: "Missed · {{score}}",

@@ -4,6 +4,7 @@ import { cacheKey, nameWords, numberWords, spokenWords, subtitle } from "../src/
 import { BREVITY, termsForTier } from "../src/drills/content/brevity.ts";
 import { makeBraaItem } from "../src/drills/gen/braa.ts";
 import { makeBullseyeItem } from "../src/drills/gen/bullseye.ts";
+import { makeMixedItem } from "../src/drills/gen/mixed.ts";
 import { gradeBraa, gradeBullseyePlot, gradeBullseyeReverse } from "../src/drills/grade.ts";
 import { recordItem, subCaseWeights } from "../src/drills/progress.ts";
 import { pointScore, summarize } from "../src/drills/scoring.ts";
@@ -11,6 +12,7 @@ import { DEFAULT_DIFFICULTY } from "../src/drills/settings/difficulty.ts";
 import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
 import { mergeDefaults } from "../src/drills/settings/store.ts";
+import { setKey } from "../src/drills/ui/CockpitDrill.tsx";
 import { groupMembers, hostileGroupIds, nameGroup } from "../src/drills/world/controller.ts";
 import {
   aspectCall,
@@ -441,5 +443,52 @@ describe("drills: settings and progress", () => {
     expect(new Set(BREVITY.map((b) => b.term)).size).toBe(BREVITY.length);
     expect(termsForTier(1).length).toBeGreaterThanOrEqual(4);
     expect(termsForTier(3).length).toBe(BREVITY.length);
+  });
+});
+
+describe("drills: mixed calls", () => {
+  const mixedD = (pct: number) => ({ ...DEFAULT_DIFFICULTY.mixed, bullseyePct: pct });
+
+  it("follows the bullseye share, at the ends exactly and in between roughly", () => {
+    const kinds = (pct: number) => SEEDS.map((s) => makeMixedItem(s, mixedD(pct), NAMES, SOP).kind);
+    expect(kinds(0).every((k) => k === "braa")).toBe(true);
+    expect(kinds(100).every((k) => k === "bullseye")).toBe(true);
+    const half = kinds(50).filter((k) => k === "bullseye").length / SEEDS.length;
+    expect(half).toBeGreaterThan(0.25);
+    expect(half).toBeLessThan(0.75);
+  });
+
+  it("calls groups inside threat range as THREAT BRAA, and those outside by bullseye", () => {
+    const threat = SOP.threatRangeType1Nm;
+    for (const seed of SEEDS) {
+      const m = makeMixedItem(seed, mixedD(50), NAMES, SOP);
+      const own = m.item.snap.pos.get("own");
+      if (!own) throw new Error("no ownship");
+      const g = groupView(groupMembers(m.item.world, m.item.targetGid), m.item.snap);
+      const r = polarOf(own, g.pos).rangeNm;
+      const words = subtitle(m.item.ownCall ?? { id: "", speaker: "aic", forOwnFlight: true, segments: [] });
+      if (m.kind === "braa") {
+        expect(r).toBeLessThan(threat);
+        expect(words).toContain("THREAT BRAA");
+      } else {
+        expect(r).toBeGreaterThan(threat);
+        expect(words).toContain("BULLSEYE");
+        expect(words).not.toContain("THREAT");
+      }
+    }
+  });
+
+  it("is reproducible from its seed", () => {
+    const a = makeMixedItem(77, mixedD(0), NAMES, SOP);
+    const b = makeMixedItem(77, mixedD(0), NAMES, SOP);
+    expect(subtitle(a.item.ownCall ?? { id: "", speaker: "aic", forOwnFlight: true, segments: [] })).toBe(
+      subtitle(b.item.ownCall ?? { id: "", speaker: "aic", forOwnFlight: true, segments: [] }),
+    );
+  });
+
+  it("gives each mixed setting its own personal best", () => {
+    const d = { ...DEFAULT_DIFFICULTY, mixed: mixedD(70) };
+    expect(setKey("mixed", d)).toBe("mixed:70:L3:flat:frozen");
+    expect(setKey("mixed", { ...d, mixed: mixedD(30) })).not.toBe(setKey("mixed", d));
   });
 });

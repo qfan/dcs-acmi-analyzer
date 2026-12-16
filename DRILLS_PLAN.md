@@ -471,6 +471,13 @@ Phase 0+1 is built: `drills.html` and `src/drills/`, with tests in `tests/drills
   - Designate on the radar or the SA page, then call the aspect; there is also an aspect-only mode.
   - Groups come at 12–55 nm and the radar starts on the 40 nm scale, so some items need the range
     bumped up.
+- **Mixed calls (Drills 1 + 2):**
+  - Each item is a bullseye call or a THREAT BRAA call, drawn at a player-set share (0–100% bullseye,
+    in steps of 10).
+  - Geometry follows the controller's rule: threat calls inside threat range, minus a 3 nm margin;
+    bullseye calls outside it.
+  - One neutral prompt ("find the called group"), so the player tells the call type from the call.
+  - Clicking empty space on a threat item counts as a miss.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
 - **Shared:**
   - All four time modes; difficulty switches for elevation coverage, azimuth limits, instant scan,

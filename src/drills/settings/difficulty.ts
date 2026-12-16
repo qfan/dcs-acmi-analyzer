@@ -11,9 +11,21 @@ import { settingsBlock } from "./store.ts";
 export type TimeMode = "frozen" | "freezeAfterCall" | "realtime" | "traffic";
 export const TIME_MODES: TimeMode[] = ["frozen", "freezeAfterCall", "realtime", "traffic"];
 
+/**
+ * Time to read the picture before the call:
+ * - random: the call comes unannounced, LEAD_IN_RANDOM_S after the new item appears.
+ * - ready: the call waits for the player's "Ready".
+ * - none: the call starts at once.
+ * The world holds still meanwhile, so the call still matches the picture; the radar keeps scanning.
+ */
+export type LeadIn = "random" | "ready" | "none";
+export const LEAD_INS: LeadIn[] = ["random", "ready", "none"];
+export const LEAD_IN_RANDOM_S: readonly [number, number] = [3, 8];
+
 /** Radar and display switches shared by the cockpit drills. */
 export interface CockpitDifficulty {
   timeMode: TimeMode;
+  leadIn: LeadIn;
   /** World speed in the moving modes. */
   timeScale: 0.5 | 1;
   /** Off: every contact within azimuth and range shows; no antenna elevation work. */
@@ -43,14 +55,27 @@ export interface BraaDifficulty extends CockpitDifficulty {
   mode: "braa" | "aspect";
 }
 
+/**
+ * Mixed calls: each item is either a bullseye call (group outside threat range) or a THREAT BRAA
+ * call (inside it), drawn at random. Telling which reference the call uses is part of the task.
+ */
+export interface MixedDifficulty extends CockpitDifficulty {
+  /** Chance (percent, 0–100 in steps of 10) that an item is a bullseye call; the rest are BRAA threats. */
+  bullseyePct: number;
+  /** SA page view for the whole set: 2 north-up, 3 the real SA page, 4 without the cursor readout. */
+  level: 2 | 3 | 4;
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
+  mixed: MixedDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
 const COCKPIT_DEFAULTS: CockpitDifficulty = {
   timeMode: "frozen",
+  leadIn: "random",
   timeScale: 1,
   elevationCoverage: false,
   azimuthLimits: true,
@@ -63,6 +88,7 @@ const COCKPIT_DEFAULTS: CockpitDifficulty = {
 export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   bullseye: { ...COCKPIT_DEFAULTS, level: 1, mode: "plot", askTrack: false, gradeAgainst: "call" },
   braa: { ...COCKPIT_DEFAULTS, mode: "braa" },
+  mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

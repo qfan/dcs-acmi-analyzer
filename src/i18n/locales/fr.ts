@@ -1444,6 +1444,10 @@ export const fr = {
       off: "Non",
       on: "Oui",
       timeMode: "Temps",
+      leadIn: "Préparation",
+      leadInHint:
+        "Temps pour lire la situation avant l'appel. Aléatoire : l'appel arrive sans prévenir 3 à 8 s après la nouvelle situation. Prêt : il attend que vous appuyiez sur Prêt (Entrée). Le monde reste figé pendant ce temps ; le radar continue de balayer.",
+      leadIns: { random: "Aléatoire 3–8 s", ready: "Bouton Prêt", none: "Aucune" },
       timeModeHint:
         "Figé : le monde s'arrête sur l'image du contrôleur. Figé après l'appel : il bouge pendant l'appel. Temps réel : il continue pendant votre réponse. Trafic : temps réel, plus des appels à d'autres patrouilles.",
       timeModes: {
@@ -1497,6 +1501,17 @@ export const fr = {
         braa: "Appel BRAA",
         aspect: "Aspect seul",
       },
+      mixed: {
+        title: "Appels mélangés",
+        desc: "Un mélange d'appels bullseye (groupes hors de la distance de menace) et d'appels THREAT en BRAA (en deçà). Rien n'annonce lequel arrive : écoutez l'appel, puis trouvez le groupe avec la bonne référence.",
+        ratio: "Mélange",
+        ratioValue: "{{bulls}} % bullseye · {{braa}} % BRAA",
+        ratioHint:
+          "Probabilité qu'un exercice soit un appel bullseye ; les autres sont des appels THREAT en BRAA.",
+        display: "Page SA",
+        levelHint:
+          "2 : nord en haut autour de l'avion. 3 : la vraie page SA, avec la lecture bullseye du curseur. 4 : sans cette lecture.",
+      },
       brevity: {
         title: "Brevity",
         desc: "Les mots brevity et leur sens, en insistant sur ceux que vous ratez.",
@@ -1527,11 +1542,17 @@ export const fr = {
       leftDdi: "DDI gauche",
       rightDdi: "DDI droit : radar",
       ampcd: "AMPCD : page SA",
+      standBy: "Nouvelle situation. Attendez l'appel…",
+      standByReady: "Nouvelle situation. Lisez-la, puis appuyez sur Prêt (Entrée) pour l'appel.",
+      ready: "Prêt",
       listening: "Écoute…",
       promptPlace: "Cliquez sur le groupe sur la page SA.",
       promptTrack: "Sa route ?",
       promptReverse: "Annoncez le bullseye du groupe entouré.",
       promptDesignate: "Trouvez le groupe au radar et désignez-le (clic sur le radar ou la page SA).",
+      promptFind: "Trouvez le groupe appelé : cliquez-le sur la page SA ou au radar.",
+      wasBullseye: "C'était un appel bullseye.",
+      wasThreat: "C'était un appel THREAT en BRAA.",
       promptAspect: "Son aspect ?",
       correct: "Juste · {{score}}",
       wrong: "Raté · {{score}}",

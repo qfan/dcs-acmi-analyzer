@@ -23,10 +23,11 @@ import { type DrillId, Menu } from "./Menu.tsx";
 function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   const pick = <T,>(v: T, ok: readonly T[], dflt: T): T => (ok.includes(v) ? v : dflt);
   const def = difficultyStore.defaults;
-  for (const k of ["bullseye", "braa"] as const) {
+  for (const k of ["bullseye", "braa", "mixed"] as const) {
     const c = d[k];
     c.timeMode = pick(c.timeMode, ["frozen", "freezeAfterCall", "realtime", "traffic"], "frozen");
     c.timeScale = pick(c.timeScale, [0.5, 1], 1);
+    c.leadIn = pick(c.leadIn, ["random", "ready", "none"], "random");
     c.distractors = pick(c.distractors, [0, 1, 2], 1);
     c.controllerDelayS = Math.max(0, Math.min(15, c.controllerDelayS));
   }
@@ -34,6 +35,8 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.bullseye.mode = pick(d.bullseye.mode, ["plot", "reverse"], "plot");
   d.bullseye.gradeAgainst = pick(d.bullseye.gradeAgainst, ["call", "now"], "call");
   d.braa.mode = pick(d.braa.mode, ["braa", "aspect"], "braa");
+  d.mixed.bullseyePct = Math.max(0, Math.min(100, Math.round(d.mixed.bullseyePct / 10) * 10));
+  d.mixed.level = pick(d.mixed.level, [2, 3, 4], def.mixed.level);
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;
@@ -117,7 +120,7 @@ export function DrillsApp() {
             onStart={setRunning}
           />
         )}
-        {(running === "bullseye" || running === "braa") && (
+        {(running === "bullseye" || running === "braa" || running === "mixed") && (
           <CockpitDrill key={running} kind={running} ctx={ctx} progress={progress} onExit={exit} />
         )}
         {running === "brevity" && <BrevityDrill ctx={ctx} progress={progress} onExit={exit} />}
