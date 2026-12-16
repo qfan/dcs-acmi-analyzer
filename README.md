@@ -27,6 +27,10 @@ It has four pages, with an app switcher at the top of each to move between them:
     about it (closest, heavy, highest). Either part can be turned off.
   - **Sort:** a melded group on the radar as lead or wingman; shoot your sort contract and make
     the right call, against an optional timer. An optional rules card comes before each item.
+  - **Labels:** 2–3 groups on the SA page; name the Type 3 label (azimuth, range, wall, ladder,
+    vic, champagne) and see the label call with its dimensions.
+  - **Timeline:** a range and a closure rate; say which timeline step is due (commit, tactical,
+    meld, employ, crank, defend) from your own SOP ranges, or how many seconds to a step.
   - **Brevity:** brevity words and their meanings, as flash cards.
 
   Every drill has difficulty settings, adapts to what you miss, and keeps personal bests. Callsigns,

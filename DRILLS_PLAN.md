@@ -451,9 +451,9 @@ profile, but with this split in place from the start.
 | 1 | Drill 1 (bullseye) and Drill 2 (BRAA to radar) with the full ladder, frozen through real time, and the difficulty switches; Drill 9 (brevity) as filler | 2–3 days |
 | 2 | Drill 5 (sort), all cases incl. strength 3 and disagreements (built) | 2 days |
 | 3 | Drill 3 (Type 2 picture) + targeting priority (built) | 2–3 days |
-| 4 | Drill 4 (Type 3 labels, then leading edge/waves) | 2–3 days |
+| 4 | Drill 4 (Type 3 labels, then leading edge/waves); recognise part built | 2–3 days |
 | 5 | Drill 6 (correlate/meld) and Drill 7 (make the call, chips first) | 2–3 days |
-| 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use | 1–2 days |
+| 6 | Drill 8 (timeline/decide), "daily five" mixer, adaptive weighting tuned on real use; timeline and closure cards built | 1–2 days |
 | Later | Clip-bank or cloud voice; opt-in voice answers; F-14 profile; shareable seeds and leaderboards over the existing relay | — |
 
 Phase 0+1 alone tackles the "I heard numbers and couldn't find it" problem; play it for a week before
@@ -462,7 +462,8 @@ building the rest.
 ### Status (2026-12-16)
 
 Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/drills.test.ts` and
-`tests/drills-picture-sort.test.ts`.
+`tests/drills-picture-sort.test.ts`. Parts of Drills 4 and 8 are built too, with tests in
+`tests/drills-labels.test.ts` and `tests/drills-timeline.test.ts`.
 
 - **Drill 1, Bullseye:**
   - Call → SA page, display levels 1–4, optional track follow-up, and reverse mode.
@@ -516,6 +517,26 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     label, so the two never read alike.
   - Not built yet: "locked NN thousand", late breakouts, the lead's DT2, datalink showing the other
     fighter's designation, elevation coverage making the "sees 1" case.
+- **Drill 4, Labels** (`gen/labels.ts`, `ui/LabelsDrill.tsx`), the *recognise* part:
+  - 2 or 3 groups on the SA page (level 2 north up, or 3 heading up), datalink tracks, radar silent.
+    Pick the label: azimuth or range; wall, ladder, vic or champagne. 10 pictures a set.
+  - `classifyLabel(points, threatAxis)` grades it. The threat axis runs from the picture's centre
+    to ownship, so one layout can be a vic from one side and a champagne from the other. Ownship
+    sits within 5 nm of the axis. Generated layouts keep clear margins (2 groups: depth and width
+    differ by more than 5 nm; wall/ladder ratio under 0.25; vic/champagne over 0.5), and a test
+    checks the classifier agrees with the generator over 300 seeds.
+  - The feedback gives the label call with its dimensions ("3 GROUPS VIC 10 DEEP, 12 WIDE").
+  - Not built yet: 4–6 groups (box, lead-trail), opening/closing and weighted, the *reconstruct*
+    part (hear a Type 3 call, place the groups), leading edge and waves.
+- **Drill 8, Timeline** (`gen/timeline.ts`, `ui/TimelineDrill.tsx`), quick cards and closure:
+  - Ladder cards: "group at 38 nm, hot: what is due now?" The answer is the nearest step already
+    reached (commit, tactical, meld, employ, crank, defend), taken from the player's SOP ranges,
+    so edited ranges change the answers. Defend always comes with a spike; crank sometimes does.
+  - Closure cards: "52 nm, 1,200 kt (20 nm/min): seconds to meld?" Whole seconds; wrong options
+    are the usual slips (time to merge, ×3 rule of thumb, rate doubled or halved).
+  - Ladder, closure or mixed (about 1 closure card in 4). 10 cards a set.
+  - Not built yet: the *decide* part (banzai / skate / abort, crank direction). It waits until the
+    rules for it are agreed.
 - **Drill 9, Brevity:** three tiers and two directions, with optional spoken terms.
 - **Shared:**
   - All four time modes; difficulty switches for elevation coverage, azimuth limits, instant scan,
