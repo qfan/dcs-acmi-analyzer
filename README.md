@@ -28,7 +28,8 @@ It has four pages, with an app switcher at the top of each to move between them:
   - **Sort:** a melded group on the radar as lead or wingman; shoot your sort contract and make
     the right call, against an optional timer. An optional rules card comes before each item.
   - **Labels:** 2–3 groups on the SA page; name the Type 3 label (azimuth, range, wall, ladder,
-    vic, champagne) and see the label call with its dimensions.
+    vic, champagne) and see the label call with its dimensions. In build mode it runs the other way:
+    you get the label call ("3 GROUPS VIC 12 DEEP, 14 WIDE") and place the groups yourself.
   - **Correlate:** hear a BRAA call while your radar and SA page show several groups; click the
     group it describes, or answer CLEAN when nothing on your scope is within the SOP's correlation
     tolerance. A near-miss decoy sits just outside it. With Meld on, you then set the antenna,

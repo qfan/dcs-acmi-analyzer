@@ -96,11 +96,13 @@ export interface SortDifficulty {
   briefing: boolean;
 }
 
-/** Drill 4, Labels: name the shape of a 2–3 group picture shown on the SA page. */
+/** Drill 4, Labels: name the shape of a 2–3 group picture shown on the SA page, or build it from the call. */
 export interface LabelsDifficulty {
   groups: "2" | "3" | "mixed";
   /** SA page view: 2 north-up, 3 the real heading-up SA page. */
   level: 2 | 3;
+  /** Recognise: name the label. Build: place the groups the label call describes. Mixed: either. */
+  mode: "recognise" | "build" | "mixed";
 }
 
 /** Drill 6, Correlate: does a radar contact match the controller's BRAA call, or are you clean? */
@@ -147,7 +149,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
   sort: { role: "random", cases: "all", timerS: 8, briefing: true },
-  labels: { groups: "mixed", level: 3 },
+  labels: { groups: "mixed", level: 3, mode: "recognise" },
   correlate: { readouts: true, meld: false },
   timeline: { cards: "mixed" },
   brevity: { tier: 1, direction: "mixed", speak: false },

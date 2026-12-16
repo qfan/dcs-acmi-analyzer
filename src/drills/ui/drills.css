@@ -824,3 +824,17 @@ kbd {
   opacity: 0.4;
   margin: 10px 0;
 }
+
+/* Labels, build mode: the label call to build from, and the dimension checks. */
+.dr-label-call {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.dr-build-dims {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}

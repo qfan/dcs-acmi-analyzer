@@ -1540,7 +1540,11 @@ export const fr = {
       },
       labels: {
         title: "Labels",
-        desc: "Une picture de 2 à 3 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic ou champagne. Puis voyez l'appel du label avec ses dimensions.",
+        desc: "Une picture de 2 à 3 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic ou champagne. Ou construisez-la : l'appel du label s'affiche et vous placez vous-même les groupes.",
+        mode: "Mode",
+        modeHint:
+          "Reconnaître : donnez le label de la picture sur la page SA. Construire : l'appel du label s'affiche et vous placez les groupes, notés sur le label qu'ils donnent vus depuis vous et sur la profondeur ou la largeur. Mixte : un peu des deux.",
+        modes: { recognise: "Reconnaître", build: "Construire", mixed: "Mixte" },
         levelHint:
           "2 : nord en haut, centré sur l'avion. 3 : la vraie page SA, cap en haut. Dans les deux cas, l'axe de menace va de la picture vers vous.",
       },
@@ -1790,6 +1794,20 @@ export const fr = {
     },
     labels: {
       prompt: "Quel label correspond à cette picture, vue depuis votre position ?",
+      buildPrompt:
+        "Construisez cette picture : placez chaque groupe sur la page SA, devant vous, comme l'appel le décrit.",
+      buildPlace: "Cliquez pour placer le groupe {{k}} sur {{n}}. Retour arrière retire le dernier.",
+      buildReady: "Tous les groupes sont placés. Vérifiez, ou appuyez sur Entrée.",
+      buildReads: "La vôtre se lit : {{call}}",
+      buildCount: "Placez tous les groupes avant de vérifier.",
+      buildDim: {
+        deep: "Profondeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
+        wide: "Largeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
+      },
+      buildShown: "Les pistes montrent maintenant la picture d'où vient l'appel.",
+      buildCanvas: "Page SA : cliquez pour placer un groupe",
+      undo: "Annuler",
+      check: "Vérifier",
       why: {
         azimuth2:
           "AZIMUTH : deux groupes côte à côte, en travers de l'axe de menace. Le chiffre est l'écart entre eux.",

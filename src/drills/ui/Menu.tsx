@@ -435,6 +435,16 @@ export function Menu({
             value={lb.level}
             onChange={(v) => setLb({ level: v })}
           />
+          <Seg
+            label={t("drills.menu.labels.mode")}
+            hint={t("drills.menu.labels.modeHint")}
+            options={(["recognise", "build", "mixed"] as const).map((v) => ({
+              v,
+              label: t(`drills.menu.labels.modes.${v}`),
+            }))}
+            value={lb.mode}
+            onChange={(v) => setLb({ mode: v })}
+          />
           <p className="dr-best-line">{best(labelsSetKey(lb))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("labels")}>
             {t("drills.menu.start")}

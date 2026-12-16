@@ -526,8 +526,18 @@ Phases 0–3 are built: `drills.html` and `src/drills/`, with tests in `tests/dr
     differ by more than 5 nm; wall/ladder ratio under 0.25; vic/champagne over 0.5), and a test
     checks the classifier agrees with the generator over 300 seeds.
   - The feedback gives the label call with its dimensions ("3 GROUPS VIC 10 DEEP, 12 WIDE").
-  - Not built yet: 4–6 groups (box, lead-trail), opening/closing and weighted, the *reconstruct*
-    part (hear a Type 3 call, place the groups), leading edge and waves.
+  - *Build* mode (menu: Recognise / Build / Mixed), a first step toward *reconstruct*: the label
+    call is shown as text with no tracks, and the player clicks each group onto the SA page
+    (Backspace or Undo takes one back, Enter or Check grades). `gradeBuild` reads the placed
+    groups with `classifyLabel`, the threat axis running from their centre to ownship: the right
+    label is 60 points, and the dimensions the call gives (`labelDimsUsed`: wide for azimuth and
+    wall, deep for range and ladder, both for vic and champagne) share the other 40, each passing
+    within 3 nm or a quarter of the called value. Then the tracks of the picture the call came from
+    show. Mixed sets build about half their items (`isBuildItem`). Build and recognise share the
+    Leitner boxes per label, and the recognise set key is unchanged.
+  - Not built yet: 4–6 groups (box, lead-trail), opening/closing and weighted, the full
+    *reconstruct* part (hear a whole Type 3 call with the anchor group's bullseye and place the
+    groups where they are), leading edge and waves.
 - **Drill 6, Correlate** (`gen/correlate.ts`, `ui/CorrelateDrill.tsx`), the *correlate* part:
   - A BRAA call (THREAT when inside threat range) plays while the radar and SA page show 1–4
     groups in front. Click the group the call describes, or press CLEAN. 10 items a set.

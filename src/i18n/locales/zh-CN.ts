@@ -1497,7 +1497,11 @@ export const zhCN = {
       },
       labels: {
         title: "编组队形标签",
-        desc: "SA 页上显示一个 2–3 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic 或 champagne。答完后可看到带尺寸的标签呼叫。",
+        desc: "SA 页上显示一个 2–3 个编组的 picture。像 Type 3 picture 那样说出它的标签：azimuth 或 range；wall、ladder、vic 或 champagne。也可以反过来：给出标签呼叫，由你自己摆放各编组。",
+        mode: "模式",
+        modeHint:
+          "识别：说出 SA 页上 picture 的标签。构建：给出标签呼叫，由你摆放各编组，按从你的位置看出的标签以及纵深或宽度评分。混合：两种都有。",
+        modes: { recognise: "识别", build: "构建", mixed: "混合" },
         levelHint:
           "2 以本机为中心，北朝上。3 是真实的 SA 页，航向朝上。两种方式下，威胁轴都从 picture 指向你。",
       },
@@ -1733,6 +1737,19 @@ export const zhCN = {
     },
     labels: {
       prompt: "从你的位置看，这个 picture 是哪种标签？",
+      buildPrompt: "构建这个 picture：按呼叫的描述，在 SA 页上你的前方摆放每个编组。",
+      buildPlace: "点击摆放第 {{k}} 个编组（共 {{n}} 个）。退格键撤回上一个。",
+      buildReady: "所有编组已摆放。点击检查，或按回车。",
+      buildReads: "你摆的读作：{{call}}",
+      buildCount: "请先摆放所有编组再检查。",
+      buildDim: {
+        deep: "纵深：你的 {{yours}} nm，呼叫 {{call}} nm。",
+        wide: "宽度：你的 {{yours}} nm，呼叫 {{call}} nm。",
+      },
+      buildShown: "现在显示的航迹就是这条呼叫所描述的 picture。",
+      buildCanvas: "SA 页：点击摆放一个编组",
+      undo: "撤回",
+      check: "检查",
       why: {
         azimuth2: "AZIMUTH：两个编组沿威胁轴横向并列。数字是两者的间距。",
         range2: "RANGE：两个编组沿威胁轴前后排列。数字是两者的间距。",

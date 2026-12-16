@@ -6,6 +6,7 @@
  * check that it agrees with the shape the generator meant to build.
  */
 import { NM } from "../../game/sim/atmosphere.ts";
+import { makeRng } from "../../game/sim/rng.ts";
 import type { LabelsDifficulty } from "../settings/difficulty.ts";
 import type { Names } from "../settings/names.ts";
 import type { SopProfile } from "../settings/sop.ts";
@@ -134,4 +135,71 @@ export function makeLabelItem(
     options: FORMATIONS.filter((f) => (n === 2 ? f.endsWith("2") : !f.endsWith("2"))),
     subCase: FORMATIONS.indexOf(label),
   };
+}
+
+/** Labels drill modes: name the shape (recognise), place the groups from the call (build), or both. */
+export const LABELS_MODES = ["recognise", "build", "mixed"] as const;
+export type LabelsMode = (typeof LABELS_MODES)[number];
+
+/** Whether this item asks the player to build the picture. Mixed sets split about half and half. */
+export function isBuildItem(seed: number, mode: LabelsMode): boolean {
+  if (mode !== "mixed") return mode === "build";
+  // Not seed itself: the first draw for a seed is the same in every generator, so it would follow
+  // the picture's shape.
+  return makeRng(seed + 2)() < 0.5;
+}
+
+/** Which dimensions a label's call gives, and so which are graded in build mode. */
+export function labelDimsUsed(f: Formation): { deep: boolean; wide: boolean } {
+  switch (f) {
+    case "azimuth2":
+    case "wall":
+      return { deep: false, wide: true };
+    case "range2":
+    case "ladder":
+      return { deep: true, wide: false };
+    case "vic":
+    case "champagne":
+      return { deep: true, wide: true };
+  }
+}
+
+/** A dimension passes within 3 nm or a quarter of the called value, whichever is larger. */
+export const dimOk = (yours: number, called: number) =>
+  Math.abs(yours - called) <= Math.max(3, 0.25 * called);
+
+export interface BuildGrade {
+  /** The label the placed groups read as, from ownship (null with the wrong number of groups). */
+  label: Formation | null;
+  dims: LabelDims;
+  labelOk: boolean;
+  /** Null when the call gives no such dimension. */
+  deepOk: boolean | null;
+  wideOk: boolean | null;
+  score: number;
+  correct: boolean;
+}
+
+/**
+ * Grades a picture the player placed from the label call. The threat axis runs from the placed
+ * groups' centre to ownship, as it does when the label is read. The label is 60 points; the
+ * dimensions the call gives share the other 40, and only count when the label is right.
+ */
+export function gradeBuild(item: LabelItem, points: { x: number; y: number }[]): BuildGrade {
+  const own = item.picture.world.own.jet.pos;
+  const centre = {
+    x: points.reduce((s, p) => s + p.x, 0) / Math.max(1, points.length),
+    y: points.reduce((s, p) => s + p.y, 0) / Math.max(1, points.length),
+  };
+  const axis = polarOf(centre, own).bearingDeg;
+  const label = points.length === item.picture.groups.length ? classifyLabel(points, axis) : null;
+  const dims = labelDims(points.length ? points : [own], axis);
+  const used = labelDimsUsed(item.label);
+  const labelOk = label === item.label;
+  const deepOk = used.deep ? dimOk(dims.deepNm, Math.round(item.dims.deepNm)) : null;
+  const wideOk = used.wide ? dimOk(dims.wideNm, Math.round(item.dims.wideNm)) : null;
+  const checks = [deepOk, wideOk].filter((x): x is boolean => x !== null);
+  const dimScore = labelOk ? (40 * checks.filter(Boolean).length) / checks.length : 0;
+  const score = Math.round((labelOk ? 60 : 0) + dimScore);
+  return { label, dims, labelOk, deepOk, wideOk, score, correct: labelOk && checks.every(Boolean) };
 }

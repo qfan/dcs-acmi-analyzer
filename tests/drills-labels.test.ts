@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { classifyLabel, LABEL_WORDS, labelCall, labelDims, makeLabelItem } from "../src/drills/gen/labels.ts";
+import {
+  classifyLabel,
+  dimOk,
+  gradeBuild,
+  isBuildItem,
+  LABEL_WORDS,
+  labelCall,
+  labelDims,
+  makeLabelItem,
+} from "../src/drills/gen/labels.ts";
 import { FORMATIONS } from "../src/drills/gen/picture.ts";
 import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
+import { labelsSetKey } from "../src/drills/ui/LabelsDrill.tsx";
 import { fromPolar } from "../src/drills/world/geo.ts";
 import { FT, NM } from "../src/game/sim/atmosphere.ts";
 
@@ -121,7 +131,12 @@ describe("drills: labels", () => {
   it("agrees with the shape the generator built, seen from ownship", () => {
     const seen = new Set<string>();
     for (const seed of SEEDS) {
-      const it = makeLabelItem(seed, { groups: "mixed", level: 3 }, DEFAULT_NAMES, DEFAULT_SOP);
+      const it = makeLabelItem(
+        seed,
+        { groups: "mixed", level: 3, mode: "recognise" },
+        DEFAULT_NAMES,
+        DEFAULT_SOP,
+      );
       expect(it.label).toBe(it.picture.formation);
       expect(it.subCase).toBe(FORMATIONS.indexOf(it.label));
       expect(it.options).toContain(it.label);
@@ -133,7 +148,12 @@ describe("drills: labels", () => {
 
   it("keeps clear margins, so no picture sits on a boundary between two labels", () => {
     for (const seed of SEEDS) {
-      const it = makeLabelItem(seed, { groups: "mixed", level: 3 }, DEFAULT_NAMES, DEFAULT_SOP);
+      const it = makeLabelItem(
+        seed,
+        { groups: "mixed", level: 3, mode: "recognise" },
+        DEFAULT_NAMES,
+        DEFAULT_SOP,
+      );
       const { deepNm, wideNm } = it.dims;
       if (it.picture.groups.length === 2) {
         expect(Math.abs(deepNm - wideNm)).toBeGreaterThan(5);
@@ -148,7 +168,12 @@ describe("drills: labels", () => {
 
   it("keeps the generated groups level enough to group, and spaced apart", () => {
     for (const seed of SEEDS.slice(0, 40)) {
-      const it = makeLabelItem(seed, { groups: "3", level: 2 }, DEFAULT_NAMES, DEFAULT_SOP);
+      const it = makeLabelItem(
+        seed,
+        { groups: "3", level: 2, mode: "recognise" },
+        DEFAULT_NAMES,
+        DEFAULT_SOP,
+      );
       expect(it.picture.groups).toHaveLength(3);
       for (const g of it.picture.groups) expect(g.pos.z / FT).toBeGreaterThan(5000);
       const [a, b] = it.picture.groups;
@@ -160,5 +185,125 @@ describe("drills: labels", () => {
 
   it("has a spoken word for every label", () => {
     for (const f of FORMATIONS) expect(LABEL_WORDS[f]).toMatch(/^[A-Z]+$/);
+  });
+});
+
+describe("drills: labels, build mode", () => {
+  const D = { groups: "mixed", level: 3, mode: "build" } as const;
+  const item = (seed: number) => makeLabelItem(seed, D, DEFAULT_NAMES, DEFAULT_SOP);
+  /** Ownship-relative frame: points in nm along (toward ownship) and across the item's threat axis. */
+  const around = (it: ReturnType<typeof item>, pts: [number, number][]) => {
+    const own = it.picture.world.own.jet.pos;
+    const centre = fromPolar(own, it.threatAxisDeg + 180, 50);
+    return pts.map(([along, across]) =>
+      fromPolar(fromPolar(centre, it.threatAxisDeg, along), it.threatAxisDeg + 90, across),
+    );
+  };
+
+  it("gives full marks for the picture the call came from", () => {
+    for (const seed of SEEDS.slice(0, 80)) {
+      const it = item(seed);
+      const g = gradeBuild(
+        it,
+        it.picture.groups.map((x) => x.pos),
+      );
+      expect(g.label).toBe(it.label);
+      expect(g.correct).toBe(true);
+      expect(g.score).toBe(100);
+    }
+  });
+
+  it("marks the label and each called dimension", () => {
+    let azimuth = 0;
+    let vic = 0;
+    for (const seed of SEEDS) {
+      const it = item(seed);
+      if (it.label === "azimuth2") {
+        azimuth++;
+        const wide = Math.round(it.dims.wideNm);
+        // Right label and width.
+        expect(
+          gradeBuild(
+            it,
+            around(it, [
+              [0, -wide / 2],
+              [0, wide / 2],
+            ]),
+          ).score,
+        ).toBe(100);
+        // Right label, width 10 nm out: label points only.
+        const off = gradeBuild(
+          it,
+          around(it, [
+            [0, -(wide + 10) / 2],
+            [0, (wide + 10) / 2],
+          ]),
+        );
+        expect(off.labelOk).toBe(true);
+        expect(off.wideOk).toBe(false);
+        expect(off.deepOk).toBeNull();
+        expect(off.score).toBe(60);
+        expect(off.correct).toBe(false);
+        // Drawn in range instead: no points.
+        const wrong = gradeBuild(
+          it,
+          around(it, [
+            [wide / 2, 0],
+            [-wide / 2, 0],
+          ]),
+        );
+        expect(wrong.label).toBe("range2");
+        expect(wrong.score).toBe(0);
+      }
+      if (it.label === "vic") {
+        vic++;
+        const deep = Math.round(it.dims.deepNm);
+        const wide = Math.round(it.dims.wideNm);
+        const g = gradeBuild(
+          it,
+          around(it, [
+            [deep / 2, 0],
+            [-deep / 2, -wide / 2],
+            [-deep / 2, wide / 2],
+          ]),
+        );
+        expect(g.score).toBe(100);
+        // Width right, depth far out: half the dimension points.
+        const half = gradeBuild(
+          it,
+          around(it, [
+            [(deep + 12) / 2, 0],
+            [-(deep + 12) / 2, -wide / 2],
+            [-(deep + 12) / 2, wide / 2],
+          ]),
+        );
+        expect(half.labelOk).toBe(true);
+        expect(half.score).toBe(80);
+      }
+    }
+    expect(azimuth).toBeGreaterThan(5);
+    expect(vic).toBeGreaterThan(5);
+  });
+
+  it("gives nothing until every group is placed", () => {
+    const it = item(SEEDS[0] ?? 1);
+    const g = gradeBuild(
+      it,
+      it.picture.groups.slice(1).map((x) => x.pos),
+    );
+    expect(g.label).toBeNull();
+    expect(g.score).toBe(0);
+  });
+
+  it("splits mixed sets about half and half, and keeps the recognise key", () => {
+    const builds = SEEDS.filter((s) => isBuildItem(s, "mixed")).length / SEEDS.length;
+    expect(builds).toBeGreaterThan(0.35);
+    expect(builds).toBeLessThan(0.65);
+    expect(SEEDS.every((s) => isBuildItem(s, "build") && !isBuildItem(s, "recognise"))).toBe(true);
+    expect(labelsSetKey({ groups: "mixed", level: 3, mode: "recognise" })).toBe("labels:mixed:L3");
+    expect(labelsSetKey({ groups: "2", level: 2, mode: "build" })).toBe("labels:2:L2:build");
+    expect(dimOk(15, 12)).toBe(true);
+    expect(dimOk(16, 12)).toBe(false);
+    expect(dimOk(30, 24)).toBe(true);
   });
 });

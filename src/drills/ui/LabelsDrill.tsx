@@ -1,9 +1,11 @@
 /**
- * Drill 4, Labels (recognise): a picture of 2–3 groups shows on the SA page as datalink tracks.
+ * Drill 4, Labels. Recognise: a picture of 2–3 groups shows on the SA page as datalink tracks.
  * Name its label as a Type 3 picture would: AZIMUTH or RANGE for two groups; WALL, LADDER, VIC or
  * CHAMPAGNE for three. No call is played: the skill is reading the shape against the threat axis.
  * After each answer the label is shown the way a Type 3 picture opens ("3 GROUPS VIC 12 DEEP,
- * 14 WIDE").
+ * 14 WIDE"). Build: the label call is shown with no tracks, and the player places each group on
+ * the SA page; the placed picture is graded by the label it reads as from ownship and by the
+ * dimensions the call gives.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +13,15 @@ import { Ddi } from "../cockpit/Ddi.tsx";
 import { drawRadarAttack } from "../cockpit/hornet/radarAttack.ts";
 import { drawSaPage, SA_SCALES_NM, type SaViewOpts, saCamera, saToWorld } from "../cockpit/hornet/saPage.ts";
 import { displayTracks } from "../cockpit/tracks.ts";
-import { LABEL_WORDS, type LabelItem, labelCall, makeLabelItem } from "../gen/labels.ts";
+import {
+  type BuildGrade,
+  gradeBuild,
+  isBuildItem,
+  LABEL_WORDS,
+  type LabelItem,
+  labelCall,
+  makeLabelItem,
+} from "../gen/labels.ts";
 import { FORMATIONS, type Formation } from "../gen/picture.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
@@ -26,7 +36,8 @@ export const LABELS_PER_SET = 10;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
 
 export function labelsSetKey(d: LabelsDifficulty): string {
-  return `labels:${d.groups}:L${d.level}`;
+  // Recognise keeps the key it had before the build mode, so its bests carry over.
+  return `labels:${d.groups}:L${d.level}${d.mode === "recognise" ? "" : `:${d.mode}`}`;
 }
 
 const saView = (d: LabelsDifficulty, scaleNm: number): SaViewOpts => ({
@@ -40,6 +51,10 @@ const saView = (d: LabelsDifficulty, scaleNm: number): SaViewOpts => ({
 interface Run {
   index: number;
   item: LabelItem;
+  /** Build mode: place the groups from the label call. */
+  build: boolean;
+  /** Groups placed so far (build mode, world m). */
+  marks: { x: number; y: number }[];
   radar: RadarState;
   saCursor: { x: number; y: number } | null;
   saScale: number;
@@ -62,14 +77,16 @@ export function LabelsDrill({
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
   const [picked, setPicked] = useState<Formation | null>(null);
+  const [built, setBuilt] = useState<BuildGrade | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
   const [summary, setSummary] = useState<{ s: SetSummary; best: boolean } | null>(null);
   const [, setTick] = useState(0);
 
   const startItem = useCallback(
     (index: number) => {
+      const seed = baseSeed + index * 7919;
       const item = makeLabelItem(
-        baseSeed + index * 7919,
+        seed,
         d,
         dc.names,
         dc.sop,
@@ -78,12 +95,15 @@ export function LabelsDrill({
       runRef.current = {
         index,
         item,
+        build: isBuildItem(seed, d.mode),
+        marks: [],
         radar: makeRadar(),
         saCursor: null,
         saScale: runRef.current?.saScale ?? 80,
         shownAt: performance.now(),
       };
       setPicked(null);
+      setBuilt(null);
       setTick((x) => x + 1);
     },
     [baseSeed, d, dc, progress],
@@ -110,6 +130,30 @@ export function LabelsDrill({
     [picked, progress],
   );
 
+  const check = useCallback(() => {
+    const run = runRef.current;
+    if (!run?.build || built || run.marks.length !== run.item.picture.groups.length) return;
+    const g = gradeBuild(run.item, run.marks);
+    const r: ItemResult = {
+      score: g.score,
+      timeS: (performance.now() - run.shownAt) / 1000,
+      subCase: run.item.subCase,
+      correct: g.correct,
+    };
+    recordItem(progress, "labels", r);
+    setResults((rs) => [...rs, r]);
+    setBuilt(g);
+  }, [built, progress]);
+
+  const undo = useCallback(() => {
+    const run = runRef.current;
+    if (!run?.build || built) return;
+    run.marks.pop();
+    setTick((x) => x + 1);
+  }, [built]);
+
+  const answered = picked !== null || built !== null;
+
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
@@ -131,7 +175,9 @@ export function LabelsDrill({
       const run = runRef.current;
       if (!run) return;
       const world = run.item.picture.world;
-      const tracks = displayTracks(world, run.radar, true);
+      // Build mode hides the picture until it is graded.
+      const hidden = run.build && !answered;
+      const tracks = hidden ? [] : displayTracks(world, run.radar, true);
       if (saRef.current) {
         const [c, w, h] = fitCanvas(saRef.current);
         if (c)
@@ -144,7 +190,12 @@ export function LabelsDrill({
             view: saView(d, run.saScale),
             cursor: run.saCursor,
             tdc: true,
-            highlightIds: picked ? run.item.picture.groups.flatMap((g) => groupMembers(world, g.gid)) : [],
+            highlightIds: answered ? run.item.picture.groups.flatMap((g) => groupMembers(world, g.gid)) : [],
+            markers: run.marks.map((m, i) => ({
+              pos: { ...m, z: 0 },
+              kind: "answer" as const,
+              label: String(i + 1),
+            })),
           });
       }
       if (radRef.current) {
@@ -164,7 +215,7 @@ export function LabelsDrill({
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [d, picked]);
+  }, [d, answered]);
 
   const onSaMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const run = runRef.current;
@@ -172,6 +223,15 @@ export function LabelsDrill({
     const r = e.currentTarget.getBoundingClientRect();
     const cam = saCamera(r.width, r.height, run.item.picture.world, saView(d, run.saScale));
     run.saCursor = saToWorld(cam, e.clientX - r.left, e.clientY - r.top);
+  };
+  const onSaClick = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const run = runRef.current;
+    if (!run?.build || built || run.marks.length >= run.item.picture.groups.length) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const cam = saCamera(r.width, r.height, run.item.picture.world, saView(d, run.saScale));
+    const p = saToWorld(cam, e.clientX - r.left, e.clientY - r.top);
+    run.marks.push({ x: p.x, y: p.y });
+    setTick((x) => x + 1);
   };
   const saStep = (dir: 1 | -1) => {
     const run = runRef.current;
@@ -185,9 +245,19 @@ export function LabelsDrill({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return onExit();
       if (summary) return;
-      if (picked && (e.key === "Enter" || e.key === " ")) {
+      if (answered && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         return next();
+      }
+      if (runRef.current?.build) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          check();
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          undo();
+        }
+        return;
       }
       const n = Number.parseInt(e.key, 10);
       const o = runRef.current?.item.options[n - 1];
@@ -195,7 +265,7 @@ export function LabelsDrill({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [picked, choose, next, onExit, summary]);
+  }, [picked, answered, choose, check, undo, next, onExit, summary]);
 
   if (summary)
     return (
@@ -231,6 +301,8 @@ export function LabelsDrill({
 
   const run = runRef.current;
   const item = run?.item;
+  const nGroups = item?.picture.groups.length ?? 0;
+  const placed = run?.marks.length ?? 0;
 
   return (
     <div className="dr-cockpit">
@@ -240,7 +312,22 @@ export function LabelsDrill({
             <span>{t("drills.menu.labels.title")}</span>
             <SetCounter index={run?.index ?? 0} of={LABELS_PER_SET} scores={results.map((r) => r.score)} />
           </div>
-          <p className="dr-prompt">{t("drills.labels.prompt")}</p>
+          {run?.build && item ? (
+            <>
+              <p className="dr-prompt">{t("drills.labels.buildPrompt")}</p>
+              <p className="dr-label-call">{labelCall(item.label, item.dims)}</p>
+              {!built && (
+                <p>
+                  {placed < nGroups
+                    ? t("drills.labels.buildPlace", { k: placed + 1, n: nGroups })
+                    : t("drills.labels.buildReady")}
+                </p>
+              )}
+              {built && <BuildFeedback item={item} g={built} />}
+            </>
+          ) : (
+            <p className="dr-prompt">{t("drills.labels.prompt")}</p>
+          )}
           {picked && item && (
             <div className="dr-feedback">
               <p>
@@ -255,32 +342,43 @@ export function LabelsDrill({
             </div>
           )}
           <div className="dr-options">
-            {item?.options.map((o, i) => {
-              // Marked by symbol, words and border style as well as colour, so it reads without colour.
-              const isAnswer = !!picked && o === item.label;
-              const isPick = !!picked && o === picked;
-              const cls = isAnswer ? "right" : isPick ? "wrong" : picked ? "other" : "";
-              return (
-                <button type="button" key={o} className={cls} onClick={() => choose(o)} disabled={!!picked}>
-                  <span className="dr-mark" aria-hidden="true">
-                    {isAnswer ? "✓" : isPick ? "✗" : ""}
-                  </span>
-                  <kbd>{i + 1}</kbd> <span className="dr-option-text">{LABEL_WORDS[o]}</span>
-                  {(isAnswer || isPick) && (
-                    <span className="dr-tag">
-                      {isAnswer && isPick
-                        ? t("drills.brevity.tagYoursRight")
-                        : isAnswer
-                          ? t("drills.brevity.tagAnswer")
-                          : t("drills.brevity.tagYours")}
+            {!run?.build &&
+              item?.options.map((o, i) => {
+                // Marked by symbol, words and border style as well as colour, so it reads without colour.
+                const isAnswer = !!picked && o === item.label;
+                const isPick = !!picked && o === picked;
+                const cls = isAnswer ? "right" : isPick ? "wrong" : picked ? "other" : "";
+                return (
+                  <button type="button" key={o} className={cls} onClick={() => choose(o)} disabled={!!picked}>
+                    <span className="dr-mark" aria-hidden="true">
+                      {isAnswer ? "✓" : isPick ? "✗" : ""}
                     </span>
-                  )}
-                </button>
-              );
-            })}
+                    <kbd>{i + 1}</kbd> <span className="dr-option-text">{LABEL_WORDS[o]}</span>
+                    {(isAnswer || isPick) && (
+                      <span className="dr-tag">
+                        {isAnswer && isPick
+                          ? t("drills.brevity.tagYoursRight")
+                          : isAnswer
+                            ? t("drills.brevity.tagAnswer")
+                            : t("drills.brevity.tagYours")}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
           </div>
           <div className="dr-panel-foot">
-            {picked && (
+            {run?.build && !built && (
+              <>
+                <button type="button" onClick={undo} disabled={placed === 0}>
+                  {t("drills.labels.undo")}
+                </button>
+                <button type="button" className="dr-primary" onClick={check} disabled={placed !== nGroups}>
+                  {t("drills.labels.check")}
+                </button>
+              </>
+            )}
+            {answered && (
               <button type="button" className="dr-primary" onClick={next}>
                 {run && run.index + 1 >= LABELS_PER_SET
                   ? t("drills.cockpit.finish")
@@ -304,8 +402,49 @@ export function LabelsDrill({
           { label: "▼", title: t("drills.cockpit.osbScaleDown"), onClick: () => saStep(-1) },
         ]}
       >
-        <canvas ref={saRef} className="dr-canvas" onPointerMove={onSaMove} />
+        <canvas
+          ref={saRef}
+          className="dr-canvas"
+          onPointerMove={onSaMove}
+          onPointerDown={onSaClick}
+          aria-label={run?.build && !built ? t("drills.labels.buildCanvas") : undefined}
+        />
       </Ddi>
+    </div>
+  );
+}
+
+/** What the placed picture reads as, next to what the call asked for. */
+function BuildFeedback({ item, g }: { item: LabelItem; g: BuildGrade }) {
+  const { t } = useTranslation();
+  const dimLine = (dim: "deep" | "wide", ok: boolean | null, yours: number, called: number) =>
+    ok === null ? null : (
+      <li key={dim}>
+        <span aria-hidden="true">{ok ? "✓ " : "✗ "}</span>
+        {t(`drills.labels.buildDim.${dim}`, { yours: Math.round(yours), call: Math.round(called) })}
+      </li>
+    );
+  return (
+    <div className="dr-feedback">
+      <p>
+        {g.correct
+          ? t("drills.cockpit.correct", { score: g.score })
+          : t("drills.cockpit.wrong", { score: g.score })}
+      </p>
+      <p>
+        {g.label
+          ? t("drills.labels.buildReads", { call: labelCall(g.label, g.dims) })
+          : t("drills.labels.buildCount")}
+      </p>
+      {g.labelOk ? (
+        <ul className="dr-build-dims">
+          {dimLine("deep", g.deepOk, g.dims.deepNm, item.dims.deepNm)}
+          {dimLine("wide", g.wideOk, g.dims.wideNm, item.dims.wideNm)}
+        </ul>
+      ) : (
+        <p>{t(`drills.labels.why.${item.label}`)}</p>
+      )}
+      <p>{t("drills.labels.buildShown")}</p>
     </div>
   );
 }

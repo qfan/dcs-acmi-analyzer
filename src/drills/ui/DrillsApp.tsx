@@ -57,6 +57,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.sort.briefing = d.sort.briefing !== false;
   d.labels.groups = pick(d.labels.groups, ["2", "3", "mixed"], "mixed");
   d.labels.level = pick(d.labels.level, [2, 3], def.labels.level);
+  d.labels.mode = pick(d.labels.mode, ["recognise", "build", "mixed"], def.labels.mode);
   d.correlate.readouts = d.correlate.readouts !== false;
   d.correlate.meld = d.correlate.meld === true;
   d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "crank", "mixed"], "mixed");

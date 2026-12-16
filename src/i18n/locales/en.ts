@@ -1532,7 +1532,11 @@ export const en = {
       },
       labels: {
         title: "Labels",
-        desc: "A picture of 2–3 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic or champagne. Then see the label call with its dimensions.",
+        desc: "A picture of 2–3 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic or champagne. Or build it: the label call is shown, and you place the groups yourself.",
+        mode: "Mode",
+        modeHint:
+          "Recognise: name the label of the picture on the SA page. Build: the label call is shown and you place the groups, graded on the label they read as from you and on the depth or width. Mixed: some of each.",
+        modes: { recognise: "Recognise", build: "Build", mixed: "Mixed" },
         levelHint:
           "2 is north-up around ownship. 3 is the real SA page, heading up. Either way, the threat axis runs from the picture to you.",
       },
@@ -1777,6 +1781,20 @@ export const en = {
     },
     labels: {
       prompt: "Which label fits this picture, seen from you?",
+      buildPrompt:
+        "Build this picture: place each group on the SA page, ahead of you, as the call describes it.",
+      buildPlace: "Click to place group {{k}} of {{n}}. Backspace takes the last one back.",
+      buildReady: "All groups placed. Check, or press Enter.",
+      buildReads: "Yours reads as: {{call}}",
+      buildCount: "Place every group before checking.",
+      buildDim: {
+        deep: "Deep: yours {{yours}} nm, the call {{call}} nm.",
+        wide: "Wide: yours {{yours}} nm, the call {{call}} nm.",
+      },
+      buildShown: "The tracks now show the picture the call came from.",
+      buildCanvas: "SA page: click to place a group",
+      undo: "Undo",
+      check: "Check",
       why: {
         azimuth2:
           "AZIMUTH: two groups side by side across the threat axis. The number is how far apart they are.",
