@@ -1568,6 +1568,10 @@ export const zhCN = {
         },
         speak: "朗读该词",
       },
+      groups: {
+        hearing: "听懂管制员",
+        section: "雷达、编队与时间线",
+      },
       coming: {
         calls: "发出呼叫",
       },

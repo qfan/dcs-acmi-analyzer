@@ -235,9 +235,10 @@ export function Menu({
     <div className="dr-menu">
       <p className="dr-intro">{t("drills.menu.intro")}</p>
       <WeakSpots progress={progress} onPractise={onPractise} onSession={onSession} />
+      <h2 className="dr-group-title">{t("drills.menu.groups.hearing")}</h2>
       <div className="dr-cards">
         <section className="dr-card">
-          <h2>{t("drills.menu.bullseye.title")}</h2>
+          <h3>{t("drills.menu.bullseye.title")}</h3>
           <p>{t("drills.menu.bullseye.desc")}</p>
           <Seg
             label={t("drills.menu.mode")}
@@ -291,7 +292,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.braa.title")}</h2>
+          <h3>{t("drills.menu.braa.title")}</h3>
           <p>{t("drills.menu.braa.desc")}</p>
           <Seg
             label={t("drills.menu.mode")}
@@ -312,7 +313,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.mixed.title")}</h2>
+          <h3>{t("drills.menu.mixed.title")}</h3>
           <p>{t("drills.menu.mixed.desc")}</p>
           <div className="dr-row" title={t("drills.menu.mixed.ratioHint")}>
             <span className="dr-label">{t("drills.menu.mixed.ratio")}</span>
@@ -348,7 +349,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.threat.title")}</h2>
+          <h3>{t("drills.menu.threat.title")}</h3>
           <p>{t("drills.menu.threat.desc")}</p>
           <Seg
             label={t("drills.menu.threat.ask")}
@@ -366,30 +367,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.correlate.title")}</h2>
-          <p>{t("drills.menu.correlate.desc")}</p>
-          <Seg
-            label={t("drills.menu.correlate.readouts")}
-            hint={t("drills.menu.correlate.readoutsHint")}
-            options={onOff}
-            value={cr.readouts}
-            onChange={(v) => setCr({ readouts: v })}
-          />
-          <Seg
-            label={t("drills.menu.correlate.meld")}
-            hint={t("drills.menu.correlate.meldHint")}
-            options={onOff}
-            value={cr.meld}
-            onChange={(v) => setCr({ meld: v })}
-          />
-          <p className="dr-best-line">{best(correlateSetKey(cr))}</p>
-          <button type="button" className="dr-primary" onClick={() => onStart("correlate")}>
-            {t("drills.menu.start")}
-          </button>
-        </section>
-
-        <section className="dr-card">
-          <h2>{t("drills.menu.picture.title")}</h2>
+          <h3>{t("drills.menu.picture.title")}</h3>
           <p>{t("drills.menu.picture.desc")}</p>
           <Seg
             label={t("drills.menu.picture.groups")}
@@ -451,7 +429,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.labels.title")}</h2>
+          <h3>{t("drills.menu.labels.title")}</h3>
           <p>{t("drills.menu.labels.desc")}</p>
           <Seg
             label={t("drills.menu.picture.groups")}
@@ -491,7 +469,65 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.sort.title")}</h2>
+          <h3>{t("drills.menu.brevity.title")}</h3>
+          <p>{t("drills.menu.brevity.desc")}</p>
+          <Seg
+            label={t("drills.menu.brevity.tier")}
+            options={([1, 2, 3] as const).map((n) => ({ v: n, label: t(`drills.menu.brevity.tiers.t${n}`) }))}
+            value={bv.tier}
+            onChange={(v) => setBv({ tier: v })}
+          />
+          <Seg
+            label={t("drills.menu.brevity.direction")}
+            options={(["termToMeaning", "meaningToTerm", "mixed"] as const).map((v) => ({
+              v,
+              label: t(`drills.menu.brevity.directions.${v}`),
+            }))}
+            value={bv.direction}
+            onChange={(v) => setBv({ direction: v })}
+          />
+          <Seg
+            label={t("drills.menu.brevity.speak")}
+            options={[
+              { v: false, label: t("drills.menu.off") },
+              { v: true, label: t("drills.menu.on") },
+            ]}
+            value={bv.speak}
+            onChange={(v) => setBv({ speak: v })}
+          />
+          <p className="dr-best-line">{best(`brevity:T${bv.tier}:${bv.direction}`)}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("brevity")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+      </div>
+      <h2 className="dr-group-title">{t("drills.menu.groups.section")}</h2>
+      <div className="dr-cards">
+        <section className="dr-card">
+          <h3>{t("drills.menu.correlate.title")}</h3>
+          <p>{t("drills.menu.correlate.desc")}</p>
+          <Seg
+            label={t("drills.menu.correlate.readouts")}
+            hint={t("drills.menu.correlate.readoutsHint")}
+            options={onOff}
+            value={cr.readouts}
+            onChange={(v) => setCr({ readouts: v })}
+          />
+          <Seg
+            label={t("drills.menu.correlate.meld")}
+            hint={t("drills.menu.correlate.meldHint")}
+            options={onOff}
+            value={cr.meld}
+            onChange={(v) => setCr({ meld: v })}
+          />
+          <p className="dr-best-line">{best(correlateSetKey(cr))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("correlate")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h3>{t("drills.menu.sort.title")}</h3>
           <p>{t("drills.menu.sort.desc")}</p>
           <Seg
             label={t("drills.menu.sort.role")}
@@ -535,7 +571,7 @@ export function Menu({
         </section>
 
         <section className="dr-card">
-          <h2>{t("drills.menu.timeline.title")}</h2>
+          <h3>{t("drills.menu.timeline.title")}</h3>
           <p>{t("drills.menu.timeline.desc")}</p>
           <Seg
             label={t("drills.menu.timeline.cards")}
@@ -553,42 +589,9 @@ export function Menu({
           </button>
         </section>
 
-        <section className="dr-card">
-          <h2>{t("drills.menu.brevity.title")}</h2>
-          <p>{t("drills.menu.brevity.desc")}</p>
-          <Seg
-            label={t("drills.menu.brevity.tier")}
-            options={([1, 2, 3] as const).map((n) => ({ v: n, label: t(`drills.menu.brevity.tiers.t${n}`) }))}
-            value={bv.tier}
-            onChange={(v) => setBv({ tier: v })}
-          />
-          <Seg
-            label={t("drills.menu.brevity.direction")}
-            options={(["termToMeaning", "meaningToTerm", "mixed"] as const).map((v) => ({
-              v,
-              label: t(`drills.menu.brevity.directions.${v}`),
-            }))}
-            value={bv.direction}
-            onChange={(v) => setBv({ direction: v })}
-          />
-          <Seg
-            label={t("drills.menu.brevity.speak")}
-            options={[
-              { v: false, label: t("drills.menu.off") },
-              { v: true, label: t("drills.menu.on") },
-            ]}
-            value={bv.speak}
-            onChange={(v) => setBv({ speak: v })}
-          />
-          <p className="dr-best-line">{best(`brevity:T${bv.tier}:${bv.direction}`)}</p>
-          <button type="button" className="dr-primary" onClick={() => onStart("brevity")}>
-            {t("drills.menu.start")}
-          </button>
-        </section>
-
         {COMING.map((c) => (
           <section className="dr-card dr-coming" key={c}>
-            <h2>{t(`drills.menu.coming.${c}`)}</h2>
+            <h3>{t(`drills.menu.coming.${c}`)}</h3>
             <p>{t("drills.menu.comingLater")}</p>
           </section>
         ))}

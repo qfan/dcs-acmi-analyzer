@@ -1606,6 +1606,10 @@ export const en = {
         },
         speak: "Speak the word",
       },
+      groups: {
+        hearing: "Hearing the controller",
+        section: "Radar, section and timeline",
+      },
       coming: {
         calls: "Make the call",
       },

@@ -1614,6 +1614,10 @@ export const fr = {
         },
         speak: "Prononcer le mot",
       },
+      groups: {
+        hearing: "Écouter le contrôleur",
+        section: "Radar, patrouille et timeline",
+      },
       coming: {
         calls: "Faire l'appel",
       },
