@@ -8,6 +8,7 @@
 import { BREVITY } from "./content/brevity.ts";
 import { FORMATIONS } from "./gen/picture.ts";
 import { BASIC_CASES, SORT_CASES } from "./gen/sort.ts";
+import { THREAT_ASKS } from "./gen/threat.ts";
 import { TIMELINE_SUBCASES } from "./gen/timeline.ts";
 import type { DrillDifficulty } from "./settings/difficulty.ts";
 import type { WeakDrill } from "./weakSpots.ts";
@@ -66,6 +67,11 @@ export function focusDifficulty(d: DrillDifficulty, f: Focus): DrillDifficulty {
       const sc = TIMELINE_SUBCASES[i];
       const want = sc === "closure" ? "closure" : sc === "crankDir" ? "crank" : "ladder";
       if (out.timeline.cards !== want && out.timeline.cards !== "mixed") out.timeline.cards = "mixed";
+      break;
+    }
+    case "threat": {
+      const want = THREAT_ASKS[f.subCase];
+      if (want && out.threat.ask !== want && out.threat.ask !== "mixed") out.threat.ask = "mixed";
       break;
     }
     case "brevity": {

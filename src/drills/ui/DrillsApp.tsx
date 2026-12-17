@@ -26,6 +26,7 @@ import { LabelsDrill } from "./LabelsDrill.tsx";
 import { type DrillId, Menu } from "./Menu.tsx";
 import { PictureDrill } from "./PictureDrill.tsx";
 import { SortDrill } from "./SortDrill.tsx";
+import { ThreatDrill } from "./ThreatDrill.tsx";
 import { TimelineDrill } from "./TimelineDrill.tsx";
 import { subCaseName } from "./WeakSpots.tsx";
 
@@ -65,6 +66,7 @@ function sanitizeDifficulty(d: DrillDifficulty): DrillDifficulty {
   d.correlate.readouts = d.correlate.readouts !== false;
   d.correlate.meld = d.correlate.meld === true;
   d.timeline.cards = pick(d.timeline.cards, ["ladder", "closure", "crank", "mixed"], "mixed");
+  d.threat.ask = pick(d.threat.ask, ["braa", "side", "aspect", "mixed"], "mixed");
   d.brevity.tier = pick(d.brevity.tier, [1, 2, 3], 1);
   d.brevity.direction = pick(d.brevity.direction, ["termToMeaning", "meaningToTerm", "mixed"], "mixed");
   return d;
@@ -238,6 +240,7 @@ export function DrillsApp() {
         {running === "picture" && <PictureDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
         {running === "sort" && <SortDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
         {running === "labels" && <LabelsDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
+        {running === "threat" && <ThreatDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
         {running === "timeline" && <TimelineDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
         {running === "brevity" && <BrevityDrill key={runId} ctx={ctx} progress={progress} onExit={exit} />}
       </main>

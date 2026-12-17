@@ -600,6 +600,31 @@ kbd {
   border-radius: 8px;
 }
 
+.dr-call {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin: 0;
+}
+
+.dr-threat-sketch {
+  margin-top: 8px;
+}
+
+.dr-threat-sketch .bulls {
+  fill: none;
+  stroke: var(--d-text);
+  stroke-width: 1.5;
+}
+
+.dr-threat-sketch .track {
+  stroke: var(--d-bad);
+  stroke-width: 2;
+}
+
+.dr-threat-sketch .north {
+  fill: var(--d-muted);
+  font-size: 11px;
+}
+
 .dr-crank-scope .nose {
   stroke: var(--d-muted);
   stroke-dasharray: 2 4;

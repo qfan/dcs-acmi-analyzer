@@ -40,6 +40,7 @@ subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
 | **Bullseye** | Turning a bullseye call into a spot on the heading-up SA page, and reading a contact's bullseye position back. |
 | **BRAA to radar** | Finding a threat BRAA call on the radar and naming the group's aspect. |
 | **Mixed calls** | Telling bullseye and BRAA calls apart by ear, with several calls about one picture. |
+| **Threat to me?** | Working out from a bullseye call, with no scope, where the group is from you: its BRAA, which side of your nose it is on, or its aspect to you. |
 | **Picture** | Holding a Type 2 picture of several groups long enough to place them all, then answering a question about it. |
 | **Sort** | The section's sort contract, as lead or wingman: which contact you shoot and what, if anything, you say. |
 | **Labels** | Type 3 labels (azimuth, range, wall, ladder, vic, champagne, box): naming the shape of a picture, or building the picture from a label call. |

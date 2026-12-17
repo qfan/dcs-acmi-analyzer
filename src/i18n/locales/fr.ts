@@ -1578,6 +1578,17 @@ export const fr = {
         briefingHint:
           "Afficher les règles du sort avant chaque item, contacts masqués jusqu'à Prêt. Le chrono démarre alors.",
       },
+      threat: {
+        title: "Menace pour moi ?",
+        desc: "Un appel bullseye sans écran où le placer. À partir de votre position bullseye et de votre cap, trouvez où est le groupe par rapport à vous : son BRAA, de quel côté du nez il se trouve, ou son aspect envers vous.",
+        ask: "Question",
+        asks: {
+          braa: "BRAA",
+          side: "Côté",
+          aspect: "Aspect",
+          mixed: "Mélange",
+        },
+      },
       timeline: {
         title: "Timeline",
         desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), combien de secondes avant une étape à un rapprochement donné, et de quel côté cranker après le tir.",
@@ -1765,6 +1776,29 @@ export const fr = {
         },
       },
     },
+    threat: {
+      you: "Vous : {{bulls}} {{brg}}, {{nm}}, cap {{hdg}}.",
+      call: "SINGLE GROUP {{bulls}} {{brg}}, {{nm}}, {{alt}} THOUSAND, TRACK {{track}}, HOSTILE",
+      ask: {
+        braa: "Quel est le BRAA du groupe depuis vous ?",
+        side: "Où est le groupe par rapport à votre nez ?",
+        aspect: "Quel est l'aspect du groupe envers vous ?",
+      },
+      braaOption: "BRAA {{brg}}, {{nm}}",
+      sides: {
+        nose: "Dans le nez (moins de 30°)",
+        left: "À gauche",
+        right: "À droite",
+        tail: "Derrière (plus de 120°)",
+      },
+      offNose: {
+        dead: "pile dans le nez",
+        left: "{{deg}}° à gauche du nez",
+        right: "{{deg}}° à droite du nez",
+      },
+      why: "Depuis vous, le groupe est {{braa}}, {{off}}. Sur sa route, il est {{aspect}} envers vous (aspect cible {{ta}}°).",
+      sketchAria: "Croquis nord en haut : le bullseye, vous et le groupe",
+    },
     session: {
       start: "Lancer une séance ({{n}} séries)",
       desc: "Une série ciblée sur le premier point faible de chaque exercice, l'une après l'autre.",
@@ -1781,6 +1815,11 @@ export const fr = {
       practiseTitle: "Une série ciblée sur {{name}}. Elle ne compte pas pour votre record.",
       focus:
         "Entraînement ciblé : {{drill}}, {{name}}. Environ trois items sur cinq portent sur ce cas, et la série ne compte pas pour votre record.",
+      threat: {
+        braa: "BRAA depuis vous",
+        side: "côté du nez",
+        aspect: "aspect envers vous",
+      },
       octant: "cible au {{dir}} du bullseye",
       sort: {
         azimuth: "sort en azimut",

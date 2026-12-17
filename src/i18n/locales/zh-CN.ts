@@ -1532,6 +1532,17 @@ export const zhCN = {
         briefing: "先看规则",
         briefingHint: "每题前先显示 sort 规则，目标隐藏，按“就绪”后显示并开始计时。",
       },
+      threat: {
+        title: "对我有威胁吗？",
+        desc: "听到一个 bullseye 呼叫，但没有屏幕可以标出来。根据你自己的 bullseye 位置和航向，判断这个编队相对你的位置：它的 BRAA、在机头哪一侧，或它对你的态势。",
+        ask: "问题",
+        asks: {
+          braa: "BRAA",
+          side: "方位",
+          aspect: "态势",
+          mixed: "混合",
+        },
+      },
       timeline: {
         title: "时间线",
         desc: "针对一个 hot 编组的 BVR 时间线快速卡片，使用你的 SOP 数值：某个距离上该做哪一步（commit、战术距离、meld、发射、crank、防御）、在给定接近率下到某一步还有几秒，以及发射后往哪边 crank。",
@@ -1710,6 +1721,29 @@ export const zhCN = {
         },
       },
     },
+    threat: {
+      you: "你：{{bulls}} {{brg}}，{{nm}}，航向 {{hdg}}。",
+      call: "SINGLE GROUP {{bulls}} {{brg}}, {{nm}}, {{alt}} THOUSAND, TRACK {{track}}, HOSTILE",
+      ask: {
+        braa: "这个编队相对你的 BRAA 是多少？",
+        side: "这个编队在你机头的哪个方向？",
+        aspect: "这个编队对你的态势是什么？",
+      },
+      braaOption: "BRAA {{brg}}，{{nm}}",
+      sides: {
+        nose: "机头前方（30° 以内）",
+        left: "左侧",
+        right: "右侧",
+        tail: "后方（超过 120°）",
+      },
+      offNose: {
+        dead: "正对机头",
+        left: "机头左侧 {{deg}}°",
+        right: "机头右侧 {{deg}}°",
+      },
+      why: "从你看，编队在 {{braa}}，{{off}}。按它的航迹，它对你是 {{aspect}}（目标态势角 {{ta}}°）。",
+      sketchAria: "北向上的示意图：bullseye、你和编队",
+    },
     session: {
       start: "开始一轮练习（{{n}} 组）",
       desc: "每个练习各取最弱的一项，依次做一组专项练习。",
@@ -1725,6 +1759,11 @@ export const zhCN = {
       practise: "练习",
       practiseTitle: "针对“{{name}}”的专项练习，不计入最佳成绩。",
       focus: "专项练习：{{drill}}，{{name}}。约五题中有三题是这一类，本组不计入最佳成绩。",
+      threat: {
+        braa: "相对你的 BRAA",
+        side: "机头方位",
+        aspect: "对你的态势",
+      },
       octant: "目标在 bullseye 的 {{dir}}",
       sort: {
         azimuth: "方位 sort",

@@ -8,6 +8,7 @@ import { BREVITY } from "./content/brevity.ts";
 import { CORRELATE_CASES } from "./gen/correlate.ts";
 import { FORMATIONS } from "./gen/picture.ts";
 import { SORT_CASES } from "./gen/sort.ts";
+import { THREAT_ASKS } from "./gen/threat.ts";
 import { TIMELINE_SUBCASES } from "./gen/timeline.ts";
 import type { Progress } from "./progress.ts";
 import type { ItemResult } from "./scoring.ts";
@@ -17,6 +18,7 @@ import { ASPECTS } from "./world/geo.ts";
 export const SUBCASE_COUNTS = {
   bullseye: 8,
   braa: ASPECTS.length,
+  threat: THREAT_ASKS.length,
   correlate: CORRELATE_CASES.length,
   picture: FORMATIONS.length,
   labels: FORMATIONS.length,

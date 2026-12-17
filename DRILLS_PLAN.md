@@ -250,6 +250,20 @@ controller's rule: threat calls inside threat range, bullseye calls outside it. 
 for both, so you tell the call type from the call. 1–4 calls can come about one picture before it
 changes, each about a group not called yet; this applies to all the cockpit drills.
 
+### Threat to me? (A1, A3)
+
+A card drill with no scope. You are given your own bullseye position and heading and hear a bullseye
+call for one group; the question is what that call means for you. One of three asks:
+
+- *BRAA:* the group's bearing and range from you. The wrong options are the usual slips: the
+  reciprocal, a bearing 90° off, and a range 20 nm out.
+- *Side:* on the nose (within 30°), left, right, or behind (beyond 120°).
+- *Aspect:* hot, flank, beam or drag to you, from the group's track and the SOP aspect bands.
+
+Positions near a boundary (within 6° of a side limit, 8° of an aspect band) are not used, so each card
+has one clear answer. After the answer a north-up sketch shows the bullseye, you and the group, and the
+explanation gives the BRAA, the angle off the nose and the target aspect.
+
 ### Picture (A4, A6)
 
 Hear a Type 2 picture of 2–3 groups in bullseye format, leading edge first, with groups named the
@@ -394,7 +408,6 @@ display. Only the Hornet exists today.
 
 ## 11. Not built yet
 
-- **Bullseye:** a fifth level that asks "a threat to me?" (left or right, near or far, rough BRAA).
 - **Picture:** moving time modes, a later call that updates the picture, and targeting priority
   beyond "closest".
 - **Sort:** "locked NN thousand", late breakouts, the lead's DT2, the other fighter's designation over

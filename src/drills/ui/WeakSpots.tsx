@@ -5,6 +5,7 @@ import { BREVITY } from "../content/brevity.ts";
 import { LABEL_WORDS } from "../gen/labels.ts";
 import { FORMATIONS } from "../gen/picture.ts";
 import { SORT_CASES } from "../gen/sort.ts";
+import { THREAT_ASKS } from "../gen/threat.ts";
 import { TIMELINE_EVENTS, TIMELINE_SUBCASES } from "../gen/timeline.ts";
 import type { Progress } from "../progress.ts";
 import { OCTANTS, sessionPlan, type WeakSpot, weakSpots } from "../weakSpots.ts";
@@ -33,6 +34,8 @@ export function subCaseName(t: TFunction, s: WeakSpot): string {
     }
     case "correlate":
       return t(`drills.weak.correlate.${(["match", "nearMiss", "clean"] as const)[i] ?? "match"}`);
+    case "threat":
+      return t(`drills.weak.threat.${THREAT_ASKS[i] ?? "braa"}`);
     case "brevity":
       return BREVITY[i]?.term ?? "";
   }

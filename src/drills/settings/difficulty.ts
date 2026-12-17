@@ -119,6 +119,11 @@ export interface TimelineDifficulty {
   cards: "ladder" | "closure" | "crank" | "mixed";
 }
 
+/** "Threat to me?": from a bullseye call and your own position, the group's BRAA, side or aspect. */
+export interface ThreatDifficulty {
+  ask: "braa" | "side" | "aspect" | "mixed";
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
@@ -128,6 +133,7 @@ export interface DrillDifficulty {
   labels: LabelsDifficulty;
   correlate: CorrelateDifficulty;
   timeline: TimelineDifficulty;
+  threat: ThreatDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
@@ -153,6 +159,7 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   labels: { groups: "mixed", level: 3, mode: "recognise" },
   correlate: { readouts: true, meld: false },
   timeline: { cards: "mixed" },
+  threat: { ask: "mixed" },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

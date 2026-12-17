@@ -1570,6 +1570,17 @@ export const en = {
         briefingHint:
           "Show the sort rules before each item, with the contacts hidden until you press Ready. The clock starts then.",
       },
+      threat: {
+        title: "Threat to me?",
+        desc: "A bullseye call with no scope to put it on. From your own bullseye position and heading, work out where the group is from you: its BRAA, which side of your nose it is on, or its aspect to you.",
+        ask: "Ask",
+        asks: {
+          braa: "BRAA",
+          side: "Side",
+          aspect: "Aspect",
+          mixed: "Mixed",
+        },
+      },
       timeline: {
         title: "Timeline",
         desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), seconds until a step at a given closure, and which way to crank after the shot.",
@@ -1753,6 +1764,29 @@ export const en = {
         },
       },
     },
+    threat: {
+      you: "You: {{bulls}} {{brg}}, {{nm}}, heading {{hdg}}.",
+      call: "SINGLE GROUP {{bulls}} {{brg}}, {{nm}}, {{alt}} THOUSAND, TRACK {{track}}, HOSTILE",
+      ask: {
+        braa: "What is the group's BRAA from you?",
+        side: "Where is the group from your nose?",
+        aspect: "What is the group's aspect to you?",
+      },
+      braaOption: "BRAA {{brg}}, {{nm}}",
+      sides: {
+        nose: "On the nose (within 30°)",
+        left: "Left",
+        right: "Right",
+        tail: "Behind (beyond 120°)",
+      },
+      offNose: {
+        dead: "dead on the nose",
+        left: "{{deg}}° left of the nose",
+        right: "{{deg}}° right of the nose",
+      },
+      why: "From you the group is {{braa}}, {{off}}. On its track it is {{aspect}} to you (target aspect {{ta}}°).",
+      sketchAria: "North-up sketch of the bullseye, you and the group",
+    },
     session: {
       start: "Start a session ({{n}} sets)",
       desc: "One focused set on the top weak spot of each drill, one after another.",
@@ -1769,6 +1803,11 @@ export const en = {
       practiseTitle: "A focused set on {{name}}. It doesn't count toward your best.",
       focus:
         "Focused practice: {{drill}}, {{name}}. About three items in five are this case, and the set doesn't count toward your best.",
+      threat: {
+        braa: "BRAA from you",
+        side: "side of the nose",
+        aspect: "aspect to you",
+      },
       octant: "target {{dir}} of the bullseye",
       sort: {
         azimuth: "azimuth sort",

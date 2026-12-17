@@ -12,6 +12,7 @@ import {
   type MixedDifficulty,
   type PictureDifficulty,
   type SortDifficulty,
+  type ThreatDifficulty,
   TIME_MODES,
   type TimelineDifficulty,
 } from "../settings/difficulty.ts";
@@ -21,6 +22,7 @@ import { correlateSetKey } from "./CorrelateDrill.tsx";
 import { labelsSetKey } from "./LabelsDrill.tsx";
 import { pictureSetKey } from "./PictureDrill.tsx";
 import { sortSetKey } from "./SortDrill.tsx";
+import { threatSetKey } from "./ThreatDrill.tsx";
 import { timelineSetKey } from "./TimelineDrill.tsx";
 import { Trend } from "./Trend.tsx";
 import { WeakSpots } from "./WeakSpots.tsx";
@@ -29,6 +31,7 @@ export type DrillId =
   | "bullseye"
   | "braa"
   | "mixed"
+  | "threat"
   | "correlate"
   | "picture"
   | "labels"
@@ -208,6 +211,8 @@ export function Menu({
     setDifficulty({ ...difficulty, correlate: { ...cr, ...p } });
   const lb = difficulty.labels;
   const setLb = (p: Partial<LabelsDifficulty>) => setDifficulty({ ...difficulty, labels: { ...lb, ...p } });
+  const th = difficulty.threat;
+  const setTh = (p: Partial<ThreatDifficulty>) => setDifficulty({ ...difficulty, threat: { ...th, ...p } });
   const tl = difficulty.timeline;
   const setTl = (p: Partial<TimelineDifficulty>) =>
     setDifficulty({ ...difficulty, timeline: { ...tl, ...p } });
@@ -338,6 +343,24 @@ export function Menu({
           <CockpitSettings d={mx} set={setMx} radarFocus />
           <p className="dr-best-line">{best(setKey("mixed", difficulty))}</p>
           <button type="button" className="dr-primary" onClick={() => onStart("mixed")}>
+            {t("drills.menu.start")}
+          </button>
+        </section>
+
+        <section className="dr-card">
+          <h2>{t("drills.menu.threat.title")}</h2>
+          <p>{t("drills.menu.threat.desc")}</p>
+          <Seg
+            label={t("drills.menu.threat.ask")}
+            options={(["braa", "side", "aspect", "mixed"] as const).map((v) => ({
+              v,
+              label: t(`drills.menu.threat.asks.${v}`),
+            }))}
+            value={th.ask}
+            onChange={(v) => setTh({ ask: v })}
+          />
+          <p className="dr-best-line">{best(threatSetKey(th))}</p>
+          <button type="button" className="dr-primary" onClick={() => onStart("threat")}>
             {t("drills.menu.start")}
           </button>
         </section>
