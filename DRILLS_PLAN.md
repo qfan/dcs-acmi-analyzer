@@ -261,11 +261,11 @@ means for you. Say again works as in the cockpit drills. One of three asks:
 - *Side:* on the nose (within 30°), left, right, or behind (beyond 120°).
 - *Aspect:* hot, flank, beam or drag to you, from the group's track and the SOP aspect bands.
 
-The group is always outside threat range (by the same 3 nm margin as Mixed calls), since inside
-it the controller would make a THREAT BRAA call instead. Positions near a boundary (within 6° of a
-side limit, 8° of an aspect band) are not used, so each card
-has one clear answer. After the answer a north-up sketch shows the bullseye, you and the group, and the
-explanation gives the BRAA, the angle off the nose and the target aspect.
+The group is always outside threat range (by the same 3 nm margin as Mixed calls), since inside it the
+controller would make a THREAT BRAA call instead. Positions near a boundary (within 6° of a side
+limit, 8° of an aspect band) are not used, so each card has one clear answer. After the answer a
+north-up sketch shows the bullseye, you and the group, and the explanation gives the BRAA, the angle
+off the nose and the target aspect.
 
 ### Picture (A4, A6)
 
