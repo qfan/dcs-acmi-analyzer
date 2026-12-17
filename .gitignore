@@ -5,3 +5,4 @@ dist/
 corpus-report/
 tmp/
 .wrangler/
+*.tsbuildinfo
