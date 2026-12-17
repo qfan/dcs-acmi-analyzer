@@ -32,6 +32,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { type Replay, useRetry } from "./useRetry.ts";
 
 export const LABELS_PER_SET = 10;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -51,6 +52,8 @@ const saView = (d: LabelsDifficulty, scaleNm: number): SaViewOpts => ({
 
 interface Run {
   index: number;
+  /** Seed and weights, so a missed item can be retried exactly. */
+  replay: Replay;
   item: LabelItem;
   /** Build mode: place the groups from the label call. */
   build: boolean;
@@ -77,6 +80,8 @@ export function LabelsDrill({
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
+  const retry = useRetry<Replay>();
+  const total = retry.queue?.length ?? LABELS_PER_SET;
   const [picked, setPicked] = useState<Formation | null>(null);
   const [built, setBuilt] = useState<BuildGrade | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -84,17 +89,13 @@ export function LabelsDrill({
   const [, setTick] = useState(0);
 
   const startItem = useCallback(
-    (index: number) => {
-      const seed = baseSeed + index * 7919;
-      const item = makeLabelItem(
-        seed,
-        d,
-        dc.names,
-        dc.sop,
-        subCaseWeights(progress, "labels", FORMATIONS.length, dc.focus),
-      );
+    (index: number, replay?: Replay) => {
+      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const weights = replay?.weights ?? subCaseWeights(progress, "labels", FORMATIONS.length, dc.focus);
+      const item = makeLabelItem(seed, d, dc.names, dc.sop, weights);
       runRef.current = {
         index,
+        replay: { seed, weights },
         item,
         build: isBuildItem(seed, d.mode),
         marks: [],
@@ -124,11 +125,12 @@ export function LabelsDrill({
         subCase: run.item.subCase,
         correct,
       };
-      recordItem(progress, "labels", r);
+      if (!r.correct) retry.miss(run.replay);
+      if (!retry.queue) recordItem(progress, "labels", r);
       setResults((rs) => [...rs, r]);
       setPicked(f);
     },
-    [picked, progress],
+    [picked, progress, retry.queue, retry.miss],
   );
 
   const check = useCallback(() => {
@@ -141,10 +143,11 @@ export function LabelsDrill({
       subCase: run.item.subCase,
       correct: g.correct,
     };
-    recordItem(progress, "labels", r);
+    if (!r.correct) retry.miss(run.replay);
+    if (!retry.queue) recordItem(progress, "labels", r);
     setResults((rs) => [...rs, r]);
     setBuilt(g);
-  }, [built, progress]);
+  }, [built, progress, retry.queue, retry.miss]);
 
   const undo = useCallback(() => {
     const run = runRef.current;
@@ -158,15 +161,15 @@ export function LabelsDrill({
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
-    if (run.index + 1 >= LABELS_PER_SET) {
+    if (run.index + 1 >= total) {
       const s = summarize(results);
-      const best = !dc.focus && recordSet(progress, labelsSetKey(d), s);
+      const best = !retry.queue && !dc.focus && recordSet(progress, labelsSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
-    startItem(run.index + 1);
-  }, [results, progress, d, startItem, dc.focus]);
+    startItem(run.index + 1, retry.queue?.[run.index + 1]);
+  }, [results, progress, d, startItem, dc.focus, total, retry.queue]);
 
   // ----- drawing -----
   useEffect(() => {
@@ -278,10 +281,22 @@ export function LabelsDrill({
         onAgain={() => {
           setSummary(null);
           setResults([]);
+          retry.stop();
           startItem(0);
         }}
         onExit={onExit}
         ctx={dc}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            startItem(0, q[0]);
+          },
+        }}
       />
     );
 
@@ -296,7 +311,7 @@ export function LabelsDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.labels.title")}</span>
-            <SetCounter index={run?.index ?? 0} of={LABELS_PER_SET} scores={results.map((r) => r.score)} />
+            <SetCounter index={run?.index ?? 0} of={total} scores={results.map((r) => r.score)} />
           </div>
           {run?.build && item ? (
             <>
@@ -366,9 +381,7 @@ export function LabelsDrill({
             )}
             {answered && (
               <button type="button" className="dr-primary" onClick={next}>
-                {run && run.index + 1 >= LABELS_PER_SET
-                  ? t("drills.cockpit.finish")
-                  : t("drills.cockpit.next")}
+                {run && run.index + 1 >= total ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
               </button>
             )}
             <button type="button" onClick={onExit}>

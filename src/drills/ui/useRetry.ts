@@ -37,3 +37,9 @@ export function useRetry<C>(): Retry<C> {
   }, []);
   return { queue, miss, missed, start, stop };
 }
+
+/** How a seeded drill regenerates one item exactly: its seed and the sub-case weights it was drawn with. */
+export interface Replay {
+  seed: number;
+  weights: number[];
+}

@@ -48,6 +48,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { type Replay, useRetry } from "./useRetry.ts";
 
 export const CORRELATE_PER_SET = 10;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -66,6 +67,8 @@ const SA_VIEW = (scaleNm: number, readouts: boolean): SaViewOpts => ({
 
 interface Run {
   index: number;
+  /** Seed and weights, so a missed item can be retried exactly. */
+  replay: Replay;
   item: CorrelateItem;
   radar: RadarState;
   radCursor: { azDeg: number; rangeNm: number };
@@ -106,6 +109,8 @@ export function CorrelateDrill({
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
+  const retry = useRetry<Replay>();
+  const total = retry.queue?.length ?? CORRELATE_PER_SET;
   const tokenRef = useRef(0);
   const [picked, setPicked] = useState<CorrelateAnswer | null>(null);
   /** The meld step: null when there is none, "set" while the player sets the scan, then the grade. */
@@ -132,20 +137,18 @@ export function CorrelateDrill({
   );
 
   const startItem = useCallback(
-    (index: number) => {
+    (index: number, replay?: Replay) => {
+      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const weights =
+        replay?.weights ?? subCaseWeights(progress, "correlate", CORRELATE_CASES.length, dc.focus);
       const token = ++tokenRef.current;
       dc.voice.stopAll();
-      const item = makeCorrelateItem(
-        baseSeed + index * 7919,
-        d,
-        dc.names,
-        dc.sop,
-        subCaseWeights(progress, "correlate", CORRELATE_CASES.length, dc.focus),
-      );
+      const item = makeCorrelateItem(seed, d, dc.names, dc.sop, weights);
       const radar = makeRadar();
       radar.rangeScaleNm = runRef.current?.radar.rangeScaleNm ?? 80;
       runRef.current = {
         index,
+        replay: { seed, weights },
         item,
         radar,
         radCursor: { azDeg: 0, rangeNm: 30 },
@@ -191,11 +194,12 @@ export function CorrelateDrill({
         subCase: run.item.subCase,
         correct,
       };
-      recordItem(progress, "correlate", r);
+      if (!r.correct) retry.miss(run.replay);
+      if (!retry.queue) recordItem(progress, "correlate", r);
       setResults((rs) => [...rs, r]);
       setPicked(a);
     },
-    [picked, progress, d.meld],
+    [picked, progress, d.meld, retry.queue, retry.miss],
   );
 
   const finishMeld = useCallback(() => {
@@ -209,10 +213,11 @@ export function CorrelateDrill({
       subCase: run.item.subCase,
       correct: g.members > 0 && g.inside === g.members,
     };
-    recordItem(progress, "correlate", r);
+    if (!r.correct) retry.miss(run.replay);
+    if (!retry.queue) recordItem(progress, "correlate", r);
     setResults((rs) => [...rs, r]);
     setMeld(g);
-  }, [meld, progress]);
+  }, [meld, progress, retry.queue, retry.miss]);
 
   const sayAgain = useCallback(() => {
     const run = runRef.current;
@@ -226,17 +231,17 @@ export function CorrelateDrill({
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
-    if (run.index + 1 >= CORRELATE_PER_SET) {
+    if (run.index + 1 >= total) {
       tokenRef.current++;
       dc.voice.stopAll();
       const s = summarize(results);
-      const best = !dc.focus && recordSet(progress, correlateSetKey(d), s);
+      const best = !retry.queue && !dc.focus && recordSet(progress, correlateSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
-    startItem(run.index + 1);
-  }, [results, progress, d, dc, startItem]);
+    startItem(run.index + 1, retry.queue?.[run.index + 1]);
+  }, [results, progress, d, dc, startItem, total, retry.queue]);
 
   // ----- drawing -----
   useEffect(() => {
@@ -399,10 +404,22 @@ export function CorrelateDrill({
         onAgain={() => {
           setSummary(null);
           setResults([]);
+          retry.stop();
           startItem(0);
         }}
         onExit={onExit}
         ctx={dc}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            startItem(0, q[0]);
+          },
+        }}
       />
     );
 
@@ -486,7 +503,7 @@ export function CorrelateDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.correlate.title")}</span>
-            <SetCounter index={run?.index ?? 0} of={CORRELATE_PER_SET} scores={results.map((r) => r.score)} />
+            <SetCounter index={run?.index ?? 0} of={total} scores={results.map((r) => r.score)} />
           </div>
           {item && (showSubs || picked) && (
             <div className="dr-subs">
@@ -538,9 +555,7 @@ export function CorrelateDrill({
             )}
             {done && (
               <button type="button" className="dr-primary" onClick={next}>
-                {run && run.index + 1 >= CORRELATE_PER_SET
-                  ? t("drills.cockpit.finish")
-                  : t("drills.cockpit.next")}
+                {run && run.index + 1 >= total ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
               </button>
             )}
             <button type="button" onClick={onExit}>
