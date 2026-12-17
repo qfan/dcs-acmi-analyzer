@@ -253,7 +253,8 @@ changes, each about a group not called yet; this applies to all the cockpit dril
 ### Threat to me? (A1, A3)
 
 A card drill with no scope. You are given your own bullseye position and heading and hear a bullseye
-call for one group; the question is what that call means for you. One of three asks:
+call for one group, with its text shown only when subtitles are on; the question is what that call
+means for you. Say again works as in the cockpit drills. One of three asks:
 
 - *BRAA:* the group's bearing and range from you. The wrong options are the usual slips: the
   reciprocal, a bearing 90° off, and a range 20 nm out.

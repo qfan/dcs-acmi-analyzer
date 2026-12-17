@@ -1723,7 +1723,7 @@ export const zhCN = {
     },
     threat: {
       you: "你：{{bulls}} {{brg}}，{{nm}}，航向 {{hdg}}。",
-      call: "SINGLE GROUP {{bulls}} {{brg}}, {{nm}}, {{alt}} THOUSAND, TRACK {{track}}, HOSTILE",
+      listen: "请听呼叫。语音设置中已关闭字幕。",
       ask: {
         braa: "这个编队相对你的 BRAA 是多少？",
         side: "这个编队在你机头的哪个方向？",

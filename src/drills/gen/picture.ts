@@ -9,6 +9,7 @@ import { makeRng, type Rng } from "../../game/sim/rng.ts";
 import type { V3 } from "../../game/sim/vec.ts";
 import { type GroupFacts, pictureCall } from "../calls/format.ts";
 import type { CallScript } from "../calls/script.ts";
+import { sayAgainPenalty } from "../grade.ts";
 import { pointScore, roundingToleranceNm } from "../scoring.ts";
 import type { PictureDifficulty } from "../settings/difficulty.ts";
 import type { Names } from "../settings/names.ts";
@@ -319,7 +320,7 @@ export function gradePicture(
   const questionOk = item.question ? answer === item.answerIndex : null;
   const q = questionOk === null ? null : questionOk ? 100 : 0;
   const raw = place !== null && q !== null ? 0.7 * place + 0.3 * q : (place ?? q ?? 0);
-  const penalty = Math.max(0, repeats - 1) * 10;
+  const penalty = sayAgainPenalty(repeats);
   return {
     score: Math.max(0, Math.round(raw) - penalty),
     correct: (place === null || perGroup.every((p) => p.score >= 70)) && questionOk !== false,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { subtitle } from "../src/drills/calls/script.ts";
 import { focusDifficulty } from "../src/drills/focus.ts";
 import {
   makeThreatCard,
@@ -10,7 +11,9 @@ import {
   type ThreatAskSetting,
 } from "../src/drills/gen/threat.ts";
 import { difficultyStore } from "../src/drills/settings/difficulty.ts";
+import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
 import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
+import { threatCall } from "../src/drills/ui/ThreatDrill.tsx";
 import {
   angleDiffDeg,
   aspectCall,
@@ -114,5 +117,19 @@ describe("focusDifficulty for threat", () => {
       "braa",
     );
     expect(d.threat.ask).toBe("braa");
+  });
+});
+
+describe("threatCall", () => {
+  it("is a bullseye call to your own flight for the card's group", () => {
+    for (const c of cards("mixed", 20)) {
+      const call = threatCall(DEFAULT_NAMES, c);
+      expect(call.forOwnFlight).toBe(true);
+      const text = subtitle(call);
+      expect(text).toContain(DEFAULT_NAMES.flight);
+      expect(text).toContain("SINGLE GROUP");
+      expect(text).toContain(`TRACK ${c.group.track}`);
+      expect(text).toContain(String(c.group.rangeNm));
+    }
   });
 });

@@ -1,11 +1,14 @@
 /**
  * "Threat to me?": a bullseye call with no scope. From your own bullseye position and heading,
  * pick the group's BRAA, which side of the nose it is on, or its aspect to you. After each answer a
- * small north-up sketch shows the bullseye, you and the group.
+ * small north-up sketch shows the bullseye, you and the group. The call is spoken; its text shows when
+ * subtitles are on.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeRng } from "../../game/sim/rng.ts";
+import { bullseyeCall } from "../calls/format.ts";
+import { type CallScript, subtitle } from "../calls/script.ts";
 import {
   makeThreatCard,
   parseBraaKey,
@@ -13,15 +16,30 @@ import {
   type ThreatCard,
   type ThreatSide,
 } from "../gen/threat.ts";
+import { sayAgainPenalty } from "../grade.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { ThreatDifficulty } from "../settings/difficulty.ts";
+import type { Names } from "../settings/names.ts";
 import { bearingText, cardinalDeg, fromPolar } from "../world/geo.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
 
 const ITEMS = 10;
+
+/** The controller's call for the card's group, addressed to your own flight. */
+export function threatCall(names: Names, card: ThreatCard): CallScript {
+  return bullseyeCall(names, {
+    to: names.flight,
+    toSpoken: names.flightSpoken,
+    forOwnFlight: true,
+    group: { name: "SINGLE GROUP", altK: card.group.altK, declaration: "HOSTILE", strength: 1, heavy: false },
+    bullsBearingDeg: card.group.bearingDeg,
+    bullsRangeNm: card.group.rangeNm,
+    track: card.group.track,
+  });
+}
 
 export const threatSetKey = (d: ThreatDifficulty): string => `threat:${d.ask}`;
 
@@ -105,7 +123,41 @@ export function ThreatDrill({
   const [picked, setPicked] = useState<string | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
   const [summary, setSummary] = useState<{ s: SetSummary; best: boolean } | null>(null);
-  const [shownAt, setShownAt] = useState(() => performance.now());
+  const call = useMemo(() => threatCall(ctx.names, card), [ctx.names, card]);
+  const [repeats, setRepeats] = useState(0);
+  /** When the call (or its last repeat) ended; answers before then count as 0 s. */
+  const callEndedAt = useRef<number | null>(null);
+  const token = useRef(0);
+  const showSubs = ctx.voiceSettings.subtitles || !ctx.voice.available;
+
+  const play = useCallback(() => {
+    const my = ++token.current;
+    ctx.voice.stopAll();
+    callEndedAt.current = null;
+    void (async () => {
+      await ctx.voice.ready();
+      if (token.current !== my) return;
+      const pb = ctx.voice.play(call, {
+        rate: ctx.voiceSettings.rate,
+        volume: ctx.voiceSettings.volume,
+        radioFx: ctx.voiceSettings.radioFx,
+      });
+      await pb.ended;
+      if (token.current === my) callEndedAt.current = performance.now();
+    })();
+  }, [ctx.voice, ctx.voiceSettings, call]);
+
+  // Each new card plays its call; leaving the drill stops the voice.
+  useEffect(() => {
+    play();
+  }, [play]);
+  useEffect(
+    () => () => {
+      token.current++;
+      ctx.voice.stopAll();
+    },
+    [ctx.voice],
+  );
 
   const choose = useCallback(
     (o: string) => {
@@ -113,15 +165,15 @@ export function ThreatDrill({
       setPicked(o);
       const correct = o === card.answer;
       const r: ItemResult = {
-        score: correct ? 100 : 0,
-        timeS: (performance.now() - shownAt) / 1000,
+        score: correct ? Math.max(0, 100 - sayAgainPenalty(repeats)) : 0,
+        timeS: callEndedAt.current === null ? 0 : (performance.now() - callEndedAt.current) / 1000,
         subCase: card.subCase,
         correct,
       };
       recordItem(progress, "threat", r);
       setResults((rs) => [...rs, r]);
     },
-    [picked, card, progress, shownAt],
+    [picked, card, progress, repeats],
   );
 
   const next = useCallback(() => {
@@ -135,13 +187,20 @@ export function ThreatDrill({
     setIndex((i) => i + 1);
     setPicked(null);
     setCard(draw());
-    setShownAt(performance.now());
+    setRepeats(0);
   }, [index, results, progress, cfg, draw, ctx.focus]);
+
+  const sayAgain = useCallback(() => {
+    if (picked !== null) return;
+    setRepeats((n) => n + 1);
+    play();
+  }, [picked, play]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return onExit();
       if (summary) return;
+      if (e.key === "r" || e.key === "R") return sayAgain();
       if (picked !== null && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         return next();
@@ -152,7 +211,7 @@ export function ThreatDrill({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [picked, card, choose, next, onExit, summary]);
+  }, [picked, card, choose, next, onExit, summary, sayAgain]);
 
   if (summary)
     return (
@@ -167,7 +226,7 @@ export function ThreatDrill({
           setIndex(0);
           setPicked(null);
           setCard(draw());
-          setShownAt(performance.now());
+          setRepeats(0);
         }}
         onExit={onExit}
         ctx={ctx}
@@ -206,15 +265,7 @@ export function ThreatDrill({
           hdg: bearingText(card.own.hdgDeg),
         })}
       </p>
-      <p className="dr-call">
-        {t("drills.threat.call", {
-          bulls: ctx.names.bullseye,
-          brg: bearingText(card.group.bearingDeg),
-          nm: card.group.rangeNm,
-          alt: card.group.altK,
-          track: card.group.track,
-        })}
-      </p>
+      <p className="dr-call">{showSubs || picked !== null ? subtitle(call) : t("drills.threat.listen")}</p>
       <p className="dr-prompt">{t(`drills.threat.ask.${card.ask}`)}</p>
       {picked !== null && (
         <div className="dr-verdict">
@@ -255,6 +306,12 @@ export function ThreatDrill({
         })}
       </div>
       <div className="dr-panel-foot">
+        {picked === null && (
+          <button type="button" onClick={sayAgain} title={t("drills.cockpit.sayAgainHint")}>
+            {t("drills.cockpit.sayAgain")}
+            {repeats > 0 && ` (${repeats})`}
+          </button>
+        )}
         {picked !== null && (
           <button type="button" className="dr-primary" onClick={next}>
             {index + 1 >= ITEMS ? t("drills.cockpit.finish") : t("drills.cockpit.next")}

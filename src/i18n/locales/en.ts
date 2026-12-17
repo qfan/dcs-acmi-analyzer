@@ -1766,7 +1766,7 @@ export const en = {
     },
     threat: {
       you: "You: {{bulls}} {{brg}}, {{nm}}, heading {{hdg}}.",
-      call: "SINGLE GROUP {{bulls}} {{brg}}, {{nm}}, {{alt}} THOUSAND, TRACK {{track}}, HOSTILE",
+      listen: "Listen to the call. Subtitles are off in the Voice settings.",
       ask: {
         braa: "What is the group's BRAA from you?",
         side: "Where is the group from your nose?",

@@ -37,6 +37,7 @@ import {
   nearestToCall,
   type Offset,
 } from "../gen/correlate.ts";
+import { sayAgainPenalty } from "../grade.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { CorrelateDifficulty } from "../settings/difficulty.ts";
@@ -185,7 +186,7 @@ export function CorrelateDrill({
         return;
       }
       const r: ItemResult = {
-        score: correct ? 100 : 0,
+        score: correct ? Math.max(0, 100 - sayAgainPenalty(run.repeats)) : 0,
         timeS: (performance.now() - run.shownAt) / 1000,
         subCase: run.item.subCase,
         correct,
@@ -203,7 +204,7 @@ export function CorrelateDrill({
     const g = gradeMeld(run.item, run.radar, run.radCursor.rangeNm);
     // Half for the correlation (already right), half for the meld.
     const r: ItemResult = {
-      score: Math.round(50 + g.score / 2),
+      score: Math.max(0, Math.round(50 + g.score / 2) - sayAgainPenalty(run.repeats)),
       timeS: (performance.now() - run.shownAt) / 1000,
       subCase: run.item.subCase,
       correct: g.members > 0 && g.inside === g.members,
