@@ -45,7 +45,7 @@ subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
 | **Sort** | The section's sort contract, as lead or wingman: which contact you shoot and what, if anything, you say. |
 | **Labels** | Type 3 labels (azimuth, range, wall, ladder, vic, champagne, box): naming the shape of a picture, or building the picture from a label call. |
 | **Correlate** | Deciding whether a contact on your scope is the group the controller called, or calling clean; then setting the antenna and scan to meld. |
-| **Timeline** | Which timeline step is due at a given range, how long until the next one, and which way to crank after a shot. |
+| **Timeline** | The order of the BVR timeline's steps and what each one means, how little time a given closure leaves between two steps, and which way to crank after a shot. |
 | **Brevity** | Brevity words and their meanings. |
 
 Each drill has its own difficulty settings, gives more items on what you miss, and keeps personal

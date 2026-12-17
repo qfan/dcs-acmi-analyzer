@@ -1583,11 +1583,11 @@ export const en = {
       },
       timeline: {
         title: "Timeline",
-        desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), seconds until a step at a given closure, and which way to crank after the shot.",
+        desc: "Quick cards on the BVR timeline against one hot group: the order of the steps (commit, tactical range, meld, employ, crank, defend) and what each one means, how much time lies between two steps at a given closure, and which way to crank after the shot.",
         cards: "Cards",
         cardsHint:
-          "Ladder: which step is due at a range. Closure: seconds until a step. Crank: which way to crank after the shot. Mixed: all three, mostly ladder.",
-        cardKinds: { ladder: "Ladder", closure: "Closure", crank: "Crank", mixed: "Mixed" },
+          "Steps: the order of the steps and what each means. Closure: seconds between two steps at your SOP ranges. Crank: which way to crank after the shot. Mixed: all three.",
+        cardKinds: { steps: "Steps", closure: "Closure", crank: "Crank", mixed: "Mixed" },
       },
       brevity: {
         title: "Brevity",
@@ -1898,12 +1898,18 @@ export const en = {
     },
     timeline: {
       seconds: "{{s}} s",
-      ladder: "Single group, hot, {{nm}} nm.",
-      ladderSpiked: "Single group, hot, {{nm}} nm. You are spiked.",
-      closure: "Group {{nm}} nm, hot, closure {{kt}} kt. Seconds until {{step}} ({{stepNm}} nm)?",
+      stepNext: "Single group, hot. You have just reached {{step}}. What comes next?",
+      stepBefore: "Single group, hot. What comes just before {{step}}?",
+      stepWhich: "Which step is this? {{meaning}}",
+      stepMeaning: "What does {{step}} mean?",
+      order: "The order: {{list}}.",
+      stepWhy: "{{step}}: {{meaning}}",
+      closure:
+        "Closure {{kt}} kt. {{from}} is at {{fromNm}} nm and {{to}} at {{toNm}} nm. How long between them?",
       closureWhy:
-        "{{kt}} kt is {{perMin}} nm a minute. {{dist}} nm to go: {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
-      pickStep: "Which step of the timeline is due now?",
+        "{{kt}} kt is {{perMin}} nm a minute. {{from}} to {{to}} is {{dist}} nm: {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Pick the step.",
+      pickMeaning: "Pick the meaning.",
       pickTime: "Pick the time.",
       pickCrank: "Which way do you crank?",
       crank: "You just shot the hot group: bearing {{brg}}, {{nm}} nm. Your heading is {{hdg}}.",
@@ -1931,14 +1937,15 @@ export const en = {
         crank: "CRANK and support",
         defend: "DEFEND",
       },
-      why: {
-        commit: "Commit no later than {{nm}} nm: inside it, commit on the group.",
-        tactical: "Tactical range is {{nm}} nm: expect the controller's tactical range call.",
-        meld: "Meld at {{nm}} nm: get the called group on your own radar.",
-        employ: "Employ from {{nm}} nm: shoot your sort contract, then crank.",
+      meanings: {
+        commit: "Decide to take on the group and start the intercept.",
+        tactical: "Expect the controller's range call on the group as it closes.",
+        meld: "Find the called group on your own radar.",
+        employ: "Shoot your sort contract.",
         crank:
-          "Past the employ-by range your missile is off: crank to {{ata}}° and support it. Being spiked outside the defend range is not yet a reason to defend.",
-        defend: "Defend no later than {{nm}} nm: still spiked here, defend.",
+          "Your missile is off: turn to put the target well off your nose, keeping it on your radar to support the missile.",
+        defend:
+          "Still spiked at the no-later-than range: react to the threat's missile. Being spiked any earlier is not yet a reason to.",
       },
     },
     brevity: {

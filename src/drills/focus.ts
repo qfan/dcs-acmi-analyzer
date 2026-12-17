@@ -65,7 +65,7 @@ export function focusDifficulty(d: DrillDifficulty, f: Focus): DrillDifficulty {
     }
     case "timeline": {
       const sc = TIMELINE_SUBCASES[i];
-      const want = sc === "closure" ? "closure" : sc === "crankDir" ? "crank" : "ladder";
+      const want = sc === "closure" ? "closure" : sc === "crankDir" ? "crank" : "steps";
       if (out.timeline.cards !== want && out.timeline.cards !== "mixed") out.timeline.cards = "mixed";
       break;
     }

@@ -2,9 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CLOSURES_KT,
   crankTurn,
-  dueAt,
   makeTimelineCard,
-  rangesFor,
   TIMELINE_EVENTS,
   TIMELINE_SUBCASES,
   targetSide,
@@ -27,72 +25,84 @@ describe("drills: timeline", () => {
     ]);
   });
 
-  it("says which step is due at a range", () => {
-    const l = timelineLadder(DEFAULT_SOP);
-    expect(dueAt(l, 60)).toEqual([]);
-    expect(dueAt(l, 50)).toEqual(["commit"]);
-    expect(dueAt(l, 46)).toEqual(["commit"]);
-    expect(dueAt(l, 45)).toEqual(["tactical"]);
-    expect(dueAt(l, 41)).toEqual(["tactical"]);
-    expect(dueAt(l, 38)).toEqual(["meld"]);
-    expect(dueAt(l, 33)).toEqual(["employ"]);
-    expect(dueAt(l, 30)).toEqual(["crank"]);
-    expect(dueAt(l, 9)).toEqual(["crank"]);
-    expect(dueAt(l, 8)).toEqual(["defend"]);
-  });
-
-  it("gives each step the whole-nm ranges where it alone is due", () => {
-    const l = timelineLadder(DEFAULT_SOP);
-    expect(rangesFor(l, "commit")).toEqual([46, 47, 48, 49, 50]);
-    expect(rangesFor(l, "employ")).toEqual([31, 32, 33, 34, 35]);
-    expect(rangesFor(l, "defend")).toEqual([3, 4, 5, 6, 7, 8]);
-  });
-
-  it("follows an edited SOP, and accepts both steps when two share a range", () => {
-    const sop: SopProfile = { ...DEFAULT_SOP, tacRangeNm: 50, meldRangeNm: 36 };
-    const l = timelineLadder(sop);
-    expect(dueAt(l, 47)).toEqual(["commit", "tactical"]);
-    expect(dueAt(l, 36)).toEqual(["meld"]);
-    // Commit and tactical share 50 nm: no card can ask for either alone without accepting both.
-    for (let s = 1; s < 200; s++) {
-      const c = makeTimelineCard(makeRng(s), sop, "ladder");
-      if (c.kind !== "ladder") throw new Error("ladder only");
-      expect(c.answers.length).toBeGreaterThan(0);
-      for (const a of c.answers) expect(dueAt(l, c.rangeNm)).toContain(a);
-    }
-  });
-
-  it("makes ladder cards whose answer matches the range, with every step offered", () => {
+  it("makes step cards on the order of the steps and their meaning", () => {
     const seen = new Set<string>();
-    for (let s = 1; s < 400; s++) {
-      const c = makeTimelineCard(makeRng(s), DEFAULT_SOP, "ladder");
-      if (c.kind !== "ladder") throw new Error("ladder only");
-      expect(c.answers).toEqual(dueAt(timelineLadder(DEFAULT_SOP), c.rangeNm));
-      expect(c.options).toEqual([...TIMELINE_EVENTS]);
-      expect(TIMELINE_SUBCASES[c.subCase]).toBe(c.answers[0]);
-      expect(timelineCorrect(c, c.answers[0] as never)).toBe(true);
-      if (c.answers[0] === "defend") expect(c.spiked).toBe(true);
-      if (c.answers[0] !== "defend" && c.answers[0] !== "crank") expect(c.spiked).toBe(false);
-      seen.add(c.answers[0] as string);
+    for (let s = 1; s < 600; s++) {
+      const c = makeTimelineCard(makeRng(s), DEFAULT_SOP, "steps");
+      if (c.kind !== "step") throw new Error("steps only");
+      const i = TIMELINE_EVENTS.indexOf(c.answer);
+      expect(c.subCase).toBe(i);
+      expect(TIMELINE_SUBCASES[c.subCase]).toBe(c.answer);
+      if (c.ask === "next") expect(c.given).toBe(TIMELINE_EVENTS[i - 1]);
+      if (c.ask === "before") expect(c.given).toBe(TIMELINE_EVENTS[i + 1]);
+      if (c.ask === "which" || c.ask === "meaning") expect(c.given).toBe(c.answer);
+      expect(c.options).toHaveLength(4);
+      expect(new Set(c.options).size).toBe(4);
+      expect(c.options).toContain(c.answer);
+      // An order card never offers the step it names, and always offers the step on its far side.
+      if (c.ask === "next" || c.ask === "before") {
+        expect(c.options).not.toContain(c.given);
+        const far = TIMELINE_EVENTS[i + (c.ask === "next" ? -2 : 2)];
+        if (far) expect(c.options).toContain(far);
+      }
+      expect(timelineCorrect(c, c.answer)).toBe(true);
+      expect(timelineCorrect(c, c.options.find((o) => o !== c.answer) as never)).toBe(false);
+      seen.add(`${c.ask}:${c.answer}`);
     }
-    expect(seen.size).toBe(TIMELINE_EVENTS.length);
+    // Nothing comes before commit or after defend; every other pairing turns up.
+    expect(seen.has("next:commit")).toBe(false);
+    expect(seen.has("before:defend")).toBe(false);
+    expect(seen.size).toBe(TIMELINE_EVENTS.length * 4 - 2);
   });
 
-  it("makes closure cards with whole-second answers and four distinct choices", () => {
+  it("does not use SOP ranges on step cards", () => {
+    const sop: SopProfile = { ...DEFAULT_SOP, tacRangeNm: 50, meldRangeNm: 20, defendNltNm: 12 };
+    for (let s = 1; s < 50; s++) {
+      expect(makeTimelineCard(makeRng(s), sop, "steps")).toEqual(
+        makeTimelineCard(makeRng(s), DEFAULT_SOP, "steps"),
+      );
+    }
+  });
+
+  it("makes closure cards: time between two steps at the SOP ranges, in whole seconds", () => {
+    const ranges = new Map(timelineLadder(DEFAULT_SOP).map((x) => [x.event, x.fromNm]));
+    const pairs = new Set<string>();
     for (let s = 1; s < 400; s++) {
       const c = makeTimelineCard(makeRng(s), DEFAULT_SOP, "closure");
       if (c.kind !== "closure") throw new Error("closure only");
       expect(CLOSURES_KT).toContain(c.closureKt);
       expect(c.nmPerMin).toBe(c.closureKt / 60);
-      expect(c.answerS).toBe(((c.rangeNm - c.targetNm) * 60) / c.nmPerMin);
+      expect(c.fromNm).toBe(ranges.get(c.from));
+      expect(c.toNm).toBe(ranges.get(c.to));
+      expect(TIMELINE_EVENTS.indexOf(c.from)).toBeLessThan(TIMELINE_EVENTS.indexOf(c.to));
+      expect(c.answerS).toBe(((c.fromNm - c.toNm) * 60) / c.nmPerMin);
       expect(Number.isInteger(c.answerS)).toBe(true);
       expect(c.options).toHaveLength(4);
       expect(new Set(c.options).size).toBe(4);
       expect(c.options).toContain(c.answerS);
       expect(c.options.every((o) => o > 0)).toBe(true);
-      expect(["commit", "tactical", "meld", "employ"]).toContain(c.target);
       expect(timelineCorrect(c, c.answerS)).toBe(true);
       expect(timelineCorrect(c, c.options.find((o) => o !== c.answerS) as number)).toBe(false);
+      pairs.add(`${c.from}-${c.to}`);
+    }
+    expect([...pairs].sort()).toEqual(
+      [
+        "commit-tactical",
+        "tactical-meld",
+        "meld-employ",
+        "employ-crank",
+        "crank-defend",
+        "commit-employ",
+      ].sort(),
+    );
+  });
+
+  it("skips step pairs that an edited SOP puts at one range", () => {
+    const sop: SopProfile = { ...DEFAULT_SOP, tacRangeNm: 50 };
+    for (let s = 1; s < 200; s++) {
+      const c = makeTimelineCard(makeRng(s), sop, "closure");
+      if (c.kind !== "closure") throw new Error("closure only");
+      expect(c.fromNm - c.toNm).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -157,7 +167,7 @@ describe("drills: timeline", () => {
     }
   });
 
-  it("mixes about one closure and one crank card in five, and leans toward weak sub-cases", () => {
+  it("mixes about three closure and two crank cards in ten, and leans toward weak sub-cases", () => {
     const rng = makeRng(7);
     let closure = 0;
     let crank = 0;
@@ -166,16 +176,16 @@ describe("drills: timeline", () => {
       if (k === "closure") closure++;
       if (k === "crank") crank++;
     }
-    expect(closure / 2000).toBeGreaterThan(0.14);
-    expect(closure / 2000).toBeLessThan(0.27);
+    expect(closure / 2000).toBeGreaterThan(0.24);
+    expect(closure / 2000).toBeLessThan(0.36);
     expect(crank / 2000).toBeGreaterThan(0.14);
-    expect(crank / 2000).toBeLessThan(0.27);
+    expect(crank / 2000).toBeLessThan(0.26);
 
     const w = TIMELINE_SUBCASES.map((sc) => (sc === "meld" ? 20 : 1));
     let meld = 0;
     for (let i = 0; i < 1000; i++) {
-      const c = makeTimelineCard(rng, DEFAULT_SOP, "ladder", w);
-      if (c.kind === "ladder" && c.answers[0] === "meld") meld++;
+      const c = makeTimelineCard(rng, DEFAULT_SOP, "steps", w);
+      if (c.kind === "step" && c.answer === "meld") meld++;
     }
     expect(meld / 1000).toBeGreaterThan(0.6);
   });

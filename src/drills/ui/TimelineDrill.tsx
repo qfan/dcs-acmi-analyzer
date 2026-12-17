@@ -1,8 +1,8 @@
 /**
- * Drill 8, Timeline: quick cards against one hot group. Ladder cards ask which step of the BVR
- * timeline is due at a range; closure cards ask how many seconds until a step at a given closure;
- * crank cards ask which way to crank after the shot. The ranges and the crank angle are the
- * player's SOP numbers, so the cards follow an edited SOP.
+ * Drill 8, Timeline: quick cards against one hot group. Step cards ask the order of the BVR
+ * timeline's steps and what each means; closure cards ask how many seconds lie between two steps at
+ * a given closure; crank cards ask which way to crank after the shot. Closure and crank cards use
+ * the player's SOP ranges and crank angle, so they follow an edited SOP.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,17 +11,16 @@ import {
   type CrankCard,
   crankTurn,
   makeTimelineCard,
+  TIMELINE_EVENTS,
   TIMELINE_SUBCASES,
   type TimelineCard,
   type TimelineEvent,
   targetSide,
   timelineCorrect,
-  timelineLadder,
 } from "../gen/timeline.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { TimelineDifficulty } from "../settings/difficulty.ts";
-import type { SopProfile } from "../settings/sop.ts";
 import { angleDiffDeg } from "../world/geo.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
@@ -30,7 +29,8 @@ import { useRetry } from "./useRetry.ts";
 
 const ITEMS = 10;
 
-export const timelineSetKey = (d: TimelineDifficulty): string => `timeline:${d.cards}`;
+// "timeline2": sets from before the step cards had different cards, so their bests do not carry over.
+export const timelineSetKey = (d: TimelineDifficulty): string => `timeline2:${d.cards}`;
 
 type Choice = TimelineEvent | number;
 
@@ -78,10 +78,6 @@ function CrankScope({ card, picked, label }: { card: CrankCard; picked: number |
     </svg>
   );
 }
-
-/** The range at which each step starts, for the explanation after an answer. */
-const stepRange = (sop: SopProfile, e: TimelineEvent): number =>
-  timelineLadder(sop).find((s) => s.event === e)?.fromNm ?? 0;
 
 export function TimelineDrill({
   ctx,
@@ -202,21 +198,29 @@ export function TimelineDrill({
   const label = (o: Choice): string => {
     if (card.kind === "crank")
       return t(`drills.timeline.crankOption.${crankTurn(card, o as number)}`, { hdg: hdg3(o as number) });
-    return typeof o === "number" ? t("drills.timeline.seconds", { s: o }) : t(`drills.timeline.events.${o}`);
+    if (typeof o === "number") return t("drills.timeline.seconds", { s: o });
+    if (card.kind === "step" && card.ask === "meaning") return t(`drills.timeline.meanings.${o}`);
+    return t(`drills.timeline.events.${o}`);
   };
   const isRight = (o: Choice) => timelineCorrect(card, o);
 
   let question: string;
   let explain: string;
-  if (card.kind === "ladder") {
-    question = t(card.spiked ? "drills.timeline.ladderSpiked" : "drills.timeline.ladder", {
-      nm: card.rangeNm,
-    });
-    const e = card.answers[0] as TimelineEvent;
-    explain = t(`drills.timeline.why.${e}`, {
-      nm: stepRange(ctx.sop, e),
-      ata: ctx.sop.crankAtaDeg,
-    });
+  if (card.kind === "step") {
+    const step = (e: TimelineEvent) => t(`drills.timeline.events.${e}`);
+    question =
+      card.ask === "which"
+        ? t("drills.timeline.stepWhich", { meaning: t(`drills.timeline.meanings.${card.answer}`) })
+        : t(
+            `drills.timeline.${card.ask === "next" ? "stepNext" : card.ask === "before" ? "stepBefore" : "stepMeaning"}`,
+            {
+              step: step(card.given),
+            },
+          );
+    explain = `${t("drills.timeline.order", { list: TIMELINE_EVENTS.map(step).join(" → ") })} ${t(
+      "drills.timeline.stepWhy",
+      { step: step(card.answer), meaning: t(`drills.timeline.meanings.${card.answer}`) },
+    )}`;
   } else if (card.kind === "crank") {
     const others = card.others.length
       ? t("drills.timeline.crankOthers", {
@@ -242,16 +246,16 @@ export function TimelineDrill({
     const key = `drills.timeline.crankWhy.${why}` as const;
     explain = t(key, { ata: ctx.sop.crankAtaDeg, hdg: hdg3(card.answerHdgDeg) });
   } else {
-    question = t("drills.timeline.closure", {
-      nm: card.rangeNm,
-      kt: card.closureKt.toLocaleString("en-US"),
-      step: t(`drills.timeline.events.${card.target}`),
-      stepNm: card.targetNm,
-    });
+    const kt = card.closureKt.toLocaleString("en-US");
+    const from = t(`drills.timeline.events.${card.from}`);
+    const to = t(`drills.timeline.events.${card.to}`);
+    question = t("drills.timeline.closure", { kt, from, fromNm: card.fromNm, to, toNm: card.toNm });
     explain = t("drills.timeline.closureWhy", {
-      kt: card.closureKt.toLocaleString("en-US"),
+      kt,
       perMin: card.nmPerMin,
-      dist: card.rangeNm - card.targetNm,
+      from,
+      to,
+      dist: card.fromNm - card.toNm,
       s: card.answerS,
     });
   }
@@ -271,8 +275,8 @@ export function TimelineDrill({
         />
       )}
       <p className="dr-prompt">
-        {card.kind === "ladder"
-          ? t("drills.timeline.pickStep")
+        {card.kind === "step"
+          ? t(card.ask === "meaning" ? "drills.timeline.pickMeaning" : "drills.timeline.pickStep")
           : card.kind === "crank"
             ? t("drills.timeline.pickCrank")
             : t("drills.timeline.pickTime")}

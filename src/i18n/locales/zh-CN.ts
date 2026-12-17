@@ -1545,11 +1545,11 @@ export const zhCN = {
       },
       timeline: {
         title: "时间线",
-        desc: "针对一个 hot 编组的 BVR 时间线快速卡片，使用你的 SOP 数值：某个距离上该做哪一步（commit、战术距离、meld、发射、crank、防御）、在给定接近率下到某一步还有几秒，以及发射后往哪边 crank。",
+        desc: "针对一个 hot 编组的 BVR 时间线快速卡片：各步骤的顺序（commit、战术距离、meld、发射、crank、防御）及其含义，在给定接近率下两步之间有多少时间，以及发射后往哪边 crank。",
         cards: "卡片",
         cardsHint:
-          "阶梯：某个距离上该做哪一步。接近率：到某一步还有几秒。Crank：发射后往哪边 crank。混合：三种都有，以阶梯为主。",
-        cardKinds: { ladder: "阶梯", closure: "接近率", crank: "Crank", mixed: "混合" },
+          "步骤：各步骤的顺序和含义。接近率：在你的 SOP 距离上两步之间有几秒。Crank：发射后往哪边 crank。混合：三种都有。",
+        cardKinds: { steps: "步骤", closure: "接近率", crank: "Crank", mixed: "混合" },
       },
       brevity: {
         title: "简语（Brevity）",
@@ -1848,12 +1848,17 @@ export const zhCN = {
     },
     timeline: {
       seconds: "{{s}} 秒",
-      ladder: "单个编组，hot，{{nm}} nm。",
-      ladderSpiked: "单个编组，hot，{{nm}} nm。你被 spiked。",
-      closure: "编组 {{nm}} nm，hot，接近率 {{kt}} kt。到 {{step}}（{{stepNm}} nm）还有几秒？",
+      stepNext: "单个编组，hot。你刚到达 {{step}}。下一步是什么？",
+      stepBefore: "单个编组，hot。{{step}} 之前的一步是什么？",
+      stepWhich: "这是哪一步？{{meaning}}",
+      stepMeaning: "{{step}} 是什么意思？",
+      order: "顺序：{{list}}。",
+      stepWhy: "{{step}}：{{meaning}}",
+      closure: "接近率 {{kt}} kt。{{from}} 在 {{fromNm}} nm，{{to}} 在 {{toNm}} nm。两者之间有多少时间？",
       closureWhy:
-        "{{kt}} kt 即每分钟 {{perMin}} nm。还剩 {{dist}} nm：{{dist}} ÷ {{perMin}} × 60 = {{s}} 秒。",
-      pickStep: "现在该做时间线上的哪一步？",
+        "{{kt}} kt 即每分钟 {{perMin}} nm。{{from}} 到 {{to}} 相距 {{dist}} nm：{{dist}} ÷ {{perMin}} × 60 = {{s}} 秒。",
+      pickStep: "选择步骤。",
+      pickMeaning: "选择含义。",
       pickTime: "选择时间。",
       pickCrank: "往哪边 crank？",
       crank: "你刚向 hot 编组发射：方位 {{brg}}，{{nm}} nm。你的航向 {{hdg}}。",
@@ -1879,14 +1884,13 @@ export const zhCN = {
         crank: "CRANK 并支援导弹",
         defend: "DEFEND",
       },
-      why: {
-        commit: "最晚在 {{nm}} nm commit：进入该距离后，对该编组 commit。",
-        tactical: "战术距离为 {{nm}} nm：预期管制员的战术距离呼叫。",
-        meld: "在 {{nm}} nm meld：用自己的雷达找到被呼叫的编组。",
-        employ: "从 {{nm}} nm 开始发射：按 sort 约定发射，然后 crank。",
-        crank:
-          "过了最晚发射距离，导弹已发射：crank 到 {{ata}}° 并支援导弹。在防御距离之外被 spiked 还不是防御的理由。",
-        defend: "最晚在 {{nm}} nm 防御：此时仍被 spiked，立即防御。",
+      meanings: {
+        commit: "决定接战该编组，开始拦截。",
+        tactical: "预期管制员对接近中的编组发出呼叫。",
+        meld: "用自己的雷达找到被呼叫的编组。",
+        employ: "按 sort 约定向你的目标开火。",
+        crank: "导弹已离架：转弯让目标远离机头，但保持在雷达范围内以继续制导导弹。",
+        defend: "到了最晚距离仍被 spiked：对敌方导弹做出反应。更早被 spiked 还不是理由。",
       },
     },
     brevity: {

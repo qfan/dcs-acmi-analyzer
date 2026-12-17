@@ -114,9 +114,9 @@ export interface CorrelateDifficulty {
   meld: boolean;
 }
 
-/** Drill 8, Timeline: which timeline step is due at a range, closure arithmetic, crank direction. */
+/** Drill 8, Timeline: the order and meaning of the steps, time between steps at a closure, crank direction. */
 export interface TimelineDifficulty {
-  cards: "ladder" | "closure" | "crank" | "mixed";
+  cards: "steps" | "closure" | "crank" | "mixed";
 }
 
 /** "Threat to me?": from a bullseye call and your own position, the group's BRAA, side or aspect. */

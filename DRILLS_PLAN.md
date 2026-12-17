@@ -90,7 +90,7 @@ Grouped by how they show up in a fight. ★ marks the ones players name as harde
 
 | # | Skill | Source |
 |---|---|---|
-| D1 | **Timeline ladder**: commit, targeted, tactical, meld, sort, employ/crank, decision, NLT defend; the call for each. | BVR deck, AIC Type 2 (TAC/threat ranges), MQT |
+| D1 | **Timeline steps**: commit, targeted, tactical, meld, sort, employ/crank, decision, NLT defend; their order and the call for each. | BVR deck, AIC Type 2 (TAC/threat ranges), MQT |
 | D2 | **Winning or losing → banzai, skate or abort**, including the range to the next group. | BVR deck, MQT |
 | D3 | **Closure arithmetic**: at ~1,200 kt Vc you close 20 nm a minute (30 s per 10 nm), so "how long until meld?" | BVR deck |
 
@@ -332,12 +332,17 @@ press CLEAN.
 
 ### Timeline (C3, D1, D3)
 
-Quick cards, all from the player's own SOP ranges, so edited ranges change the answers.
+Quick cards against one hot group. The SOP ranges are one example for one set of conditions (altitude,
+speed, the threat's missile), so no card asks the player to recall them.
 
-- *Ladder:* "group at 38 nm, hot: what is due now?" The answer is the latest step already reached
-  (commit, tactical, meld, employ, crank, defend). Defend always comes with a spike.
-- *Closure:* "52 nm, 1,200 kt (20 nm/min): seconds to meld?" The wrong options are the usual slips
-  (time to merge, the rule of thumb times three, the rate doubled or halved).
+- *Steps:* the order of the steps (commit, tactical range, meld, employ, crank and support, defend)
+  and what each one means: "you have just reached meld: what comes next?", "what comes just before
+  crank?", "which step is this: find the called group on your own radar?", or the reverse. Order
+  cards always offer the step on the wrong side as a choice.
+- *Closure:* two steps, both with their SOP ranges shown, and a closure: "1,800 kt, meld at 40 nm,
+  employ at 35 nm: how long between them?" (10 s). The point is how little time a high closure leaves
+  between steps. The wrong options are the usual slips (time to the merge, the rule of thumb times
+  three, the answer doubled or halved).
 - *Crank:* after a shot at one group, which way and to what heading to crank: away from the other
   groups when they sit on one side of the target, otherwise the short way, to the SOP crank angle. A
   small scope shows the picture and, after the answer, the right heading.

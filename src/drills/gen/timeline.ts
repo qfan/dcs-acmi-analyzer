@@ -1,12 +1,13 @@
 /**
- * Drill 8 items, "Timeline" (D1, D3): quick cards on the BVR timeline against one hot group, built
- * from the player's SOP numbers.
+ * Drill 8 items, "Timeline" (D1, D3, C3): quick cards on the BVR timeline against one hot group.
  *
- * - Ladder: "single group, hot, 43 nm": which step of the timeline is due? Commit, tactical range,
- *   meld, employ, crank and support, or defend (when still spiked at the defend range).
- * - Closure: "group 62 nm hot, closure 1,200 kt: seconds until meld?", from the rule that the
- *   closure in knots over 60 is the nm closed each minute.
- *
+ * - Steps: the order of the steps (commit, tactical range, meld, employ, crank and support, defend)
+ *   and what each one means. "You have just reached meld: what comes next?", "which step is this?"
+ *   No ranges: the SOP numbers are one sample for one set of conditions, so the cards teach the
+ *   sequence, not the figures.
+ * - Closure: two steps at the player's SOP ranges and a closure rate; how many seconds between them?
+ *   From the rule that the closure in knots over 60 is the nm closed each minute. The point is how
+ *   little time there is between steps at a high closure.
  * - Crank: you have shot the hot group; which way do you crank? Away from any other group, else
  *   the short way, to the SOP's crank angle off the nose (DRILLS_PLAN C3).
  *
@@ -17,22 +18,19 @@ import type { SopProfile } from "../settings/sop.ts";
 import { angleDiffDeg, wrap360 } from "../world/geo.ts";
 import { pick, weightedIndex } from "./common.ts";
 
-/** Timeline steps, farthest first. The index is the adaptive sub-case. */
+/** Timeline steps in the order they happen. The index is the adaptive sub-case of a step card. */
 export const TIMELINE_EVENTS = ["commit", "tactical", "meld", "employ", "crank", "defend"] as const;
 export type TimelineEvent = (typeof TIMELINE_EVENTS)[number];
 
-/** Adaptive sub-cases: one per ladder step, then the closure cards, then the crank cards. */
+/** Adaptive sub-cases: one per step (its order and meaning), then the closure cards, then the crank cards. */
 export const TIMELINE_SUBCASES = [...TIMELINE_EVENTS, "closure", "crankDir"] as const;
 const CLOSURE_SUBCASE = TIMELINE_SUBCASES.indexOf("closure");
 const CRANK_SUBCASE = TIMELINE_SUBCASES.indexOf("crankDir");
 
-export type TimelineCards = "ladder" | "closure" | "crank" | "mixed";
+export type TimelineCards = "steps" | "closure" | "crank" | "mixed";
 
 /** Closures offered on closure cards (kt); each is a whole number of nm per minute. */
 export const CLOSURES_KT = [600, 900, 1200, 1500, 1800] as const;
-
-/** Shortest range a defend card uses (nm). */
-const DEFEND_MIN_NM = 3;
 
 export interface LadderStep {
   event: TimelineEvent;
@@ -57,44 +55,34 @@ export function timelineLadder(sop: SopProfile): LadderStep[] {
   return steps.sort((a, b) => b.fromNm - a.fromNm);
 }
 
-/** Steps due at a range: the nearest step already reached, and any step that starts at the same range. */
-export function dueAt(ladder: LadderStep[], rangeNm: number): TimelineEvent[] {
-  const reached = ladder.filter((s) => s.fromNm >= rangeNm);
-  const last = reached[reached.length - 1];
-  if (!last) return [];
-  return reached.filter((s) => s.fromNm === last.fromNm).map((s) => s.event);
-}
+/**
+ * What a step card asks: the step after a given one, the step before it, which step a meaning
+ * describes, or what a step means.
+ */
+export type StepAsk = "next" | "before" | "which" | "meaning";
 
-/** Whole-nm ranges at which a step is the one due (empty when a neighbour shares its range). */
-export function rangesFor(ladder: LadderStep[], event: TimelineEvent): number[] {
-  const i = ladder.findIndex((s) => s.event === event);
-  const s = ladder[i];
-  if (!s) return [];
-  const lower = ladder.slice(i + 1).find((x) => x.fromNm < s.fromNm)?.fromNm ?? 0;
-  const lo = Math.max(Math.floor(lower) + 1, event === "defend" ? DEFEND_MIN_NM : 1);
-  const out: number[] = [];
-  for (let r = lo; r <= Math.floor(s.fromNm); r++) if (dueAt(ladder, r).includes(event)) out.push(r);
-  return out;
-}
-
-export interface LadderCard {
-  kind: "ladder";
-  rangeNm: number;
-  /** Spiked: someone's radar is on you. Shown on crank and defend cards. */
-  spiked: boolean;
-  /** Every right answer (more than one only when two steps share a range). */
-  answers: TimelineEvent[];
+export interface StepCard {
+  kind: "step";
+  ask: StepAsk;
+  /** The step named in the question (for "which", the answer, whose meaning is shown). */
+  given: TimelineEvent;
+  answer: TimelineEvent;
+  /** Four steps, one of them `answer`. On a "meaning" card each is shown as its meaning. */
   options: TimelineEvent[];
   subCase: number;
 }
 
 export interface ClosureCard {
   kind: "closure";
-  rangeNm: number;
   closureKt: number;
   nmPerMin: number;
-  target: TimelineEvent;
-  targetNm: number;
+  /** The earlier step and its SOP range. */
+  from: TimelineEvent;
+  fromNm: number;
+  /** The later step and its SOP range. */
+  to: TimelineEvent;
+  toNm: number;
+  /** Seconds between the two, rounded to the second. */
   answerS: number;
   /** Four choices in seconds, one of them `answerS`. */
   options: number[];
@@ -123,10 +111,10 @@ export interface CrankCard {
   subCase: number;
 }
 
-export type TimelineCard = LadderCard | ClosureCard | CrankCard;
+export type TimelineCard = StepCard | ClosureCard | CrankCard;
 
 export const timelineCorrect = (card: TimelineCard, choice: TimelineEvent | number): boolean => {
-  if (card.kind === "ladder") return card.answers.includes(choice as TimelineEvent);
+  if (card.kind === "step") return choice === card.answer;
   if (card.kind === "closure") return choice === card.answerS;
   return choice === card.answerHdgDeg;
 };
@@ -147,51 +135,90 @@ function shuffle<T>(rng: Rng, xs: T[]): T[] {
   return xs;
 }
 
-function ladderCard(rng: Rng, ladder: LadderStep[], event: TimelineEvent): LadderCard {
-  const rangeNm = pick(rng, rangesFor(ladder, event));
-  const answers = dueAt(ladder, rangeNm);
-  // Spiked shows only where it can't change the answer: on a defend card it is the reason to
-  // defend, and on a crank card it teaches that being spiked outside the defend range isn't one.
-  const spiked = event === "defend" || (event === "crank" && rng() < 0.5);
+/** Which asks fit a step: nothing comes before commit, nothing after defend. */
+const asksFor = (i: number): StepAsk[] => {
+  const out: StepAsk[] = ["which", "meaning"];
+  if (i > 0) out.push("next");
+  if (i < TIMELINE_EVENTS.length - 1) out.push("before");
+  return out;
+};
+
+/**
+ * A step card about one step. An order card names the step's neighbour and asks for this one; its
+ * wrong options always include the step on the other side, the usual slip.
+ */
+function stepCard(rng: Rng, i: number): StepCard {
+  const answer = TIMELINE_EVENTS[i] as TimelineEvent;
+  const ask = pick(rng, asksFor(i));
+  const given =
+    ask === "next"
+      ? (TIMELINE_EVENTS[i - 1] as TimelineEvent)
+      : ask === "before"
+        ? (TIMELINE_EVENTS[i + 1] as TimelineEvent)
+        : answer;
+  const pool = TIMELINE_EVENTS.filter((e) => e !== answer && e !== given);
+  const slips: TimelineEvent[] = [];
+  // The step on the far side of the given one: "before" picked as "next", or the reverse.
+  const far = ask === "next" ? TIMELINE_EVENTS[i - 2] : ask === "before" ? TIMELINE_EVENTS[i + 2] : undefined;
+  if (far) slips.push(far);
+  for (const e of shuffle(rng, [...pool])) if (slips.length < 3 && !slips.includes(e)) slips.push(e);
   return {
-    kind: "ladder",
-    rangeNm,
-    spiked,
-    answers,
-    options: ladder.map((s) => s.event),
-    subCase: TIMELINE_EVENTS.indexOf(event),
+    kind: "step",
+    ask,
+    given,
+    answer,
+    options: shuffle(rng, [answer, ...slips]),
+    subCase: i,
   };
 }
 
-function closureCard(rng: Rng, ladder: LadderStep[]): ClosureCard {
-  const targets = ladder.filter((s) => s.fromNm >= 10 && s.event !== "crank" && s.event !== "defend");
-  const t = pick(rng, targets.length ? targets : ladder);
-  const closureKt = pick(rng, CLOSURES_KT);
+/** Step pairs a closure card can time: each step to the next, and commit to the shot. */
+function closurePairs(sop: SopProfile): [LadderStep, LadderStep][] {
+  const at = new Map(timelineLadder(sop).map((s) => [s.event, s]));
+  const step = (e: TimelineEvent) => at.get(e) as LadderStep;
+  const pairs: [LadderStep, LadderStep][] = [];
+  for (let i = 0; i + 1 < TIMELINE_EVENTS.length; i++)
+    pairs.push([step(TIMELINE_EVENTS[i] as TimelineEvent), step(TIMELINE_EVENTS[i + 1] as TimelineEvent)]);
+  pairs.push([step("commit"), step("employ")]);
+  // A hand-edited SOP can put two steps at one range or out of order; time only real gaps.
+  return pairs.filter(([a, b]) => Math.round(a.fromNm) - Math.round(b.fromNm) >= 2);
+}
+
+function closureCard(rng: Rng, sop: SopProfile): ClosureCard {
+  const pairs = closurePairs(sop);
+  const [a, b] = pairs.length
+    ? pick(rng, pairs)
+    : ([
+        { event: "meld", fromNm: 40 },
+        { event: "employ", fromNm: 35 },
+      ] as [LadderStep, LadderStep]);
+  const fromNm = Math.round(a.fromNm);
+  const toNm = Math.round(b.fromNm);
+  const distNm = fromNm - toNm;
+  // Prefer a closure that gives whole seconds, so the sum works out in the head.
+  const whole = CLOSURES_KT.filter((kt) => (distNm * 60 * 60) % kt === 0);
+  const closureKt = pick(rng, whole.length ? whole : CLOSURES_KT);
   const nmPerMin = closureKt / 60;
-  // Distances that come out in whole seconds.
-  const dists: number[] = [];
-  for (let d = 5; d <= 30; d++) if ((d * 60) % nmPerMin === 0) dists.push(d);
-  const distNm = pick(rng, dists);
-  const answerS = (distNm * 60) / nmPerMin;
-  const rangeNm = Math.round(t.fromNm) + distNm;
-  // Wrong answers from the usual slips: timing to the merge instead of the step, the 20 nm a
+  const answerS = Math.round((distNm * 60) / nmPerMin);
+  // Wrong answers from the usual slips: timing to the merge instead of the next step, the 20 nm a
   // minute rule at the wrong closure, a factor of two either way.
   const slips = [
-    Math.round((rangeNm * 60) / nmPerMin),
+    Math.round((fromNm * 60) / nmPerMin),
     distNm * 3,
     answerS * 2,
     Math.round(answerS / 2),
     Math.round(answerS * 1.5),
     Math.round((answerS * 2) / 3),
-  ].filter((s, i, a) => s > 0 && s !== answerS && a.indexOf(s) === i);
+  ].filter((s, i, arr) => s > 0 && s !== answerS && arr.indexOf(s) === i);
   const options = shuffle(rng, [answerS, ...shuffle(rng, slips).slice(0, 3)]);
   return {
     kind: "closure",
-    rangeNm,
     closureKt,
     nmPerMin,
-    target: t.event,
-    targetNm: Math.round(t.fromNm),
+    from: a.event,
+    fromNm,
+    to: b.event,
+    toNm,
     answerS,
     options,
     subCase: CLOSURE_SUBCASE,
@@ -254,24 +281,19 @@ export function makeTimelineCard(
   cards: TimelineCards,
   weights: readonly number[] = TIMELINE_SUBCASES.map(() => 1),
 ): TimelineCard {
-  const ladder = timelineLadder(sop);
-  const usable = TIMELINE_SUBCASES.map((sc, i) => {
+  const usable = TIMELINE_SUBCASES.map((sc) => {
     if (sc === "closure") return cards === "closure" || cards === "mixed";
     if (sc === "crankDir") return cards === "crank" || cards === "mixed";
-    return (
-      (cards === "ladder" || cards === "mixed") &&
-      rangesFor(ladder, TIMELINE_EVENTS[i] as TimelineEvent).length > 0
-    );
+    return cards === "steps" || cards === "mixed";
   });
-  // A mixed set leans toward the ladder: closure and crank are one card in five each at even weights.
-  const w = TIMELINE_SUBCASES.map((sc, i) =>
-    usable[i]
-      ? (weights[i] ?? 1) * (sc !== "closure" && sc !== "crankDir" ? 1 : cards === "mixed" ? 2 : 1)
-      : 0,
-  );
+  // At even weights a mixed set is half step cards, then closure (3 in 10) and crank (2 in 10).
+  const mix = (sc: string): number => {
+    if (cards !== "mixed") return 1;
+    return sc === "closure" ? 3 : sc === "crankDir" ? 2 : 5 / TIMELINE_EVENTS.length;
+  };
+  const w = TIMELINE_SUBCASES.map((sc, i) => (usable[i] ? (weights[i] ?? 1) * mix(sc) : 0));
   const i = weightedIndex(rng, w);
-  if (!usable[i]) return cards === "crank" ? crankCard(rng, sop) : closureCard(rng, ladder);
   if (i === CRANK_SUBCASE) return crankCard(rng, sop);
-  if (i === CLOSURE_SUBCASE) return closureCard(rng, ladder);
-  return ladderCard(rng, ladder, TIMELINE_EVENTS[i] as TimelineEvent);
+  if (i === CLOSURE_SUBCASE) return closureCard(rng, sop);
+  return stepCard(rng, i);
 }

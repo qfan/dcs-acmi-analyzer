@@ -75,10 +75,10 @@ describe("focusDifficulty", () => {
       "basic",
     );
 
-    d.timeline.cards = "ladder";
+    d.timeline.cards = "steps";
     const closure = TIMELINE_SUBCASES.indexOf("closure");
     expect(focusDifficulty(d, { drill: "timeline", subCase: closure }).timeline.cards).toBe("mixed");
-    expect(focusDifficulty(d, { drill: "timeline", subCase: 0 }).timeline.cards).toBe("ladder");
+    expect(focusDifficulty(d, { drill: "timeline", subCase: 0 }).timeline.cards).toBe("steps");
 
     d.brevity.tier = 1;
     const t3 = BREVITY.findIndex((b) => b.tier === 3);
@@ -116,9 +116,9 @@ describe("focused sets lean on the focus without giving it away", () => {
     between(hits / 200);
   });
 
-  it("timeline: a closure focus with ladder cards", () => {
+  it("timeline: a closure focus with step cards", () => {
     const d = defaults();
-    d.timeline.cards = "ladder";
+    d.timeline.cards = "steps";
     const focus: Focus = { drill: "timeline", subCase: TIMELINE_SUBCASES.indexOf("closure") };
     const fd = focusDifficulty(d, focus);
     const w = subCaseWeights(empty(), "timeline", TIMELINE_SUBCASES.length, focus);

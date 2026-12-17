@@ -1591,11 +1591,11 @@ export const fr = {
       },
       timeline: {
         title: "Timeline",
-        desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), combien de secondes avant une étape à un rapprochement donné, et de quel côté cranker après le tir.",
+        desc: "Cartes rapides sur la timeline BVR face à un groupe hot : l'ordre des étapes (commit, distance tactique, meld, tir, crank, défense) et le sens de chacune, le temps entre deux étapes à un rapprochement donné, et de quel côté cranker après le tir.",
         cards: "Cartes",
         cardsHint:
-          "Échelle : quelle étape est due à une distance. Rapprochement : secondes avant une étape. Crank : de quel côté cranker après le tir. Mélangé : les trois, surtout l'échelle.",
-        cardKinds: { ladder: "Échelle", closure: "Rapprochement", crank: "Crank", mixed: "Mélangé" },
+          "Étapes : l'ordre des étapes et leur sens. Rapprochement : secondes entre deux étapes à vos distances SOP. Crank : de quel côté cranker après le tir. Mélangé : les trois.",
+        cardKinds: { steps: "Étapes", closure: "Rapprochement", crank: "Crank", mixed: "Mélangé" },
       },
       brevity: {
         title: "Brevity",
@@ -1913,13 +1913,18 @@ export const fr = {
     },
     timeline: {
       seconds: "{{s}} s",
-      ladder: "Un seul groupe, hot, {{nm}} nm.",
-      ladderSpiked: "Un seul groupe, hot, {{nm}} nm. Vous êtes spiked.",
+      stepNext: "Un seul groupe, hot. Vous venez d'atteindre {{step}}. Quelle est l'étape suivante ?",
+      stepBefore: "Un seul groupe, hot. Quelle étape vient juste avant {{step}} ?",
+      stepWhich: "Quelle étape est-ce ? {{meaning}}",
+      stepMeaning: "Que signifie {{step}} ?",
+      order: "L'ordre : {{list}}.",
+      stepWhy: "{{step}} : {{meaning}}",
       closure:
-        "Groupe à {{nm}} nm, hot, rapprochement {{kt}} kt. Combien de secondes avant {{step}} ({{stepNm}} nm) ?",
+        "Rapprochement {{kt}} kt. {{from}} est à {{fromNm}} nm et {{to}} à {{toNm}} nm. Combien de temps entre les deux ?",
       closureWhy:
-        "{{kt}} kt, c'est {{perMin}} nm par minute. Reste {{dist}} nm : {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
-      pickStep: "Quelle étape de la timeline est due maintenant ?",
+        "{{kt}} kt, c'est {{perMin}} nm par minute. De {{from}} à {{to}} : {{dist}} nm, soit {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Choisissez l'étape.",
+      pickMeaning: "Choisissez la signification.",
       pickTime: "Choisissez le temps.",
       pickCrank: "De quel côté crankez-vous ?",
       crank: "Vous venez de tirer sur le groupe hot : relèvement {{brg}}, {{nm}} nm. Votre cap est {{hdg}}.",
@@ -1947,15 +1952,15 @@ export const fr = {
         crank: "CRANK et soutien",
         defend: "DEFEND",
       },
-      why: {
-        commit: "Commit au plus tard à {{nm}} nm : en deçà, engagez le groupe.",
-        tactical:
-          "La distance tactique est de {{nm}} nm : attendez l'appel de distance tactique du contrôleur.",
-        meld: "Meld à {{nm}} nm : prenez le groupe annoncé sur votre propre radar.",
-        employ: "Tir à partir de {{nm}} nm : tirez selon le contrat de sort, puis crank.",
+      meanings: {
+        commit: "Décidez de prendre le groupe et lancez l'interception.",
+        tactical: "Attendez l'appel du contrôleur sur le groupe qui se rapproche.",
+        meld: "Trouvez le groupe annoncé sur votre propre radar.",
+        employ: "Lancez votre missile sur la cible de votre contrat de sort.",
         crank:
-          "Passé la distance de tir au plus tard, votre missile est parti : crank à {{ata}}° et soutenez-le. Être spiked avant la distance de défense n'est pas encore une raison de défendre.",
-        defend: "Défense au plus tard à {{nm}} nm : toujours spiked ici, défendez.",
+          "Votre missile est parti : virez pour mettre la cible loin du nez, en la gardant sur votre radar pour guider le missile.",
+        defend:
+          "Toujours spiked à la distance limite : réagissez au missile adverse. Être spiked plus tôt n'en est pas encore une raison.",
       },
     },
     brevity: {
