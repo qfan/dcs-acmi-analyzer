@@ -15,6 +15,7 @@ import {
   THREAT_ASKS,
   type ThreatCard,
   type ThreatSide,
+  threatCardRange,
 } from "../gen/threat.ts";
 import { sayAgainPenalty } from "../grade.ts";
 import { type Progress, recordItem, recordSet, saveProgress, subCaseWeights } from "../progress.ts";
@@ -115,8 +116,9 @@ export function ThreatDrill({
         ctx.sop,
         cfg.ask,
         subCaseWeights(progress, "threat", THREAT_ASKS.length, ctx.focus),
+        threatCardRange(ctx.sop, ctx.names.controlType),
       ),
-    [rng, ctx.sop, cfg.ask, progress, ctx.focus],
+    [rng, ctx.sop, cfg.ask, progress, ctx.focus, ctx.names.controlType],
   );
   const [card, setCard] = useState<ThreatCard>(draw);
   const [index, setIndex] = useState(0);

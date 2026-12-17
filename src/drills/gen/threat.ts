@@ -11,7 +11,7 @@
  * Cards stay clear of the band edges, so each has one answer a careful estimate reaches.
  */
 import type { Rng } from "../../game/sim/rng.ts";
-import type { SopProfile } from "../settings/sop.ts";
+import { type SopProfile, threatRangeNm } from "../settings/sop.ts";
 import {
   type Aspect,
   angleDiffDeg,
@@ -43,6 +43,15 @@ const ASPECT_MARGIN_DEG = 8;
 /** Two BRAA choices count as different when the bearings differ by this much, or the ranges by RANGE_GAP. */
 const BEARING_GAP_DEG = 30;
 const RANGE_GAP_NM = 12;
+
+/**
+ * BRAA ranges a card uses. A controller gives a group inside threat range a THREAT BRAA call, not a
+ * bullseye call, so the group stays outside it (with the Mixed drill's 3 nm margin).
+ */
+export function threatCardRange(sop: SopProfile, controlType: 1 | 2 | 3): readonly [number, number] {
+  const threat = threatRangeNm(sop, controlType);
+  return [threat + 3, threat + 35];
+}
 
 export interface BullsPos {
   bearingDeg: number;
@@ -134,6 +143,7 @@ export function makeThreatCard(
   sop: SopProfile,
   setting: ThreatAskSetting,
   weights: readonly number[],
+  braaRange: readonly [number, number] = [10, 80],
 ): ThreatCard {
   const allowed = THREAT_ASKS.map((a) => setting === "mixed" || a === setting);
   const w = weights.map((x, i) => (allowed[i] ? x : 0));
@@ -149,7 +159,7 @@ export function makeThreatCard(
     };
     const group = {
       bearingDeg: bearingInt(Math.floor(rng() * 360)),
-      rangeNm: 10 + Math.floor(rng() * 61),
+      rangeNm: 10 + Math.floor(rng() * 81),
       altK: 15 + Math.floor(rng() * 21),
       track: pick(rng, CARDINALS),
     };
@@ -159,7 +169,7 @@ export function makeThreatCard(
     const braa = { bearingDeg: bearingInt(p.bearingDeg), rangeNm: Math.round(p.rangeNm) };
     const offNoseDeg = angleDiffDeg(p.bearingDeg, own.hdgDeg);
     const aspectDeg = targetAspectDeg(grpXY, cardinalDeg(group.track), ownXY);
-    const okRange = braa.rangeNm >= 10 && braa.rangeNm <= 80;
+    if (braa.rangeNm < braaRange[0] || braa.rangeNm > braaRange[1]) continue;
     const okSide = !nearEdge(Math.abs(offNoseDeg), [NOSE_MAX_DEG, TAIL_MIN_DEG], SIDE_MARGIN_DEG);
     const okAspect = !nearEdge(
       aspectDeg,
@@ -167,7 +177,7 @@ export function makeThreatCard(
       ASPECT_MARGIN_DEG,
     );
     // Give up on the margins after many tries (a hand-edited SOP can leave almost no room).
-    if (tries < 400 && !(okRange && okSide && okAspect)) continue;
+    if (tries < 400 && !(okSide && okAspect)) continue;
     const side = sideOf(offNoseDeg);
     const aspect = aspectCall(aspectDeg, sop);
     let options: string[];

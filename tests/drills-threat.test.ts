@@ -9,10 +9,11 @@ import {
   TAIL_MIN_DEG,
   THREAT_ASKS,
   type ThreatAskSetting,
+  threatCardRange,
 } from "../src/drills/gen/threat.ts";
 import { difficultyStore } from "../src/drills/settings/difficulty.ts";
 import { DEFAULT_NAMES } from "../src/drills/settings/names.ts";
-import { DEFAULT_SOP } from "../src/drills/settings/sop.ts";
+import { DEFAULT_SOP, threatRangeNm } from "../src/drills/settings/sop.ts";
 import { threatCall } from "../src/drills/ui/ThreatDrill.tsx";
 import {
   angleDiffDeg,
@@ -117,6 +118,23 @@ describe("focusDifficulty for threat", () => {
       "braa",
     );
     expect(d.threat.ask).toBe("braa");
+  });
+});
+
+describe("threatCardRange", () => {
+  it("keeps the group outside threat range, so a bullseye call is the right format", () => {
+    for (const ct of [1, 2] as const) {
+      const range = threatCardRange(DEFAULT_SOP, ct);
+      expect(range[0]).toBeGreaterThan(threatRangeNm(DEFAULT_SOP, ct));
+      const rng = makeRng(11);
+      for (let i = 0; i < 400; i++) {
+        const c = makeThreatCard(rng, DEFAULT_SOP, "mixed", even, range);
+        expect(c.braa.rangeNm).toBeGreaterThanOrEqual(range[0]);
+        expect(c.braa.rangeNm).toBeLessThanOrEqual(range[1]);
+        expect(Math.abs(Math.abs(c.offNoseDeg) - NOSE_MAX_DEG)).toBeGreaterThanOrEqual(6);
+        expect(Math.abs(Math.abs(c.offNoseDeg) - TAIL_MIN_DEG)).toBeGreaterThanOrEqual(6);
+      }
+    }
   });
 });
 
