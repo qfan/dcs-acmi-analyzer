@@ -3,11 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeRng, type Rng } from "../../game/sim/rng.ts";
 import { BREVITY, type BrevityTerm, termsForTier } from "../content/brevity.ts";
+import { focusWeights } from "../focus.ts";
 import { weightedIndex } from "../gen/common.ts";
 import { type Progress, recordItem, recordSet, saveProgress } from "../progress.ts";
 import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
+import { useRetry } from "./useRetry.ts";
 
 const ITEMS = 10;
 
@@ -24,8 +27,11 @@ function makeCard(
   pool: BrevityTerm[],
   progress: Progress,
   direction: DrillContext["difficulty"]["brevity"]["direction"],
+  focus: DrillContext["focus"] = null,
 ): Card {
-  const weights = pool.map((b) => 2 ** (3 - (progress.boxes[`brevity:${BREVITY.indexOf(b)}`] ?? 3)));
+  const base = pool.map((b) => 2 ** (3 - (progress.boxes[`brevity:${BREVITY.indexOf(b)}`] ?? 3)));
+  const focused = focus?.drill === "brevity" ? pool.indexOf(BREVITY[focus.subCase] as BrevityTerm) : -1;
+  const weights = focused >= 0 ? focusWeights(base, focused) : base;
   const term = pool[weightedIndex(rng, weights)] as BrevityTerm;
   const others = pool.filter((b) => b !== term);
   const options = [term];
@@ -52,7 +58,9 @@ export function BrevityDrill({
   const cfg = ctx.difficulty.brevity;
   const pool = useMemo(() => termsForTier(cfg.tier), [cfg.tier]);
   const rng = useMemo(() => makeRng(Math.floor(Math.random() * 1e9)), []);
-  const [card, setCard] = useState<Card>(() => makeCard(rng, pool, progress, cfg.direction));
+  const [card, setCard] = useState<Card>(() => makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+  const retry = useRetry<Card>();
+  const items = retry.queue?.length ?? ITEMS;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<BrevityTerm | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -85,24 +93,26 @@ export function BrevityDrill({
         subCase: card.subCase,
         correct,
       };
-      recordItem(progress, "brevity", r);
+      if (!correct) retry.miss(card);
+      if (!retry.queue) recordItem(progress, "brevity", r);
       setResults((rs) => [...rs, r]);
     },
-    [picked, card, progress],
+    [picked, card, progress, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
-    if (index + 1 >= ITEMS) {
+    if (index + 1 >= items) {
       const s = summarize(results);
-      const best = recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
+      const best =
+        !retry.queue && !ctx.focus && recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     setIndex((i) => i + 1);
     setPicked(null);
-    setCard(makeCard(rng, pool, progress, cfg.direction));
-  }, [index, results, progress, cfg, rng, pool]);
+    setCard(retry.queue?.[index + 1] ?? makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+  }, [index, results, progress, cfg, rng, pool, ctx.focus, retry.queue, items]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -122,43 +132,42 @@ export function BrevityDrill({
 
   if (summary)
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setSummary(null);
-              setResults([]);
-              setIndex(0);
-              setPicked(null);
-              setCard(makeCard(rng, pool, progress, cfg.direction));
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill="brevity"
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          setSummary(null);
+          setResults([]);
+          setIndex(0);
+          setPicked(null);
+          retry.stop();
+          setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+        }}
+        onExit={onExit}
+        ctx={ctx}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            setIndex(0);
+            setPicked(null);
+            setCard(q[0]);
+          },
+        }}
+      />
     );
 
   return (
     <div className="dr-brevity">
       <div className="dr-panel-head">
         <span>{t("drills.menu.brevity.title")}</span>
-        <SetCounter index={index} of={ITEMS} />
+        <SetCounter index={index} of={items} />
       </div>
       <p className="dr-question">{card.askTerm ? card.term.meaning : card.term.term}</p>
       <p className="dr-prompt">
@@ -201,7 +210,7 @@ export function BrevityDrill({
       <div className="dr-panel-foot">
         {picked && (
           <button type="button" className="dr-primary" onClick={next}>
-            {index + 1 >= ITEMS ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
+            {index + 1 >= items ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
           </button>
         )}
         <button type="button" onClick={onExit}>

@@ -8,6 +8,8 @@ export interface ItemResult {
   /** Adaptive sub-case this item exercised. */
   subCase: number;
   correct: boolean;
+  /** Drill whose sub-case this is, when a set mixes drills (Mixed records bullseye and BRAA items). */
+  drill?: string;
 }
 
 /**

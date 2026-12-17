@@ -141,7 +141,7 @@ kbd {
 
 .dr-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -155,9 +155,18 @@ kbd {
   gap: 8px;
 }
 
-.dr-card h2 {
+.dr-card h3 {
   margin: 0;
   font-size: 15px;
+}
+
+.dr-group-title {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--d-muted);
 }
 
 .dr-card p {
@@ -173,9 +182,79 @@ kbd {
   opacity: 0.5;
 }
 
+/* Weak spots: a full-width card above the drill cards. */
+/* Less-used settings on a drill card, folded away until opened. */
+.dr-more > summary {
+  cursor: pointer;
+  color: var(--d-muted);
+  font-size: 13px;
+}
+
+.dr-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dr-weak {
+  margin-bottom: 14px;
+}
+
+/* Shown above a running drill when the set is focused practice on one weak spot. */
+.dr-focus-note {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--d-accent);
+  background: var(--d-surface-2);
+  font-size: 13px;
+}
+
+.dr-weak ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dr-weak li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dr-weak-name {
+  flex: 1;
+}
+
+.dr-weak-box {
+  color: var(--d-muted);
+  font-size: 12px;
+}
+
 .dr-best-line {
   color: var(--d-muted);
   font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Recent set scores: a thin line with the latest set as a dot. */
+.dr-trend polyline {
+  fill: none;
+  stroke: var(--d-accent);
+  stroke-width: 1.5;
+}
+
+.dr-trend circle {
+  fill: var(--d-accent);
+}
+
+.dr-trend .base {
+  stroke: var(--d-border);
 }
 
 .dr-row {
@@ -520,6 +599,77 @@ kbd {
   font-weight: 600;
 }
 
+/* Crank cards (Timeline drill): a small nose-up scope. Shapes as well as colour tell the marks apart. */
+.dr-crank-scope {
+  width: 240px;
+  max-width: 100%;
+  align-self: center;
+  background: var(--d-surface-2);
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+}
+
+.dr-call {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin: 0;
+}
+
+.dr-threat-sketch {
+  margin-top: 8px;
+}
+
+.dr-threat-sketch .bulls {
+  fill: none;
+  stroke: var(--d-text);
+  stroke-width: 1.5;
+}
+
+.dr-threat-sketch .track {
+  stroke: var(--d-bad);
+  stroke-width: 2;
+}
+
+.dr-threat-sketch .north {
+  fill: var(--d-muted);
+  font-size: 11px;
+}
+
+.dr-crank-scope .nose {
+  stroke: var(--d-muted);
+  stroke-dasharray: 2 4;
+}
+
+.dr-crank-scope .own {
+  fill: var(--d-ddi);
+}
+
+.dr-crank-scope .target {
+  fill: var(--d-bad);
+}
+
+.dr-crank-scope .other {
+  fill: none;
+  stroke: var(--d-text);
+  stroke-width: 2;
+}
+
+.dr-crank-scope .answer {
+  stroke: var(--d-good);
+  stroke-width: 3;
+}
+
+.dr-crank-scope .wrong {
+  stroke: var(--d-bad);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+/* The explanation under a verdict (Timeline drill) reads as plain text. */
+.dr-why {
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+
 .dr-big {
   font-size: 28px;
   margin: 0;
@@ -527,6 +677,114 @@ kbd {
 
 .dr-best {
   color: var(--d-good);
+}
+
+/* All cases: one square per sub-case, coloured by its Leitner box. */
+.dr-map {
+  margin-bottom: 14px;
+}
+
+.dr-map summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dr-map-legend {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--d-muted);
+}
+
+.dr-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dr-map-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--d-border);
+}
+
+.dr-map-row h3 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.dr-map-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dr-map-case {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--d-border);
+  background: transparent;
+  color: var(--d-text);
+  cursor: pointer;
+}
+
+.dr-map .b1 {
+  background: color-mix(in srgb, var(--d-bad) 45%, transparent);
+  border-color: var(--d-bad);
+}
+
+.dr-map .b2 {
+  background: color-mix(in srgb, var(--d-warn) 35%, transparent);
+  border-color: var(--d-warn);
+}
+
+.dr-map .b3 {
+  background: var(--d-surface-2);
+}
+
+.dr-map .b4 {
+  background: color-mix(in srgb, var(--d-good) 20%, transparent);
+  border-color: color-mix(in srgb, var(--d-good) 60%, transparent);
+}
+
+.dr-map .b5 {
+  background: color-mix(in srgb, var(--d-good) 40%, transparent);
+  border-color: var(--d-good);
+}
+
+.dr-map .bunseen {
+  border-style: dashed;
+  color: var(--d-muted);
+}
+
+.dr-weak-session {
+  margin-top: 10px;
+}
+
+.dr-session-note {
+  margin: 0;
+  color: var(--d-muted);
+}
+
+/* Results: the sub-cases missed in the set just finished. */
+.dr-misses h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.dr-misses ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.dr-misses-count {
+  color: var(--d-muted);
 }
 
 .dr-actions {
@@ -730,4 +988,18 @@ kbd {
   border-top: 1px solid currentColor;
   opacity: 0.4;
   margin: 10px 0;
+}
+
+/* Labels, build mode: the label call to build from, and the dimension checks. */
+.dr-label-call {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.dr-build-dims {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
 }

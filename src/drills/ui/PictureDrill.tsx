@@ -3,7 +3,7 @@
  * the SA page in the order called, then answer one question about the picture. Either part can be
  * turned off. The world is frozen at the controller's picture.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { subtitle } from "../calls/script.ts";
 import { Ddi } from "../cockpit/Ddi.tsx";
@@ -35,6 +35,9 @@ import { makeRadar, type RadarOptions, type RadarState } from "../world/radar.ts
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
+import { type Replay, useRetry } from "./useRetry.ts";
 
 export const PICTURES_PER_SET = 8;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -44,6 +47,8 @@ type Step = "place" | "question" | "none";
 
 interface Run {
   index: number;
+  /** Seed and weights, so a missed item can be retried exactly. */
+  replay: Replay;
   item: PictureItem;
   radar: RadarState;
   saCursor: { x: number; y: number } | null;
@@ -77,10 +82,13 @@ export function PictureDrill({
 }) {
   const { t } = useTranslation();
   const d = dc.difficulty.picture;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
+  const retry = useRetry<Replay>();
+  const total = retry.queue?.length ?? PICTURES_PER_SET;
   const tokenRef = useRef(0);
   const phaseRef = useRef<Phase>("call");
   const beginRef = useRef<(() => void) | null>(null);
@@ -102,19 +110,16 @@ export function PictureDrill({
   );
 
   const startItem = useCallback(
-    (index: number) => {
+    (index: number, replay?: Replay) => {
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
+      const weights = replay?.weights ?? subCaseWeights(progress, "picture", FORMATIONS.length, dc.focus);
       const token = ++tokenRef.current;
       dc.voice.stopAll();
-      const item = makePictureItem(
-        baseSeed + index * 7919,
-        d,
-        dc.names,
-        dc.sop,
-        subCaseWeights(progress, "picture", FORMATIONS.length),
-      );
+      const item = makePictureItem(seed, d, dc.names, dc.sop, weights);
       const prev = runRef.current;
       const run: Run = {
         index,
+        replay: { seed, weights },
         item,
         radar: makeRadar(),
         saCursor: null,
@@ -155,7 +160,7 @@ export function PictureDrill({
         window.setTimeout(begin, (lo + Math.random() * (hi - lo)) * 1000);
       }
     },
-    [baseSeed, d, dc, progress],
+    [d, dc, progress],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -176,7 +181,8 @@ export function PictureDrill({
       const g = gradePicture(run.item, d.place ? run.marks : null, answer, run.repeats);
       const timeS = run.ownCallEndedAt === null ? 0 : (performance.now() - run.ownCallEndedAt) / 1000;
       const r: ItemResult = { score: g.score, timeS, subCase: run.item.subCase, correct: g.correct };
-      recordItem(progress, "picture", r);
+      if (!r.correct) retry.miss(run.replay);
+      if (!retry.queue) recordItem(progress, "picture", r);
       run.markers = [
         ...run.item.groups.map((gr, i) => ({ pos: gr.pos, kind: "truth" as const, label: String(i + 1) })),
         ...run.marks.map((m, i) => ({ pos: m.point, kind: "answer" as const, label: String(i + 1) })),
@@ -187,22 +193,22 @@ export function PictureDrill({
       setPhase("feedback");
       setStep("none");
     },
-    [d.place, dc, progress],
+    [d.place, dc, progress, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
-    if (run.index + 1 >= PICTURES_PER_SET) {
+    if (run.index + 1 >= total) {
       const s = summarize(resultsRef.current);
-      const best = recordSet(progress, pictureSetKey(d), s);
+      const best = !retry.queue && !dc.focus && recordSet(progress, pictureSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       setPhase("done");
       return;
     }
-    startItem(run.index + 1);
-  }, [d, progress, startItem]);
+    startItem(run.index + 1, retry.queue?.[run.index + 1]);
+  }, [d, progress, startItem, dc.focus, total, retry.queue]);
 
   const answering = phase === "call" || phase === "answer";
 
@@ -354,35 +360,34 @@ export function PictureDrill({
 
   if (phase === "done" && summary) {
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setResults([]);
-              setSummary(null);
-              runRef.current = null;
-              startItem(0);
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill="picture"
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          baseSeed.current = newSeed();
+          setResults([]);
+          setSummary(null);
+          runRef.current = null;
+          retry.stop();
+          startItem(0);
+        }}
+        onExit={onExit}
+        ctx={dc}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setResults([]);
+            setSummary(null);
+            runRef.current = null;
+            startItem(0, q[0]);
+          },
+        }}
+      />
     );
   }
 
@@ -424,7 +429,7 @@ export function PictureDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.picture.title")}</span>
-            <SetCounter index={run?.index ?? 0} of={PICTURES_PER_SET} scores={results.map((r) => r.score)} />
+            <SetCounter index={run?.index ?? 0} of={total} scores={results.map((r) => r.score)} />
           </div>
           {phase === "lead" && (
             <p className="dr-status">
@@ -490,9 +495,7 @@ export function PictureDrill({
             )}
             {phase === "feedback" && (
               <button type="button" className="dr-primary" onClick={next}>
-                {run && run.index + 1 >= PICTURES_PER_SET
-                  ? t("drills.cockpit.finish")
-                  : t("drills.cockpit.next")}
+                {run && run.index + 1 >= total ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
               </button>
             )}
             <button type="button" onClick={onExit}>

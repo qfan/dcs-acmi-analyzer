@@ -3,7 +3,7 @@
  * sometimes a call from the other fighter. Click the contacts you shoot (none to hold), then pick
  * your call, inside the time limit.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { subtitle } from "../calls/script.ts";
 import { Ddi } from "../cockpit/Ddi.tsx";
@@ -30,6 +30,9 @@ import { hdgDeg } from "../world/world.ts";
 import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
+import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
+import { type Replay, useRetry } from "./useRetry.ts";
 
 export const SORTS_PER_SET = 12;
 const RADAR_OPTS: RadarOptions = { elevationCoverage: false, azimuthLimits: false, instantScan: true };
@@ -40,6 +43,8 @@ type Step = "shoot" | "comm" | "none";
 
 interface Run {
   index: number;
+  /** Seed and weights, so a missed item can be retried exactly. */
+  replay: Replay;
   item: SortItem;
   radar: RadarState;
   win: ScopeWindow;
@@ -96,10 +101,13 @@ export function SortDrill({
   const { t } = useTranslation();
   const d = dc.difficulty.sort;
   const comms = d.cases === "basic" ? BASIC_COMMS : SORT_COMMS;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const radRef = useRef<HTMLCanvasElement>(null);
   const saRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
+  const retry = useRetry<Replay>();
+  const total = retry.queue?.length ?? SORTS_PER_SET;
   const phaseRef = useRef<Phase>("answer");
 
   const [phase, setPhase] = useState<Phase>("answer");
@@ -140,19 +148,17 @@ export function SortDrill({
   );
 
   const startItem = useCallback(
-    (index: number) => {
+    (index: number, replay?: Replay) => {
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
+      const weights = replay?.weights ?? subCaseWeights(progress, "sort", SORT_CASES.length, dc.focus);
       dc.voice.stopAll();
-      const item = makeSortItem(
-        baseSeed + index * 7919,
-        d,
-        dc.names,
-        subCaseWeights(progress, "sort", SORT_CASES.length),
-      );
+      const item = makeSortItem(seed, d, dc.names, weights);
       const radar = makeRadar();
       radar.rangeScaleNm = 40;
       const { azDeg, rangeNm } = item.centre;
       const run: Run = {
         index,
+        replay: { seed, weights },
         item,
         radar,
         win: { azLo: azDeg - 9, azHi: azDeg + 9, rLo: rangeNm - 7, rHi: rangeNm + 7 },
@@ -169,7 +175,7 @@ export function SortDrill({
         setPhase("brief");
       } else go(run);
     },
-    [baseSeed, d, dc, progress, go],
+    [d, dc, progress, go],
   );
 
   const ready = () => {
@@ -192,29 +198,30 @@ export function SortDrill({
       const tooSlow = timedOut || (d.timerS > 0 && timeS > d.timerS);
       const g = gradeSort(run.item, run.picks, comm, tooSlow);
       const r: ItemResult = { score: g.score, timeS, subCase: run.item.subCase, correct: g.correct };
-      recordItem(progress, "sort", r);
+      if (!r.correct) retry.miss(run.replay);
+      if (!retry.queue) recordItem(progress, "sort", r);
       setGraded({ g, comm });
       setResults((rs) => [...rs, r]);
       phaseRef.current = "feedback";
       setPhase("feedback");
       setStep("none");
     },
-    [d.timerS, dc, progress],
+    [d.timerS, dc, progress, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
-    if (run.index + 1 >= SORTS_PER_SET) {
+    if (run.index + 1 >= total) {
       const s = summarize(resultsRef.current);
-      const best = recordSet(progress, sortSetKey(d), s);
+      const best = !retry.queue && !dc.focus && recordSet(progress, sortSetKey(d), s);
       saveProgress(progress);
       setSummary({ s, best });
       setPhase("done");
       return;
     }
-    startItem(run.index + 1);
-  }, [d, progress, startItem]);
+    startItem(run.index + 1, retry.queue?.[run.index + 1]);
+  }, [d, progress, startItem, dc.focus, total, retry.queue]);
 
   const toggle = useCallback((id: string) => {
     const run = runRef.current;
@@ -332,35 +339,34 @@ export function SortDrill({
 
   if (phase === "done" && summary) {
     return (
-      <div className="dr-results">
-        <h2>{t("drills.results.title")}</h2>
-        <p className="dr-big">{t("drills.results.score", { score: summary.s.score })}</p>
-        <p>
-          {t("drills.results.detail", {
-            correct: summary.s.correct,
-            items: summary.s.items,
-            time: summary.s.avgTimeS.toFixed(1),
-          })}
-        </p>
-        {summary.best && <p className="dr-best">{t("drills.results.newBest")}</p>}
-        <div className="dr-actions">
-          <button
-            type="button"
-            className="dr-primary"
-            onClick={() => {
-              setResults([]);
-              setSummary(null);
-              runRef.current = null;
-              startItem(0);
-            }}
-          >
-            {t("drills.results.again")}
-          </button>
-          <button type="button" onClick={onExit}>
-            {t("drills.results.menu")}
-          </button>
-        </div>
-      </div>
+      <SetResults
+        drill="sort"
+        summary={summary.s}
+        best={summary.best}
+        results={results}
+        onAgain={() => {
+          baseSeed.current = newSeed();
+          setResults([]);
+          setSummary(null);
+          runRef.current = null;
+          retry.stop();
+          startItem(0);
+        }}
+        onExit={onExit}
+        ctx={dc}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setResults([]);
+            setSummary(null);
+            runRef.current = null;
+            startItem(0, q[0]);
+          },
+        }}
+      />
     );
   }
 
@@ -402,7 +408,7 @@ export function SortDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t("drills.menu.sort.title")}</span>
-            <SetCounter index={run?.index ?? 0} of={SORTS_PER_SET} scores={results.map((r) => r.score)} />
+            <SetCounter index={run?.index ?? 0} of={total} scores={results.map((r) => r.score)} />
           </div>
           {s && run && (
             // The scenario, styled apart from radio lines so it never reads as someone talking.
@@ -500,9 +506,7 @@ export function SortDrill({
             )}
             {phase === "feedback" && (
               <button type="button" className="dr-primary" onClick={next}>
-                {run && run.index + 1 >= SORTS_PER_SET
-                  ? t("drills.cockpit.finish")
-                  : t("drills.cockpit.next")}
+                {run && run.index + 1 >= total ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
               </button>
             )}
             <button type="button" onClick={onExit}>

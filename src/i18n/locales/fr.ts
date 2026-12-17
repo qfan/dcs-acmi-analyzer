@@ -1440,8 +1440,22 @@ export const fr = {
       callsigns: "Indicatifs",
       sop: "Valeurs SOP",
       voice: "Voix",
+      progress: "Progression",
+    },
+    progress: {
+      title: "Progression",
+      summary: "Records personnels pour {{bests}} réglages, et {{weak}} points faibles en ce moment.",
+      backupHint:
+        "La progression et les réglages sont gardés dans ce navigateur. Un fichier de sauvegarde les emporte vers un autre navigateur ou ordinateur.",
+      save: "Enregistrer une sauvegarde",
+      load: "Charger une sauvegarde",
+      loadConfirm: "Remplacer votre progression et tous les réglages par ceux de cette sauvegarde ?",
+      loadFailed: "Ce fichier n'est pas une sauvegarde de BVR Drills.",
+      reset: "Effacer records et progression",
+      resetConfirm: "Effacer tous les records personnels et la pondération adaptative ?",
     },
     menu: {
+      moreSettings: "Plus de réglages",
       intro:
         "Des exercices courts et répétables pour une seule compétence BVR à la fois : dix questions rapides par série. Les appels sont parlés ; les sous-titres sont désactivés sauf si vous les activez dans Voix. Réglages et records sont enregistrés dans ce navigateur.",
       off: "Non",
@@ -1477,6 +1491,7 @@ export const fr = {
       mode: "Mode",
       level: "Affichage",
       best: "Record : {{score}} · {{time}} s par question",
+      trend: "{{n}} dernières séries : {{scores}}",
       noBest: "Aucune série terminée avec ces réglages.",
       start: "Commencer",
       comingLater: "Prévu dans une phase ultérieure.",
@@ -1527,6 +1542,26 @@ export const fr = {
         question: "Question",
         partsHint: "Désactivez une partie pour travailler l'autre ; l'une reste toujours active.",
       },
+      correlate: {
+        title: "Corrélation",
+        desc: "Écoutez un appel BRAA pendant que votre radar affiche quelques contacts. Désignez le groupe qui correspond à l'appel dans la tolérance de corrélation de votre SOP, ou répondez CLEAN si aucun ne correspond. Certains contacts sont juste en dehors.",
+        readouts: "Lecture du curseur",
+        meld: "Puis meld",
+        meldHint:
+          "Activé : après le bon groupe, le radar a une vraie couverture en site et des limites de balayage, mal réglées. Déplacez l'antenne, le balayage et le curseur jusqu'à avoir le groupe en couverture.",
+        readoutsHint:
+          "Activé : le curseur radar affiche son relèvement et sa distance depuis vous. Désactivé : lisez-les sur l'écran (azimut plus votre cap).",
+      },
+      labels: {
+        title: "Labels",
+        desc: "Une picture de 2 à 4 groupes s'affiche sur la page SA. Donnez son label comme le ferait une picture Type 3 : azimuth ou range ; wall, ladder, vic, champagne ou box. Ou construisez-la : l'appel du label s'affiche et vous placez vous-même les groupes.",
+        mode: "Mode",
+        modeHint:
+          "Reconnaître : donnez le label de la picture sur la page SA. Construire : l'appel du label s'affiche et vous placez les groupes, notés sur le label qu'ils donnent vus depuis vous et sur la profondeur ou la largeur. Mixte : un peu des deux.",
+        modes: { recognise: "Reconnaître", build: "Construire", mixed: "Mixte" },
+        levelHint:
+          "2 : nord en haut, centré sur l'avion. 3 : la vraie page SA, cap en haut. Dans les deux cas, l'axe de menace va de la picture vers vous.",
+      },
       sort: {
         title: "Sort",
         desc: "Un groupe meldé sur un radar agrandi, votre rôle dans la patrouille, et parfois un appel de l'autre chasseur. Tirez votre contrat de sort et faites le bon appel, contre la montre.",
@@ -1542,6 +1577,25 @@ export const fr = {
         briefing: "Règles d'abord",
         briefingHint:
           "Afficher les règles du sort avant chaque item, contacts masqués jusqu'à Prêt. Le chrono démarre alors.",
+      },
+      threat: {
+        title: "Menace pour moi ?",
+        desc: "Un appel bullseye sans écran où le placer. À partir de votre position bullseye et de votre cap, trouvez où est le groupe par rapport à vous : son BRAA, de quel côté du nez il se trouve, ou son aspect envers vous.",
+        ask: "Question",
+        asks: {
+          braa: "BRAA",
+          side: "Côté",
+          aspect: "Aspect",
+          mixed: "Mélange",
+        },
+      },
+      timeline: {
+        title: "Timeline",
+        desc: "Cartes rapides sur la timeline BVR face à un groupe hot, d'après vos chiffres SOP : quelle étape est due à une distance (commit, distance tactique, meld, tir, crank, défense), combien de secondes avant une étape à un rapprochement donné, et de quel côté cranker après le tir.",
+        cards: "Cartes",
+        cardsHint:
+          "Échelle : quelle étape est due à une distance. Rapprochement : secondes avant une étape. Crank : de quel côté cranker après le tir. Mélangé : les trois, surtout l'échelle.",
+        cardKinds: { ladder: "Échelle", closure: "Rapprochement", crank: "Crank", mixed: "Mélangé" },
       },
       brevity: {
         title: "Brevity",
@@ -1560,11 +1614,12 @@ export const fr = {
         },
         speak: "Prononcer le mot",
       },
+      groups: {
+        hearing: "Écouter le contrôleur",
+        section: "Radar, patrouille et timeline",
+      },
       coming: {
-        labels: "Labels",
-        correlate: "Corrélation et meld",
         calls: "Faire l'appel",
-        timeline: "Timeline et décision",
       },
     },
     cockpit: {
@@ -1614,12 +1669,22 @@ export const fr = {
       osbScaleDown: "Réduire l'échelle SA",
     },
     results: {
+      retryTitle: "Reprise terminée",
+      retryNote:
+        "Les reprises sont de l'entraînement : elles ne comptent ni pour vos records ni pour vos points faibles.",
+      retry: "Reprendre les ratés ({{n}})",
       title: "Série terminée",
       score: "Score {{score}}",
       detail: "{{correct}} sur {{items}} justes · {{time}} s par question",
       newBest: "Nouveau record personnel.",
       again: "Recommencer",
       menu: "Menu",
+      missed: "Manqué dans cette série",
+      practise: "S'entraîner : {{name}}",
+      keysAgain: "Touches : Entrée recommencer · Échap menu.",
+      keysNext: "Touches : Entrée série suivante · Échap menu.",
+      keysAgainRetry: "Touches : Entrée recommencer · R reprendre les ratés · Échap menu.",
+      keysNextRetry: "Touches : Entrée série suivante · R reprendre les ratés · Échap menu.",
     },
     picture: {
       promptPlace: "Cliquez où se trouve le groupe {{k}} sur {{n}} sur la page SA, dans l'ordre annoncé.",
@@ -1721,6 +1786,178 @@ export const fr = {
         },
       },
     },
+    threat: {
+      you: "Vous : {{bulls}} {{brg}}, {{nm}}, cap {{hdg}}.",
+      listen: "Écoutez l'appel. Les sous-titres sont désactivés dans les réglages Voix.",
+      ask: {
+        braa: "Quel est le BRAA du groupe depuis vous ?",
+        side: "Où est le groupe par rapport à votre nez ?",
+        aspect: "Quel est l'aspect du groupe envers vous ?",
+      },
+      braaOption: "BRAA {{brg}}, {{nm}}",
+      sides: {
+        nose: "Dans le nez (moins de 30°)",
+        left: "À gauche",
+        right: "À droite",
+        tail: "Derrière (plus de 120°)",
+      },
+      offNose: {
+        dead: "pile dans le nez",
+        left: "{{deg}}° à gauche du nez",
+        right: "{{deg}}° à droite du nez",
+      },
+      why: "Depuis vous, le groupe est {{braa}}, {{off}}. Sur sa route, il est {{aspect}} envers vous (aspect cible {{ta}}°).",
+      sketchAria: "Croquis nord en haut : le bullseye, vous et le groupe",
+    },
+    session: {
+      start: "Lancer une séance ({{n}} séries)",
+      desc: "Une série ciblée sur le premier point faible de chaque exercice, l'une après l'autre.",
+      step: "Séance : série {{step}} sur {{total}}",
+      next: "Suivant : {{drill}}, {{name}}",
+      done: "Séance terminée : {{n}} séries ciblées.",
+    },
+    map: {
+      title: "Tous les cas",
+      desc: "Chaque type d'item de chaque exercice, coloré selon vos derniers résultats. Choisissez-en un pour le travailler dans une série ciblée.",
+      states: {
+        "1": "manqué la dernière fois",
+        "2": "juste une fois depuis",
+        "3": "juste deux fois depuis",
+        "4": "juste récemment",
+        "5": "acquis",
+        unseen: "pas encore vu",
+      },
+    },
+    weak: {
+      title: "Vos points faibles",
+      desc: "Ce que vous avez manqué le plus récemment. « S'entraîner » lance une série où environ trois items sur cinq portent sur ce cas.",
+      missed: "manqué la dernière fois",
+      once: "juste une fois depuis",
+      practise: "S'entraîner",
+      practiseTitle: "Une série ciblée sur {{name}}. Elle ne compte pas pour votre record.",
+      focus:
+        "Entraînement ciblé : {{drill}}, {{name}}. Environ trois items sur cinq portent sur ce cas, et la série ne compte pas pour votre record.",
+      threat: {
+        braa: "BRAA depuis vous",
+        side: "côté du nez",
+        aspect: "aspect envers vous",
+      },
+      octant: "cible au {{dir}} du bullseye",
+      sort: {
+        azimuth: "sort en azimut",
+        range: "sort en distance",
+        altitude: "sort en altitude",
+        single: "contact unique",
+        strength3: "strength 3",
+        sees2: "désaccord, vous en voyez deux",
+        sees1: "désaccord, vous en voyez un",
+      },
+      correlate: { match: "correspondance", nearMiss: "presque", clean: "clean" },
+    },
+    correlate: {
+      prompt:
+        "Désignez le contact qui correspond à l'appel (à {{deg}}° et {{nm}} nm près), ou répondez CLEAN.",
+      called: "Appel : BRAA {{be}}. Tolérance : {{deg}}° et {{nm}} nm.",
+      where: "{{be}} ({{db}}°, {{dr}} nm par rapport à l'appel)",
+      match: "Le groupe appelé était à {{where}} : il correspond.",
+      cleanNearest: "Rien dans la tolérance. Le contact le plus proche était à {{where}} : vous êtes CLEAN.",
+      clean: "Rien dans la tolérance : vous êtes CLEAN.",
+      yourPick: "Votre choix était à {{where}} : hors tolérance.",
+      notClean: "Le groupe appelé était sur votre radar : ce n'était pas CLEAN.",
+      cleanButton: "CLEAN",
+      cleanHint: "Aucun contact ne correspond à l'appel (touche C)",
+      meldPrompt:
+        "Meld : réglez le balayage pour avoir le groupe annoncé ({{alt}} mille à {{nm}} nm) en couverture. Antenne W/S ou EL▲▼, AZ et barres sur le radar, cliquez sur l'écran pour déplacer le centre du balayage, placez le curseur 1–2 nm devant {{nm}} nm, puis Valider (Entrée).",
+      meldSet: "Valider le balayage",
+      meldIn: "Tout le groupe est dans votre balayage.",
+      meldOut: "Le groupe est hors de votre balayage.",
+      meldSome: "{{n}} contacts sur {{m}} sont dans votre balayage.",
+      meldCoverage:
+        "À {{nm}} nm, votre balayage couvre de {{bottom}} à {{top}} mille ; le groupe est à {{alt}} mille.",
+      meldAz: "Votre balayage va de {{lo}} à {{hi}} ; le groupe est à {{az}}.",
+      meldCursorOk: "Curseur à {{c}} nm, juste devant les {{nm}} nm annoncés : bien.",
+      meldCursorOff:
+        "Curseur à {{c}} nm : placez-le 1–2 nm devant les {{nm}} nm annoncés, pour que ses altitudes soient celles qui comptent.",
+      osbRangeUp: "Augmenter l'échelle radar",
+      osbRangeDown: "Réduire l'échelle radar",
+    },
+    labels: {
+      prompt: "Quel label correspond à cette picture, vue depuis votre position ?",
+      buildPrompt:
+        "Construisez cette picture : placez chaque groupe sur la page SA, devant vous, comme l'appel le décrit.",
+      buildPlace: "Cliquez pour placer le groupe {{k}} sur {{n}}. Retour arrière retire le dernier.",
+      buildReady: "Tous les groupes sont placés. Vérifiez, ou appuyez sur Entrée.",
+      buildReads: "La vôtre se lit : {{call}}",
+      buildNoLabel: "Vos {{n}} groupes ne forment ni un wall, ni un ladder, ni un box.",
+      buildDim: {
+        deep: "Profondeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
+        wide: "Largeur : la vôtre {{yours}} nm, l'appel {{call}} nm.",
+      },
+      buildShown: "Les pistes montrent maintenant la picture d'où vient l'appel.",
+      buildCanvas: "Page SA : cliquez pour placer un groupe",
+      undo: "Annuler",
+      check: "Vérifier",
+      why: {
+        azimuth2:
+          "AZIMUTH : deux groupes côte à côte, en travers de l'axe de menace. Le chiffre est l'écart entre eux.",
+        range2:
+          "RANGE : deux groupes l'un derrière l'autre, le long de l'axe de menace. Le chiffre est l'écart entre eux.",
+        wall: "WALL : les groupes de front, en travers de l'axe de menace. Le nombre est la largeur entre les groupes extérieurs.",
+        ladder:
+          "LADDER : les groupes en file le long de l'axe de menace. Le nombre est la profondeur du groupe de tête au groupe de queue.",
+        vic: "VIC : un groupe en avant, deux derrière, écartés de part et d'autre de l'axe. Profondeur et largeur sont données.",
+        champagne:
+          "CHAMPAGNE : deux groupes en avant, écartés de part et d'autre de l'axe, et un derrière. L'inverse d'un vic.",
+        box: "BOX : quatre groupes en deux paires, l'une derrière l'autre, chaque paire côte à côte. Largeur et profondeur sont données.",
+      },
+    },
+    timeline: {
+      seconds: "{{s}} s",
+      ladder: "Un seul groupe, hot, {{nm}} nm.",
+      ladderSpiked: "Un seul groupe, hot, {{nm}} nm. Vous êtes spiked.",
+      closure:
+        "Groupe à {{nm}} nm, hot, rapprochement {{kt}} kt. Combien de secondes avant {{step}} ({{stepNm}} nm) ?",
+      closureWhy:
+        "{{kt}} kt, c'est {{perMin}} nm par minute. Reste {{dist}} nm : {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Quelle étape de la timeline est due maintenant ?",
+      pickTime: "Choisissez le temps.",
+      pickCrank: "De quel côté crankez-vous ?",
+      crank: "Vous venez de tirer sur le groupe hot : relèvement {{brg}}, {{nm}} nm. Votre cap est {{hdg}}.",
+      crankOthers: "Autres groupes : {{list}}.",
+      crankOther: "relèvement {{brg}}, {{nm}} nm",
+      crankNone: "Aucun autre groupe.",
+      crankOption: { left: "Crank à gauche, cap {{hdg}}", right: "Crank à droite, cap {{hdg}}" },
+      crankWhy: {
+        awayLeft:
+          "Les autres groupes sont à droite de votre cible : crankez à gauche, à l'opposé, jusqu'à avoir la cible à {{ata}}° du nez : cap {{hdg}}.",
+        awayRight:
+          "Les autres groupes sont à gauche de votre cible : crankez à droite, à l'opposé, jusqu'à avoir la cible à {{ata}}° du nez : cap {{hdg}}.",
+        shortLeft:
+          "Aucun autre groupe à éviter : crankez par le plus court. La cible est à droite du nez : virez à gauche jusqu'à l'avoir à {{ata}}° : cap {{hdg}}.",
+        shortRight:
+          "Aucun autre groupe à éviter : crankez par le plus court. La cible est à gauche du nez : virez à droite jusqu'à l'avoir à {{ata}}° : cap {{hdg}}.",
+      },
+      scopeAria: "Scope nez en haut : vous en bas, votre cible en point, les autres groupes en carrés.",
+      verdictWrong: "✗ Faux.",
+      events: {
+        commit: "COMMIT",
+        tactical: "Distance tactique",
+        meld: "MELD",
+        employ: "Tir (FOX 3)",
+        crank: "CRANK et soutien",
+        defend: "DEFEND",
+      },
+      why: {
+        commit: "Commit au plus tard à {{nm}} nm : en deçà, engagez le groupe.",
+        tactical:
+          "La distance tactique est de {{nm}} nm : attendez l'appel de distance tactique du contrôleur.",
+        meld: "Meld à {{nm}} nm : prenez le groupe annoncé sur votre propre radar.",
+        employ: "Tir à partir de {{nm}} nm : tirez selon le contrat de sort, puis crank.",
+        crank:
+          "Passé la distance de tir au plus tard, votre missile est parti : crank à {{ata}}° et soutenez-le. Être spiked avant la distance de défense n'est pas encore une raison de défendre.",
+        defend: "Défense au plus tard à {{nm}} nm : toujours spiked ici, défendez.",
+      },
+    },
     brevity: {
       verdictRight: "✓ Juste.",
       verdictWrong: "✗ Faux : la réponse est {{n}}.",
@@ -1812,8 +2049,6 @@ export const fr = {
       subtitlesHint:
         "Désactivés par défaut : écoutez, puis lisez après avoir répondu. Activez-les pour apprendre.",
       test: "Tester la voix",
-      resetProgress: "Effacer records et progression",
-      resetProgressConfirm: "Effacer tous les records personnels et la pondération adaptative ?",
     },
   },
 } as const;

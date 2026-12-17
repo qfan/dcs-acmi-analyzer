@@ -96,12 +96,44 @@ export interface SortDifficulty {
   briefing: boolean;
 }
 
+/** Drill 4, Labels: name the shape of a 2–4 group picture shown on the SA page, or build it from the call. */
+export interface LabelsDifficulty {
+  /** "4": wall, ladder or box of four. Mixed: any of them, four-group pictures included. */
+  groups: "2" | "3" | "4" | "mixed";
+  /** SA page view: 2 north-up, 3 the real heading-up SA page. */
+  level: 2 | 3;
+  /** Recognise: name the label. Build: place the groups the label call describes. Mixed: either. */
+  mode: "recognise" | "build" | "mixed";
+}
+
+/** Drill 6, Correlate: does a radar contact match the controller's BRAA call, or are you clean? */
+export interface CorrelateDifficulty {
+  /** Show the radar cursor's bearing and range from ownship (off: read them off the scope). */
+  readouts: boolean;
+  /** After a correct designation, set the scan so the called group is in coverage (the meld). */
+  meld: boolean;
+}
+
+/** Drill 8, Timeline: which timeline step is due at a range, closure arithmetic, crank direction. */
+export interface TimelineDifficulty {
+  cards: "ladder" | "closure" | "crank" | "mixed";
+}
+
+/** "Threat to me?": from a bullseye call and your own position, the group's BRAA, side or aspect. */
+export interface ThreatDifficulty {
+  ask: "braa" | "side" | "aspect" | "mixed";
+}
+
 export interface DrillDifficulty {
   bullseye: BullseyeDifficulty;
   braa: BraaDifficulty;
   mixed: MixedDifficulty;
   picture: PictureDifficulty;
   sort: SortDifficulty;
+  labels: LabelsDifficulty;
+  correlate: CorrelateDifficulty;
+  timeline: TimelineDifficulty;
+  threat: ThreatDifficulty;
   brevity: { tier: 1 | 2 | 3; direction: "termToMeaning" | "meaningToTerm" | "mixed"; speak: boolean };
 }
 
@@ -124,6 +156,10 @@ export const DEFAULT_DIFFICULTY: DrillDifficulty = {
   mixed: { ...COCKPIT_DEFAULTS, bullseyePct: 50, level: 3 },
   picture: { groups: "mixed", place: true, question: true, level: 3, datalink: false, leadIn: "random" },
   sort: { role: "random", cases: "all", timerS: 8, briefing: true },
+  labels: { groups: "mixed", level: 3, mode: "recognise" },
+  correlate: { readouts: true, meld: false },
+  timeline: { cards: "mixed" },
+  threat: { ask: "mixed" },
   brevity: { tier: 1, direction: "mixed", speak: false },
 };
 

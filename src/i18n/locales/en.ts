@@ -1436,8 +1436,22 @@ export const en = {
       callsigns: "Callsigns",
       sop: "SOP numbers",
       voice: "Voice",
+      progress: "Progress",
+    },
+    progress: {
+      title: "Progress",
+      summary: "Personal bests at {{bests}} settings, and {{weak}} weak spots right now.",
+      backupHint:
+        "Progress and settings live in this browser. A backup file carries both to another browser or computer.",
+      save: "Save a backup",
+      load: "Load a backup",
+      loadConfirm: "Replace your progress and all settings with the ones in this backup?",
+      loadFailed: "That file is not a BVR Drills backup.",
+      reset: "Reset bests and progress",
+      resetConfirm: "Reset all personal bests and the adaptive weighting?",
     },
     menu: {
+      moreSettings: "More settings",
       intro:
         "Short, repeatable drills for single BVR skills: ten quick items a set. Calls are spoken; subtitles are off unless you turn them on under Voice. Settings and bests are saved in this browser.",
       off: "Off",
@@ -1471,6 +1485,7 @@ export const en = {
       mode: "Mode",
       level: "Display",
       best: "Best: {{score}} · {{time}} s per item",
+      trend: "Last {{n}} sets: {{scores}}",
       noBest: "No set finished yet at these settings.",
       start: "Start",
       comingLater: "Coming in a later phase.",
@@ -1519,6 +1534,26 @@ export const en = {
         question: "Question",
         partsHint: "Turn either part off to drill the other; one always stays on.",
       },
+      correlate: {
+        title: "Correlate",
+        desc: "Hear a BRAA call while your radar shows a few contacts. Designate the group that matches the call within your SOP's correlation tolerance, or answer CLEAN if none does. Some contacts sit just outside it.",
+        readouts: "Cursor readout",
+        meld: "Then meld",
+        meldHint:
+          "On: after the right group, the radar gets real elevation coverage and scan limits, set wrong. Move the antenna, the scan and the cursor until the group is in coverage.",
+        readoutsHint:
+          "On: the radar cursor shows its bearing and range from you. Off: read them off the scope (azimuth plus your heading).",
+      },
+      labels: {
+        title: "Labels",
+        desc: "A picture of 2–4 groups shows on the SA page. Name its label as a Type 3 picture would: azimuth or range; wall, ladder, vic, champagne or box. Or build it: the label call is shown, and you place the groups yourself.",
+        mode: "Mode",
+        modeHint:
+          "Recognise: name the label of the picture on the SA page. Build: the label call is shown and you place the groups, graded on the label they read as from you and on the depth or width. Mixed: some of each.",
+        modes: { recognise: "Recognise", build: "Build", mixed: "Mixed" },
+        levelHint:
+          "2 is north-up around ownship. 3 is the real SA page, heading up. Either way, the threat axis runs from the picture to you.",
+      },
       sort: {
         title: "Sort",
         desc: "A melded group on an expanded radar, your role in the section, and sometimes a call from the other fighter. Shoot your sort contract and make the right call, against the clock.",
@@ -1534,6 +1569,25 @@ export const en = {
         briefing: "Rules first",
         briefingHint:
           "Show the sort rules before each item, with the contacts hidden until you press Ready. The clock starts then.",
+      },
+      threat: {
+        title: "Threat to me?",
+        desc: "A bullseye call with no scope to put it on. From your own bullseye position and heading, work out where the group is from you: its BRAA, which side of your nose it is on, or its aspect to you.",
+        ask: "Ask",
+        asks: {
+          braa: "BRAA",
+          side: "Side",
+          aspect: "Aspect",
+          mixed: "Mixed",
+        },
+      },
+      timeline: {
+        title: "Timeline",
+        desc: "Quick cards on the BVR timeline against one hot group, from your SOP numbers: which step is due at a range (commit, tactical range, meld, employ, crank, defend), seconds until a step at a given closure, and which way to crank after the shot.",
+        cards: "Cards",
+        cardsHint:
+          "Ladder: which step is due at a range. Closure: seconds until a step. Crank: which way to crank after the shot. Mixed: all three, mostly ladder.",
+        cardKinds: { ladder: "Ladder", closure: "Closure", crank: "Crank", mixed: "Mixed" },
       },
       brevity: {
         title: "Brevity",
@@ -1552,11 +1606,12 @@ export const en = {
         },
         speak: "Speak the word",
       },
+      groups: {
+        hearing: "Hearing the controller",
+        section: "Radar, section and timeline",
+      },
       coming: {
-        labels: "Labels",
-        correlate: "Correlate and meld",
         calls: "Make the call",
-        timeline: "Timeline and decide",
       },
     },
     cockpit: {
@@ -1605,12 +1660,21 @@ export const en = {
       osbScaleDown: "Decrease SA scale",
     },
     results: {
+      retryTitle: "Retry done",
+      retryNote: "Retries are practice: they don't count toward your bests or weak spots.",
+      retry: "Retry the misses ({{n}})",
       title: "Set complete",
       score: "Score {{score}}",
       detail: "{{correct}} of {{items}} right · {{time}} s per item",
       newBest: "New personal best.",
       again: "Again",
       menu: "Menu",
+      missed: "Missed this set",
+      practise: "Practise {{name}}",
+      keysAgain: "Keys: Enter again · Esc menu.",
+      keysNext: "Keys: Enter next set · Esc menu.",
+      keysAgainRetry: "Keys: Enter again · R retry the misses · Esc menu.",
+      keysNextRetry: "Keys: Enter next set · R retry the misses · Esc menu.",
     },
     picture: {
       promptPlace: "Click where group {{k}} of {{n}} is on the SA page, in the order called.",
@@ -1709,6 +1773,174 @@ export const en = {
         },
       },
     },
+    threat: {
+      you: "You: {{bulls}} {{brg}}, {{nm}}, heading {{hdg}}.",
+      listen: "Listen to the call. Subtitles are off in the Voice settings.",
+      ask: {
+        braa: "What is the group's BRAA from you?",
+        side: "Where is the group from your nose?",
+        aspect: "What is the group's aspect to you?",
+      },
+      braaOption: "BRAA {{brg}}, {{nm}}",
+      sides: {
+        nose: "On the nose (within 30°)",
+        left: "Left",
+        right: "Right",
+        tail: "Behind (beyond 120°)",
+      },
+      offNose: {
+        dead: "dead on the nose",
+        left: "{{deg}}° left of the nose",
+        right: "{{deg}}° right of the nose",
+      },
+      why: "From you the group is {{braa}}, {{off}}. On its track it is {{aspect}} to you (target aspect {{ta}}°).",
+      sketchAria: "North-up sketch of the bullseye, you and the group",
+    },
+    session: {
+      start: "Start a session ({{n}} sets)",
+      desc: "One focused set on the top weak spot of each drill, one after another.",
+      step: "Session: set {{step}} of {{total}}",
+      next: "Next: {{drill}}, {{name}}",
+      done: "That's the session: {{n}} focused sets.",
+    },
+    map: {
+      title: "All cases",
+      desc: "Every kind of item in each drill, coloured by how it has gone lately. Pick one to practise it in a focused set.",
+      states: {
+        "1": "missed last time",
+        "2": "right once since a miss",
+        "3": "right twice since a miss",
+        "4": "right lately",
+        "5": "known",
+        unseen: "not seen yet",
+      },
+    },
+    weak: {
+      title: "Your weak spots",
+      desc: "What you missed most recently. Practise runs a set where about three items in five are that case.",
+      missed: "missed last time",
+      once: "right once since a miss",
+      practise: "Practise",
+      practiseTitle: "A focused set on {{name}}. It doesn't count toward your best.",
+      focus:
+        "Focused practice: {{drill}}, {{name}}. About three items in five are this case, and the set doesn't count toward your best.",
+      threat: {
+        braa: "BRAA from you",
+        side: "side of the nose",
+        aspect: "aspect to you",
+      },
+      octant: "target {{dir}} of the bullseye",
+      sort: {
+        azimuth: "azimuth sort",
+        range: "range sort",
+        altitude: "altitude sort",
+        single: "single contact",
+        strength3: "strength 3",
+        sees2: "disagreement, you see two",
+        sees1: "disagreement, you see one",
+      },
+      correlate: { match: "match", nearMiss: "near miss", clean: "clean" },
+    },
+    correlate: {
+      prompt: "Designate the contact that matches the call (within {{deg}}° and {{nm}} nm), or answer CLEAN.",
+      called: "Called: BRAA {{be}}. Tolerance: {{deg}}° and {{nm}} nm.",
+      where: "{{be}} ({{db}}°, {{dr}} nm from the call)",
+      match: "The called group was at {{where}}: it correlates.",
+      cleanNearest: "Nothing within the tolerance. The nearest contact was at {{where}}: you are CLEAN.",
+      clean: "Nothing within the tolerance: you are CLEAN.",
+      yourPick: "Your pick was at {{where}}: outside the tolerance.",
+      notClean: "The called group was on your radar, so this was not CLEAN.",
+      cleanButton: "CLEAN",
+      cleanHint: "No contact matches the call (key C)",
+      meldPrompt:
+        "Meld: set the scan so the called group ({{alt}} thousand at {{nm}} nm) is in coverage. Antenna W/S or EL▲▼, AZ and bars on the radar, click the scope to move the scan centre, park the cursor 1–2 nm in front of {{nm}} nm, then Set scan (Enter).",
+      meldSet: "Set scan",
+      meldIn: "The whole group is in your scan.",
+      meldOut: "The group is outside your scan.",
+      meldSome: "{{n}} of {{m}} contacts are in your scan.",
+      meldCoverage:
+        "At {{nm}} nm your scan covers {{bottom}} to {{top}} thousand; the group is at {{alt}} thousand.",
+      meldAz: "Your scan runs {{lo}} to {{hi}}; the group is at {{az}}.",
+      meldCursorOk: "Cursor at {{c}} nm, just in front of the called {{nm}} nm: good.",
+      meldCursorOff:
+        "Cursor at {{c}} nm: park it 1–2 nm in front of the called {{nm}} nm, so its altitude numbers are the ones that matter.",
+      osbRangeUp: "Radar range scale up",
+      osbRangeDown: "Radar range scale down",
+    },
+    labels: {
+      prompt: "Which label fits this picture, seen from you?",
+      buildPrompt:
+        "Build this picture: place each group on the SA page, ahead of you, as the call describes it.",
+      buildPlace: "Click to place group {{k}} of {{n}}. Backspace takes the last one back.",
+      buildReady: "All groups placed. Check, or press Enter.",
+      buildReads: "Yours reads as: {{call}}",
+      buildNoLabel: "Your {{n}} groups don't make a wall, a ladder or a box.",
+      buildDim: {
+        deep: "Deep: yours {{yours}} nm, the call {{call}} nm.",
+        wide: "Wide: yours {{yours}} nm, the call {{call}} nm.",
+      },
+      buildShown: "The tracks now show the picture the call came from.",
+      buildCanvas: "SA page: click to place a group",
+      undo: "Undo",
+      check: "Check",
+      why: {
+        azimuth2:
+          "AZIMUTH: two groups side by side across the threat axis. The number is how far apart they are.",
+        range2:
+          "RANGE: two groups one behind the other along the threat axis. The number is how far apart they are.",
+        wall: "WALL: the groups abreast across the threat axis. The number is the width between the outside groups.",
+        ladder:
+          "LADDER: the groups in trail along the threat axis. The number is the depth from the lead to the trail group.",
+        vic: "VIC: one group out in front, two behind it split across the axis. Depth and width are given.",
+        champagne: "CHAMPAGNE: two groups in front split across the axis, one behind. The reverse of a vic.",
+        box: "BOX: four groups in two pairs, one pair behind the other, each pair side by side. Width and depth are given.",
+      },
+    },
+    timeline: {
+      seconds: "{{s}} s",
+      ladder: "Single group, hot, {{nm}} nm.",
+      ladderSpiked: "Single group, hot, {{nm}} nm. You are spiked.",
+      closure: "Group {{nm}} nm, hot, closure {{kt}} kt. Seconds until {{step}} ({{stepNm}} nm)?",
+      closureWhy:
+        "{{kt}} kt is {{perMin}} nm a minute. {{dist}} nm to go: {{dist}} ÷ {{perMin}} × 60 = {{s}} s.",
+      pickStep: "Which step of the timeline is due now?",
+      pickTime: "Pick the time.",
+      pickCrank: "Which way do you crank?",
+      crank: "You just shot the hot group: bearing {{brg}}, {{nm}} nm. Your heading is {{hdg}}.",
+      crankOthers: "Other groups: {{list}}.",
+      crankOther: "bearing {{brg}}, {{nm}} nm",
+      crankNone: "No other groups.",
+      crankOption: { left: "Crank left, heading {{hdg}}", right: "Crank right, heading {{hdg}}" },
+      crankWhy: {
+        awayLeft:
+          "The other groups are right of your target, so crank left, away from them, until the target is {{ata}}° off the nose: heading {{hdg}}.",
+        awayRight:
+          "The other groups are left of your target, so crank right, away from them, until the target is {{ata}}° off the nose: heading {{hdg}}.",
+        shortLeft:
+          "No other group to keep clear of, so crank the short way. The target is right of the nose: turn left until it is {{ata}}° off: heading {{hdg}}.",
+        shortRight:
+          "No other group to keep clear of, so crank the short way. The target is left of the nose: turn right until it is {{ata}}° off: heading {{hdg}}.",
+      },
+      scopeAria: "Nose-up scope: you at the bottom, your target as a dot, other groups as squares.",
+      verdictWrong: "✗ Wrong.",
+      events: {
+        commit: "COMMIT",
+        tactical: "Tactical range",
+        meld: "MELD",
+        employ: "Employ (FOX 3)",
+        crank: "CRANK and support",
+        defend: "DEFEND",
+      },
+      why: {
+        commit: "Commit no later than {{nm}} nm: inside it, commit on the group.",
+        tactical: "Tactical range is {{nm}} nm: expect the controller's tactical range call.",
+        meld: "Meld at {{nm}} nm: get the called group on your own radar.",
+        employ: "Employ from {{nm}} nm: shoot your sort contract, then crank.",
+        crank:
+          "Past the employ-by range your missile is off: crank to {{ata}}° and support it. Being spiked outside the defend range is not yet a reason to defend.",
+        defend: "Defend no later than {{nm}} nm: still spiked here, defend.",
+      },
+    },
     brevity: {
       verdictRight: "✓ Right.",
       verdictWrong: "✗ Wrong: the answer is {{n}}.",
@@ -1799,8 +2031,6 @@ export const en = {
       subtitles: "Subtitles while the call plays",
       subtitlesHint: "Off by default: hear it, then read it after you answer. Turn it on while learning.",
       test: "Test voice",
-      resetProgress: "Reset bests and progress",
-      resetProgressConfirm: "Reset all personal bests and the adaptive weighting?",
     },
   },
 } as const;

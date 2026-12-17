@@ -432,7 +432,7 @@ describe("drills: settings and progress", () => {
   });
 
   it("leans toward missed sub-cases", () => {
-    const p = { bests: {}, boxes: {} };
+    const p = { bests: {}, boxes: {}, history: {} };
     recordItem(p, "x", { score: 0, timeS: 1, subCase: 2, correct: false });
     recordItem(p, "x", { score: 100, timeS: 1, subCase: 0, correct: true });
     const w = subCaseWeights(p, "x", 3);

@@ -1,69 +1,84 @@
-# Tacview ACMI Web Viewer
+# Tacview ACMI Web Viewer and BVR training tools
 
-A browser-only viewer and analyser for Tacview `.acmi` recordings. Recordings are opened and analysed
-entirely in the browser; nothing is uploaded anywhere.
+Browser tools for DCS World pilots who fly beyond-visual-range (BVR) air combat: a viewer and
+analyser for Tacview `.acmi` recordings, a top-down BVR training game, and short drills for the
+procedural skills of a BVR fight. Everything runs in the browser. Recordings are read locally and
+never uploaded.
 
-It has four pages, with an app switcher at the top of each to move between them:
+## The pages
 
-- **`index.html`: single-file viewer.** Open one recording to see a map, the kill log, shots and
-  optional missile analytics for that recording. The last file you open is kept in your browser
-  (IndexedDB), so refreshing the page reopens it; "Close & forget" removes it.
-- **`analytics.html`: multi-file analytics.** Load many recordings (or a saved dataset bundle) for
-  missile statistics, fitted missile flyout models and the BVR timeline validator.
-- **`game.html`: BVR Trainer.** A top-down F/A-18C vs F/A-18C beyond-visual-range training game
-  (see `GAME_PLAN.md`): 1v1 or 2v2 against an NPC at Easy, Normal or Hard, NPC vs NPC to watch,
-  and two drills. Radar warning receiver, optional fog of war, onboard missile timers; every
-  aircraft, missile and radar number is editable under Parameters. A fight can be exported as an
-  `.acmi` file, opened straight in the viewer, or both. The numbers are simplified game values, not
-  real-world or DCS data. The new-game dialog opens on arrival and can be closed (Esc or ×) to
-  reach the rest of the page.
-- **`drills.html`: BVR Drills.** Short, repeatable sets of quick items for single BVR skills
-  (see `DRILLS_PLAN.md`), on F/A-18C-style displays: a radar attack page, an SA page and a status
-  panel. Calls are spoken by the browser's text-to-speech, with optional subtitles.
-  - **Bullseye:** hear a bullseye call and place the group on the SA page, or read one out.
-  - **BRAA to radar:** hear a threat BRAA call, find the group on the radar, call its aspect.
-  - **Mixed calls:** bullseye and BRAA calls at a ratio you set, several calls per picture.
-  - **Picture:** hear a Type 2 picture of 2–3 groups, place each group, then answer a question
-    about it (closest, heavy, highest). Either part can be turned off.
-  - **Sort:** a melded group on the radar as lead or wingman; shoot your sort contract and make
-    the right call, against an optional timer. An optional rules card comes before each item.
-  - **Brevity:** brevity words and their meanings, as flash cards.
+### Viewer (`index.html`)
 
-  Every drill has difficulty settings, adapts to what you miss, and keeps personal bests. Callsigns,
-  SOP numbers (such as threat range) and the voice are set in dialogs. Settings and progress stay
-  in your browser (`localStorage`). Right and wrong answers are marked with ✓/✗ and line styles,
-  not colour alone. The procedures follow community AIC and BVR briefs, written in our own words;
-  check them against your own squadron's SOP.
+Open one recording to see a 2D map or 3D view with playback, the kill log, every shot and, optionally,
+missile analytics for that recording. The last file you open is kept in the browser (IndexedDB), so a
+refresh reopens it; "Close & forget" removes it. [PLAN.md](PLAN.md) describes how recordings are read
+and how kills are inferred.
 
-## Requirements
+### Analytics (`analytics.html`)
 
-- [Node.js](https://nodejs.org/) 24 or newer
-- [pnpm](https://pnpm.io/) 12 (`corepack enable` picks the version pinned in `package.json`)
+Load many recordings, or a saved dataset bundle, for missile statistics across all of them, fitted
+missile flyout models and a check of each engagement against a BVR timeline.
 
-## Development
+### BVR Trainer (`game.html`)
+
+A top-down F/A-18C vs F/A-18C game that teaches the shape of a BVR fight: 1v1 or 2v2 against an NPC
+at three skill levels, two NPCs to watch, or online against friends. It has a radar warning
+receiver, optional fog of war and missile timers, and every aircraft, missile and radar number can be
+edited. A fight can be exported as an `.acmi` file or opened straight in the viewer. Its numbers are
+simplified game values, not real-world or DCS data. [GAME_PLAN.md](GAME_PLAN.md) describes the
+design and [MULTIPLAYER_PLAN.md](MULTIPLAYER_PLAN.md) the online play.
+
+### BVR Drills (`drills.html`)
+
+Short sets of quick items, each training one skill that has to become automatic and that a player
+meets only a few times in a real fight. The displays are F/A-18C-style: the radar attack format, the
+SA page and a panel for answers. Calls are spoken by the browser's text-to-speech, with optional
+subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
+
+| Drill | What it trains |
+|---|---|
+| **Bullseye** | Turning a bullseye call into a spot on the heading-up SA page, and reading a contact's bullseye position back. |
+| **BRAA to radar** | Finding a threat BRAA call on the radar and naming the group's aspect. |
+| **Mixed calls** | Telling bullseye and BRAA calls apart by ear, with several calls about one picture. |
+| **Threat to me?** | Working out from a bullseye call, with no scope, where the group is from you: its BRAA, which side of your nose it is on, or its aspect to you. |
+| **Picture** | Holding a Type 2 picture of several groups long enough to place them all, then answering a question about it. |
+| **Sort** | The section's sort contract, as lead or wingman: which contact you shoot and what, if anything, you say. |
+| **Labels** | Type 3 labels (azimuth, range, wall, ladder, vic, champagne, box): naming the shape of a picture, or building the picture from a label call. |
+| **Correlate** | Deciding whether a contact on your scope is the group the controller called, or calling clean; then setting the antenna and scan to meld. |
+| **Timeline** | Which timeline step is due at a given range, how long until the next one, and which way to crank after a shot. |
+| **Brevity** | Brevity words and their meanings. |
+
+Each drill has its own difficulty settings, gives more items on what you miss, and keeps personal
+bests and a short history of recent scores. The end of each set lists what you missed, and most
+drills let you retry those items straight away. The menu lists your current weak spots, and a map
+of every case in each drill shows which ones are known, shaky or not yet seen. You can
+practise one in a focused set, where most items are that case, or run a short session that takes the
+top weak spot of up to three drills in turn. Focused sets don't count toward your bests. Callsigns,
+the SOP numbers the drills grade against (threat range, correlation tolerance and so on) and the
+voice can all be changed. Settings and progress are kept in the browser, and the Progress dialog
+saves them to a backup file that another browser can load. The procedures follow community AIC and
+BVR briefs, written in our own words; check them against your squadron's SOP.
+
+The pages are available in English, French and Simplified Chinese.
+
+## Running it locally
+
+You need [Node.js](https://nodejs.org/) 24 or newer and [pnpm](https://pnpm.io/) 12
+(`corepack enable` picks the version pinned in `package.json`).
 
 ```bash
 pnpm install
-```
-
-```bash
 pnpm dev
 ```
 
-The dev server prints a local URL; the other pages are at `/analytics.html` (or run
-`pnpm dev:analytics`), `/game.html` and `/drills.html`.
+The dev server prints a local URL. The other pages are at `/analytics.html`, `/game.html` and
+`/drills.html`.
 
 Checks:
 
 ```bash
 pnpm typecheck
-```
-
-```bash
 pnpm test
-```
-
-```bash
 pnpm lint
 ```
 
@@ -87,57 +102,53 @@ node scripts/botmatch.ts --scenario duel --blue normal --red hard --alt 25000 --
 
    ```bash
    pnpm test
-   ```
-
-   ```bash
    pnpm build
    ```
 
-3. **Upload the contents of the `dist/` folder.** That folder is the whole website:
+3. Upload the contents of the `dist/` folder. That folder is the whole website:
 
    ```text
    dist/
-   ├── index.html        single-file viewer (the page visitors land on)
+   ├── index.html        viewer (the page visitors land on)
    ├── analytics.html    multi-file analytics
-   ├── game.html         BVR Trainer game
+   ├── game.html         BVR Trainer
    ├── drills.html       BVR Drills
    ├── assets/           scripts, workers and styles (file names carry a content hash)
-   └── samples/          the sample recordings behind the "Load sample" buttons (copied from public/)
+   └── samples/          the sample recordings behind the "Load sample" buttons
    ```
 
-   Copy everything *inside* `dist/` to the folder on your web server where the viewer should live,
-   for example `https://example.com/` or `https://example.com/tools/tacview/`.
-
-   To check a build locally before uploading, run `pnpm preview`.
+   Copy everything inside `dist/` to the folder on your web server where the site should live. To
+   check a build before uploading, run `pnpm preview`.
 
 ### Hosting notes
 
-- **Any subfolder works.** All links and asset paths are relative (`base: "./"` in
-  `vite.config.ts`), so the same `dist/` works at a site's root or at any depth of subfolder, with no
-  rebuild or configuration.
-- **Any static web server works.** There is no server-side code, and the site makes no requests to
-  other sites. The server only needs to send `.js` files as JavaScript, which every common server does.
-- **It must be served over HTTP(S).** Opening `dist/index.html` straight from disk (`file://`) does
-  not work, because browsers block the module scripts and web workers it uses.
-- **Replace the old files on each release.** Asset names change with every build, so delete the
-  previous release's `assets/` folder when uploading (or upload into an empty folder) to avoid
-  leaving stale files behind.
-- **Removing the sample files.** `samples/` is about 9 MB. If you don't want to host it, delete
-  `dist/samples/` before uploading; only the "Load sample" buttons stop working.
+- **Any folder works.** All links and asset paths are relative, so the same `dist/` works at a
+  site's root or in any subfolder, with no rebuild.
+- **Any static web server works.** There is no server-side code. The server only needs to send `.js`
+  files as JavaScript. The only requests to other sites are the Trainer's connections to its
+  relays, made when a player opens online play.
+- **It must be served over HTTP(S).** Opening `dist/index.html` from disk (`file://`) does not work,
+  because browsers block the module scripts and web workers it uses.
+- **Replace the old files on each release.** Asset names change with every build, so upload into an
+  empty folder, or delete the previous `assets/` folder first.
+- **The samples are optional.** `samples/` is about 9 MB. Delete `dist/samples/` before uploading if
+  you don't want to host it; only the "Load sample" buttons stop working.
+
+The relay for online play is deployed separately; see [game/server/README.md](game/server/README.md).
 
 ## License and disclaimer
 
 Released under the [BSD Zero Clause License (0BSD)](LICENSE): use it for anything, no attribution
-required. The bundled dependencies (React, three.js, fflate) keep their own MIT licenses; the built site
-ships their texts in `third-party-licenses.txt` and links to it from the page footer.
+required. The bundled dependencies (React, three.js, fflate, i18next) keep their own MIT licenses;
+the built site ships their texts in `third-party-licenses.txt` and links to it from the page footer.
 
-This is an unofficial project. It is **not affiliated with, endorsed by, or sponsored by** Eagle
+This is an unofficial project. It is not affiliated with, endorsed by, or sponsored by Eagle
 Dynamics (DCS World) or Raia Software (Tacview). DCS World and Tacview are trademarks of their
 respective owners.
 
 The BVR Trainer is a game, not a simulation: its aircraft, missile, radar and AI behaviour are
-simplified estimates, not real-world or DCS World data. The BVR Drills' displays only resemble the
-F/A-18C's, and their procedures are one reading of community briefs, not an official standard.
+simplified estimates. The BVR Drills' displays only resemble the F/A-18C's, and their procedures are
+one reading of community briefs, not an official standard.
 
-Most of the code was written by AI coding assistants (Claude Code and Google Antigravity) under human
-direction. It is provided as-is, without warranty.
+Most of the code was written by AI coding assistants under human direction. It is provided as-is,
+without warranty.
