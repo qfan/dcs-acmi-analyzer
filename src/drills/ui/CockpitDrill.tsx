@@ -49,6 +49,7 @@ import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
 import { newSeed } from "./seed.ts";
+import { type Replay, useRetry } from "./useRetry.ts";
 
 /** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
 export const itemsPerSet = (callsPerPicture: number): number => (callsPerPicture >= 3 ? 12 : 10);
@@ -65,6 +66,8 @@ type Step = "place" | "track" | "reverse" | "designate" | "find" | "aspect" | "n
 
 interface Run {
   index: number;
+  /** How to draw this item again: its seed and sub-case weights (bullseye 8, then BRAA 4). */
+  replay: Replay;
   /** Which call this is on the current picture (0 = a new picture), and the groups called so far. */
   picture: number;
   called: string[];
@@ -173,6 +176,11 @@ export function CockpitDrill({
   // Aspect-only items have no call, so each is its own picture.
   const perPicture = aspectMode ? 1 : d.callsPerPicture;
   const ITEMS_PER_SET = itemsPerSet(perPicture);
+  // Misses can be retried only when each call has a picture of its own: a follow-up call depends
+  // on the picture before it.
+  const canRetry = perPicture === 1;
+  const retry = useRetry<Replay>();
+  const total = retry.queue?.length ?? ITEMS_PER_SET;
   // Each set draws from a new seed, so Again doesn't repeat the set just played.
   const baseSeed = useRef(newSeed());
 
@@ -200,15 +208,17 @@ export function CockpitDrill({
 
   // ----- items -----
   const startItem = useCallback(
-    (index: number) => {
+    (index: number, replay?: Replay) => {
       const token = ++tokenRef.current;
       dc.voice.stopAll();
-      const seed = baseSeed.current + index * 7919;
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
+      const bw = replay ? replay.weights.slice(0, 8) : subCaseWeights(progress, "bullseye", 8, dc.focus);
+      const rw = replay ? replay.weights.slice(8) : subCaseWeights(progress, "braa", 4, dc.focus);
       const prev = runRef.current;
       // Another call on the same picture, while it has calls left and an uncalled group suits. A set
       // always opens on a new picture.
       const follow =
-        prev && index > 0 && prev.picture + 1 < perPicture
+        !replay && prev && index > 0 && prev.picture + 1 < perPicture
           ? nextCallInPicture(
               { kind: prev.kind, item: prev.item } as MixedItem,
               prev.called,
@@ -232,7 +242,7 @@ export function CockpitDrill({
                 { ...dc.difficulty.bullseye, distractors: gd.distractors },
                 dc.names,
                 dc.sop,
-                subCaseWeights(progress, "bullseye", 8, dc.focus),
+                bw,
               ),
             }
           : kind === "braa"
@@ -243,12 +253,12 @@ export function CockpitDrill({
                   { ...dc.difficulty.braa, distractors: gd.distractors },
                   dc.names,
                   dc.sop,
-                  subCaseWeights(progress, "braa", 4, dc.focus),
+                  rw,
                 ),
               }
             : makeMixedItem(seed, { ...dc.difficulty.mixed, distractors: gd.distractors }, dc.names, dc.sop, {
-                bullseye: subCaseWeights(progress, "bullseye", 8, dc.focus),
-                braa: subCaseWeights(progress, "braa", 4, dc.focus),
+                bullseye: bw,
+                braa: rw,
               });
       const item = made.item;
       const radar = prev?.radar ?? makeRadar();
@@ -260,6 +270,7 @@ export function CockpitDrill({
       if (!prev) radar.rangeScaleNm = kind === "braa" ? 40 : 80;
       const run: Run = {
         index,
+        replay: { seed, weights: [...bw, ...rw] },
         picture: follow && prev ? prev.picture + 1 : 0,
         called: follow && prev ? [...prev.called, item.targetGid] : [item.targetGid],
         kind: made.kind,
@@ -356,7 +367,8 @@ export function CockpitDrill({
       const timeS = run.ownCallEndedAt === null ? 0 : Math.max(0, (now - run.ownCallEndedAt) / 1000);
       const subCase = "octant" in run.item ? run.item.octant : run.item.subCase;
       const r: ItemResult = { score: g.score, timeS, subCase, correct: g.correct, drill: run.kind };
-      recordItem(progress, run.kind, r);
+      if (canRetry && !g.correct) retry.miss(run.replay);
+      if (!retry.queue) recordItem(progress, run.kind, r);
       run.truthIds = g.truthIds;
       run.markers = [
         ...(g.truthCall ? [{ pos: g.truthCall, kind: "truth" as const }] : []),
@@ -371,25 +383,25 @@ export function CockpitDrill({
       setPhase("feedback");
       setStep("none");
     },
-    [dc, progress, d.timeMode, reverseMode],
+    [dc, progress, d.timeMode, reverseMode, retry.queue, retry.miss, canRetry],
   );
 
   const next = useCallback(() => {
     const run = runRef.current;
     if (!run) return;
-    if (run.index + 1 >= ITEMS_PER_SET) {
+    if (run.index + 1 >= total) {
       {
         const s = summarize(resultsRef.current);
         const key = setKey(kind, dc.difficulty);
-        const best = !dc.focus && recordSet(progress, key, s);
+        const best = !retry.queue && !dc.focus && recordSet(progress, key, s);
         saveProgress(progress);
         setSummary({ s, best });
       }
       setPhase("done");
       return;
     }
-    startItem(run.index + 1);
-  }, [kind, dc, progress, startItem, ITEMS_PER_SET]);
+    startItem(run.index + 1, retry.queue?.[run.index + 1]);
+  }, [kind, dc, progress, startItem, total, retry.queue]);
 
   const placeAnswer = useCallback(
     (point: V3, trackId: string | null) => {
@@ -873,8 +885,25 @@ export function CockpitDrill({
           setResults([]);
           setSummary(null);
           runRef.current = null;
+          retry.stop();
           startItem(0);
         }}
+        retry={
+          canRetry
+            ? {
+                active: retry.queue !== null,
+                missed: retry.missed(),
+                start: () => {
+                  const q = retry.start();
+                  if (!q[0]) return;
+                  setResults([]);
+                  setSummary(null);
+                  runRef.current = null;
+                  startItem(0, q[0]);
+                },
+              }
+            : undefined
+        }
         onExit={onExit}
         ctx={dc}
       />
@@ -887,7 +916,7 @@ export function CockpitDrill({
         <div className="dr-panel">
           <div className="dr-panel-head">
             <span>{t(`drills.menu.${kind}.title`)}</span>
-            <SetCounter index={run?.index ?? 0} of={ITEMS_PER_SET} scores={results.map((r) => r.score)} />
+            <SetCounter index={run?.index ?? 0} of={total} scores={results.map((r) => r.score)} />
           </div>
           {perPicture > 1 && run && (
             <p className="dr-status">
@@ -993,9 +1022,7 @@ export function CockpitDrill({
             )}
             {phase === "feedback" && (
               <button type="button" className="dr-primary" onClick={next}>
-                {run && run.index + 1 >= ITEMS_PER_SET
-                  ? t("drills.cockpit.finish")
-                  : t("drills.cockpit.next")}
+                {run && run.index + 1 >= total ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
               </button>
             )}
             <button type="button" onClick={onExit}>
