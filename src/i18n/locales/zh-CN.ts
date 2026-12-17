@@ -1622,6 +1622,9 @@ export const zhCN = {
       osbScaleDown: "减小 SA 比例",
     },
     results: {
+      retryTitle: "重做完成",
+      retryNote: "重做只是练习：不计入最好成绩和薄弱环节。",
+      retry: "重做答错的 {{n}} 题",
       title: "本组完成",
       score: "得分 {{score}}",
       detail: "{{items}} 题中答对 {{correct}} 题 · 每题 {{time}} 秒",

@@ -10,6 +10,7 @@ import { type ItemResult, type SetSummary, summarize } from "../scoring.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { useRetry } from "./useRetry.ts";
 
 const ITEMS = 10;
 
@@ -58,6 +59,8 @@ export function BrevityDrill({
   const pool = useMemo(() => termsForTier(cfg.tier), [cfg.tier]);
   const rng = useMemo(() => makeRng(Math.floor(Math.random() * 1e9)), []);
   const [card, setCard] = useState<Card>(() => makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+  const retry = useRetry<Card>();
+  const items = retry.queue?.length ?? ITEMS;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<BrevityTerm | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -90,24 +93,26 @@ export function BrevityDrill({
         subCase: card.subCase,
         correct,
       };
-      recordItem(progress, "brevity", r);
+      if (!correct) retry.miss(card);
+      if (!retry.queue) recordItem(progress, "brevity", r);
       setResults((rs) => [...rs, r]);
     },
-    [picked, card, progress],
+    [picked, card, progress, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
-    if (index + 1 >= ITEMS) {
+    if (index + 1 >= items) {
       const s = summarize(results);
-      const best = !ctx.focus && recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
+      const best =
+        !retry.queue && !ctx.focus && recordSet(progress, `brevity:T${cfg.tier}:${cfg.direction}`, s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     setIndex((i) => i + 1);
     setPicked(null);
-    setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
-  }, [index, results, progress, cfg, rng, pool, ctx.focus]);
+    setCard(retry.queue?.[index + 1] ?? makeCard(rng, pool, progress, cfg.direction, ctx.focus));
+  }, [index, results, progress, cfg, rng, pool, ctx.focus, retry.queue, items]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -137,10 +142,24 @@ export function BrevityDrill({
           setResults([]);
           setIndex(0);
           setPicked(null);
+          retry.stop();
           setCard(makeCard(rng, pool, progress, cfg.direction, ctx.focus));
         }}
         onExit={onExit}
         ctx={ctx}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            setIndex(0);
+            setPicked(null);
+            setCard(q[0]);
+          },
+        }}
       />
     );
 
@@ -148,7 +167,7 @@ export function BrevityDrill({
     <div className="dr-brevity">
       <div className="dr-panel-head">
         <span>{t("drills.menu.brevity.title")}</span>
-        <SetCounter index={index} of={ITEMS} />
+        <SetCounter index={index} of={items} />
       </div>
       <p className="dr-question">{card.askTerm ? card.term.meaning : card.term.term}</p>
       <p className="dr-prompt">
@@ -191,7 +210,7 @@ export function BrevityDrill({
       <div className="dr-panel-foot">
         {picked && (
           <button type="button" className="dr-primary" onClick={next}>
-            {index + 1 >= ITEMS ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
+            {index + 1 >= items ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
           </button>
         )}
         <button type="button" onClick={onExit}>

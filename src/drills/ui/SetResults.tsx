@@ -17,6 +17,7 @@ export function SetResults({
   onAgain,
   onExit,
   ctx,
+  retry,
 }: {
   /** The set's drill; Mixed passes "mixed" and each item names its own. */
   drill: WeakDrill | "mixed";
@@ -26,6 +27,8 @@ export function SetResults({
   onAgain: () => void;
   onExit: () => void;
   ctx: Pick<DrillContext, "practise" | "session">;
+  /** Card drills: whether this set was a retry, how many cards it missed, and how to retry them. */
+  retry?: { active: boolean; missed: number; start: () => void };
 }) {
   const { t } = useTranslation();
   const misses = setMisses(results, drill).slice(0, SHOWN);
@@ -48,7 +51,7 @@ export function SetResults({
   }, [primary]);
   return (
     <div className="dr-results">
-      <h2>{t("drills.results.title")}</h2>
+      <h2>{t(retry?.active ? "drills.results.retryTitle" : "drills.results.title")}</h2>
       <p className="dr-big">{t("drills.results.score", { score: summary.score })}</p>
       <p>
         {t("drills.results.detail", {
@@ -58,6 +61,7 @@ export function SetResults({
         })}
       </p>
       {best && <p className="dr-best">{t("drills.results.newBest")}</p>}
+      {retry?.active && <p className="dr-session-note">{t("drills.results.retryNote")}</p>}
       {misses.length > 0 && (
         <div className="dr-misses">
           <h3>{t("drills.results.missed")}</h3>
@@ -91,6 +95,11 @@ export function SetResults({
         <button type="button" className={next ? undefined : "dr-primary"} onClick={onAgain}>
           {t("drills.results.again")}
         </button>
+        {retry && retry.missed > 0 && (
+          <button type="button" onClick={retry.start}>
+            {t("drills.results.retry", { n: retry.missed })}
+          </button>
+        )}
         {top && (
           <button
             type="button"

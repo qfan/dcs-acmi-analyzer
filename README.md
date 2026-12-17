@@ -49,14 +49,14 @@ subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
 | **Brevity** | Brevity words and their meanings. |
 
 Each drill has its own difficulty settings, gives more items on what you miss, and keeps personal
-bests and a short history of recent scores. The end of each set lists what you missed. The menu
-lists your current weak spots: you can practise one in a focused set, where most items are that
-case, or run a short session that takes the top weak spot of up to three drills in turn. Focused
-sets don't count toward your bests. Callsigns, the SOP numbers the drills grade against (threat
-range, correlation tolerance and so on) and the voice can all be changed. Settings and progress are
-kept in the browser, and the Progress dialog saves them to a backup file that another browser can
-load. The procedures follow community AIC and BVR briefs, written in our own words; check them
-against your squadron's SOP.
+bests and a short history of recent scores. The end of each set lists what you missed, and the quick
+card drills let you retry those items straight away. The menu lists your current weak spots: you can
+practise one in a focused set, where most items are that case, or run a short session that takes the
+top weak spot of up to three drills in turn. Focused sets don't count toward your bests. Callsigns,
+the SOP numbers the drills grade against (threat range, correlation tolerance and so on) and the
+voice can all be changed. Settings and progress are kept in the browser, and the Progress dialog
+saves them to a backup file that another browser can load. The procedures follow community AIC and
+BVR briefs, written in our own words; check them against your squadron's SOP.
 
 The pages are available in English, French and Simplified Chinese.
 

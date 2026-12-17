@@ -1660,6 +1660,9 @@ export const en = {
       osbScaleDown: "Decrease SA scale",
     },
     results: {
+      retryTitle: "Retry done",
+      retryNote: "Retries are practice: they don't count toward your bests or weak spots.",
+      retry: "Retry the misses ({{n}})",
       title: "Set complete",
       score: "Score {{score}}",
       detail: "{{correct}} of {{items}} right · {{time}} s per item",

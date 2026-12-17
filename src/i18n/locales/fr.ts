@@ -1669,6 +1669,10 @@ export const fr = {
       osbScaleDown: "Réduire l'échelle SA",
     },
     results: {
+      retryTitle: "Reprise terminée",
+      retryNote:
+        "Les reprises sont de l'entraînement : elles ne comptent ni pour vos records ni pour vos points faibles.",
+      retry: "Reprendre les ratés ({{n}})",
       title: "Série terminée",
       score: "Score {{score}}",
       detail: "{{correct}} sur {{items}} justes · {{time}} s par question",

@@ -26,6 +26,7 @@ import { bearingText, cardinalDeg, fromPolar } from "../world/geo.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { useRetry } from "./useRetry.ts";
 
 const ITEMS = 10;
 
@@ -121,6 +122,8 @@ export function ThreatDrill({
     [rng, ctx.sop, cfg.ask, progress, ctx.focus, ctx.names.controlType],
   );
   const [card, setCard] = useState<ThreatCard>(draw);
+  const retry = useRetry<ThreatCard>();
+  const items = retry.queue?.length ?? ITEMS;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -172,25 +175,26 @@ export function ThreatDrill({
         subCase: card.subCase,
         correct,
       };
-      recordItem(progress, "threat", r);
+      if (!correct) retry.miss(card);
+      if (!retry.queue) recordItem(progress, "threat", r);
       setResults((rs) => [...rs, r]);
     },
-    [picked, card, progress, repeats],
+    [picked, card, progress, repeats, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
-    if (index + 1 >= ITEMS) {
+    if (index + 1 >= items) {
       const s = summarize(results);
-      const best = !ctx.focus && recordSet(progress, threatSetKey(cfg), s);
+      const best = !retry.queue && !ctx.focus && recordSet(progress, threatSetKey(cfg), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     setIndex((i) => i + 1);
     setPicked(null);
-    setCard(draw());
+    setCard(retry.queue?.[index + 1] ?? draw());
     setRepeats(0);
-  }, [index, results, progress, cfg, draw, ctx.focus]);
+  }, [index, results, progress, cfg, draw, ctx.focus, retry.queue, items]);
 
   const sayAgain = useCallback(() => {
     if (picked !== null) return;
@@ -227,11 +231,27 @@ export function ThreatDrill({
           setResults([]);
           setIndex(0);
           setPicked(null);
+          retry.stop();
           setCard(draw());
           setRepeats(0);
         }}
         onExit={onExit}
         ctx={ctx}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            setIndex(0);
+            setPicked(null);
+            // A fresh object, so the call plays again even when it is the card just shown.
+            setCard({ ...q[0] });
+            setRepeats(0);
+          },
+        }}
       />
     );
 
@@ -257,7 +277,7 @@ export function ThreatDrill({
     <div className="dr-brevity">
       <div className="dr-panel-head">
         <span>{t("drills.menu.threat.title")}</span>
-        <SetCounter index={index} of={ITEMS} scores={results.map((r) => r.score)} />
+        <SetCounter index={index} of={items} scores={results.map((r) => r.score)} />
       </div>
       <p className="dr-question">
         {t("drills.threat.you", {
@@ -316,7 +336,7 @@ export function ThreatDrill({
         )}
         {picked !== null && (
           <button type="button" className="dr-primary" onClick={next}>
-            {index + 1 >= ITEMS ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
+            {index + 1 >= items ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
           </button>
         )}
         <button type="button" onClick={onExit}>

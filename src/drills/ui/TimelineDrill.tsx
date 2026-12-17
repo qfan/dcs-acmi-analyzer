@@ -26,6 +26,7 @@ import { angleDiffDeg } from "../world/geo.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { useRetry } from "./useRetry.ts";
 
 const ITEMS = 10;
 
@@ -105,6 +106,8 @@ export function TimelineDrill({
     [rng, ctx.sop, cfg.cards, progress, ctx.focus],
   );
   const [card, setCard] = useState<TimelineCard>(draw);
+  const retry = useRetry<TimelineCard>();
+  const items = retry.queue?.length ?? ITEMS;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Choice | null>(null);
   const [results, setResults] = useState<ItemResult[]>([]);
@@ -124,25 +127,26 @@ export function TimelineDrill({
         subCase: card.subCase,
         correct,
       };
-      recordItem(progress, "timeline", r);
+      if (!correct) retry.miss(card);
+      if (!retry.queue) recordItem(progress, "timeline", r);
       setResults((rs) => [...rs, r]);
     },
-    [picked, card, progress, shownAt],
+    [picked, card, progress, shownAt, retry.miss, retry.queue],
   );
 
   const next = useCallback(() => {
-    if (index + 1 >= ITEMS) {
+    if (index + 1 >= items) {
       const s = summarize(results);
-      const best = !ctx.focus && recordSet(progress, timelineSetKey(cfg), s);
+      const best = !retry.queue && !ctx.focus && recordSet(progress, timelineSetKey(cfg), s);
       saveProgress(progress);
       setSummary({ s, best });
       return;
     }
     setIndex((i) => i + 1);
     setPicked(null);
-    setCard(draw());
+    setCard(retry.queue?.[index + 1] ?? draw());
     setShownAt(performance.now());
-  }, [index, results, progress, cfg, draw, ctx.focus]);
+  }, [index, results, progress, cfg, draw, ctx.focus, retry.queue, items]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -172,11 +176,26 @@ export function TimelineDrill({
           setResults([]);
           setIndex(0);
           setPicked(null);
+          retry.stop();
           setCard(draw());
           setShownAt(performance.now());
         }}
         onExit={onExit}
         ctx={ctx}
+        retry={{
+          active: retry.queue !== null,
+          missed: retry.missed(),
+          start: () => {
+            const q = retry.start();
+            if (!q[0]) return;
+            setSummary(null);
+            setResults([]);
+            setIndex(0);
+            setPicked(null);
+            setCard(q[0]);
+            setShownAt(performance.now());
+          },
+        }}
       />
     );
 
@@ -241,7 +260,7 @@ export function TimelineDrill({
     <div className="dr-brevity">
       <div className="dr-panel-head">
         <span>{t("drills.menu.timeline.title")}</span>
-        <SetCounter index={index} of={ITEMS} scores={results.map((r) => r.score)} />
+        <SetCounter index={index} of={items} scores={results.map((r) => r.score)} />
       </div>
       <p className="dr-question">{question}</p>
       {card.kind === "crank" && (
@@ -298,7 +317,7 @@ export function TimelineDrill({
       <div className="dr-panel-foot">
         {picked !== null && (
           <button type="button" className="dr-primary" onClick={next}>
-            {index + 1 >= ITEMS ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
+            {index + 1 >= items ? t("drills.cockpit.finish") : t("drills.cockpit.next")}
           </button>
         )}
         <button type="button" onClick={onExit}>
