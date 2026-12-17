@@ -69,7 +69,7 @@ export function SetResults({
             {misses.map((m) => (
               <li key={`${m.drill}:${m.subCase}`}>
                 {m.drill !== drill && `${t(`drills.menu.${m.drill}.title`)}: `}
-                <b>{subCaseName(t, { ...m, box: 1 })}</b>
+                <b>{subCaseName(t, m)}</b>
                 {m.count > 1 && <span className="dr-misses-count"> ×{m.count}</span>}
               </li>
             ))}
@@ -88,7 +88,7 @@ export function SetResults({
           <button type="button" className="dr-primary" onClick={session.advance}>
             {t("drills.session.next", {
               drill: t(`drills.menu.${next.drill}.title`),
-              name: subCaseName(t, { ...next, box: 1 }),
+              name: subCaseName(t, next),
             })}
           </button>
         )}
@@ -103,10 +103,10 @@ export function SetResults({
         {top && (
           <button
             type="button"
-            title={t("drills.weak.practiseTitle", { name: subCaseName(t, { ...top, box: 1 }) })}
+            title={t("drills.weak.practiseTitle", { name: subCaseName(t, top) })}
             onClick={() => ctx.practise({ drill: top.drill, subCase: top.subCase })}
           >
-            {t("drills.results.practise", { name: subCaseName(t, { ...top, box: 1 }) })}
+            {t("drills.results.practise", { name: subCaseName(t, top) })}
           </button>
         )}
         <button type="button" onClick={onExit}>

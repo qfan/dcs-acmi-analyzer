@@ -1801,6 +1801,18 @@ export const en = {
       next: "Next: {{drill}}, {{name}}",
       done: "That's the session: {{n}} focused sets.",
     },
+    map: {
+      title: "All cases",
+      desc: "Every kind of item in each drill, coloured by how it has gone lately. Pick one to practise it in a focused set.",
+      states: {
+        "1": "missed last time",
+        "2": "right once since a miss",
+        "3": "right twice since a miss",
+        "4": "right lately",
+        "5": "known",
+        unseen: "not seen yet",
+      },
+    },
     weak: {
       title: "Your weak spots",
       desc: "What you missed most recently. Practise runs a set where about three items in five are that case.",

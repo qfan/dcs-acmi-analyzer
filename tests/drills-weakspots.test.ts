@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Progress } from "../src/drills/progress.ts";
 import { recordItem } from "../src/drills/progress.ts";
-import { SESSION_SETS, SUBCASE_COUNTS, sessionPlan, setMisses, weakSpots } from "../src/drills/weakSpots.ts";
+import {
+  caseMap,
+  SESSION_SETS,
+  SUBCASE_COUNTS,
+  sessionPlan,
+  setMisses,
+  weakSpots,
+} from "../src/drills/weakSpots.ts";
 
 const empty = (): Progress => ({ bests: {}, boxes: {}, history: {} });
 const hit = (subCase: number) => ({ score: 100, timeS: 1, subCase, correct: true });
@@ -93,5 +100,24 @@ describe("drills: weak-spot session", () => {
     const p = empty();
     p.boxes = { "sort:0": 1, "sort:1": 1 };
     expect(sessionPlan(p).map((s) => s.drill)).toEqual(["sort"]);
+  });
+});
+
+describe("drills: case map", () => {
+  it("is empty until something has been played", () => {
+    expect(caseMap(empty())).toEqual([]);
+  });
+
+  it("lists every drill's sub-cases with their boxes, unseen as null", () => {
+    const p = empty();
+    recordItem(p, "braa", miss(2));
+    recordItem(p, "bullseye", hit(0));
+    p.boxes["nope:1"] = 1;
+    const rows = caseMap(p);
+    expect(rows.map((r) => r.drill)).toEqual(Object.keys(SUBCASE_COUNTS));
+    for (const r of rows) expect(r.boxes).toHaveLength(SUBCASE_COUNTS[r.drill]);
+    expect(rows[0]?.boxes[0]).toBe(4);
+    expect(rows[0]?.boxes[1]).toBeNull();
+    expect(rows[1]?.boxes[2]).toBe(1);
   });
 });

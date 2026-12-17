@@ -227,7 +227,7 @@ export function DrillsApp() {
               `${t("drills.session.step", { step: sessionStep.step, total: sessionStep.total })} · `}
             {t("drills.weak.focus", {
               drill: t(`drills.menu.${focus.drill}.title`),
-              name: subCaseName(t, { ...focus, box: 1 }),
+              name: subCaseName(t, focus),
             })}
           </p>
         )}

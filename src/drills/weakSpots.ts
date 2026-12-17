@@ -54,6 +54,21 @@ export function weakSpots(p: Progress, max = 8): WeakSpot[] {
   return out.slice(0, max);
 }
 
+export interface DrillCases {
+  drill: WeakDrill;
+  /** Leitner box per sub-case, or null when the sub-case hasn't come up yet. */
+  boxes: (number | null)[];
+}
+
+/** Every drill's sub-cases with their boxes, in menu order; empty when nothing has been played. */
+export function caseMap(p: Progress): DrillCases[] {
+  const rows = ORDER.map((drill) => ({
+    drill,
+    boxes: Array.from({ length: SUBCASE_COUNTS[drill] }, (_, i) => p.boxes[`${drill}:${i}`] ?? null),
+  }));
+  return rows.some((r) => r.boxes.some((b) => b !== null)) ? rows : [];
+}
+
 /** Sets in a weak-spot session. */
 export const SESSION_SETS = 3;
 

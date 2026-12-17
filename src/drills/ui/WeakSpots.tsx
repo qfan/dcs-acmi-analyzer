@@ -12,7 +12,7 @@ import { OCTANTS, sessionPlan, type WeakSpot, weakSpots } from "../weakSpots.ts"
 import { ASPECTS } from "../world/geo.ts";
 
 /** What a sub-case stands for, in the player's words. */
-export function subCaseName(t: TFunction, s: WeakSpot): string {
+export function subCaseName(t: TFunction, s: Pick<WeakSpot, "drill" | "subCase">): string {
   const i = s.subCase;
   switch (s.drill) {
     case "bullseye":

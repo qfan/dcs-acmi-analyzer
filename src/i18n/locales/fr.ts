@@ -1814,6 +1814,18 @@ export const fr = {
       next: "Suivant : {{drill}}, {{name}}",
       done: "Séance terminée : {{n}} séries ciblées.",
     },
+    map: {
+      title: "Tous les cas",
+      desc: "Chaque type d'item de chaque exercice, coloré selon vos derniers résultats. Choisissez-en un pour le travailler dans une série ciblée.",
+      states: {
+        "1": "manqué la dernière fois",
+        "2": "juste une fois depuis",
+        "3": "juste deux fois depuis",
+        "4": "juste récemment",
+        "5": "acquis",
+        unseen: "pas encore vu",
+      },
+    },
     weak: {
       title: "Vos points faibles",
       desc: "Ce que vous avez manqué le plus récemment. « S'entraîner » lance une série où environ trois items sur cinq portent sur ce cas.",

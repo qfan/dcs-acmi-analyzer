@@ -115,7 +115,8 @@ need a flight model.
    finished, and the missed items can be run again at once (the seeded drills regenerate them from
    their seed and weights), as practice that touches neither the boxes nor bests. Bullseye, BRAA and
    Mixed offer this only at one call per picture, since a follow-up call depends on the picture
-   before it. The menu lists current weak spots. Practising one runs a focused set
+   before it. The menu lists current weak spots, and a collapsed map shows every sub-case of every
+   drill coloured by its box, unseen ones dashed. Practising one runs a focused set
    (`focus.ts`): the weak case gets 1.5 times the weight of all the others together, so about three
    items in five are that case and the rest still keep you from guessing. Settings that would
    exclude the case are widened for that set only, and a focused set updates the boxes but not bests

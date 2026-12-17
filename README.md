@@ -50,7 +50,8 @@ subtitles. [DRILLS_PLAN.md](DRILLS_PLAN.md) describes the design.
 
 Each drill has its own difficulty settings, gives more items on what you miss, and keeps personal
 bests and a short history of recent scores. The end of each set lists what you missed, and most
-drills let you retry those items straight away. The menu lists your current weak spots: you can
+drills let you retry those items straight away. The menu lists your current weak spots, and a map
+of every case in each drill shows which ones are known, shaky or not yet seen. You can
 practise one in a focused set, where most items are that case, or run a short session that takes the
 top weak spot of up to three drills in turn. Focused sets don't count toward your bests. Callsigns,
 the SOP numbers the drills grade against (threat range, correlation tolerance and so on) and the

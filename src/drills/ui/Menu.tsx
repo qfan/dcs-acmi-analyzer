@@ -1,5 +1,6 @@
 /** Drill menu: one card per drill with its difficulty settings and personal bests. */
 import { useTranslation } from "react-i18next";
+import type { Focus } from "../focus.ts";
 import type { Progress } from "../progress.ts";
 import {
   type BraaDifficulty,
@@ -16,7 +17,7 @@ import {
   TIME_MODES,
   type TimelineDifficulty,
 } from "../settings/difficulty.ts";
-import type { WeakSpot } from "../weakSpots.ts";
+import { CaseMap } from "./CaseMap.tsx";
 import { setKey } from "./CockpitDrill.tsx";
 import { correlateSetKey } from "./CorrelateDrill.tsx";
 import { labelsSetKey } from "./LabelsDrill.tsx";
@@ -180,7 +181,7 @@ export function Menu({
   setDifficulty: (d: DrillDifficulty) => void;
   progress: Progress;
   onStart: (id: DrillId) => void;
-  onPractise: (spot: WeakSpot) => void;
+  onPractise: (f: Focus) => void;
   onSession: () => void;
 }) {
   const { t } = useTranslation();
@@ -235,6 +236,7 @@ export function Menu({
     <div className="dr-menu">
       <p className="dr-intro">{t("drills.menu.intro")}</p>
       <WeakSpots progress={progress} onPractise={onPractise} onSession={onSession} />
+      <CaseMap progress={progress} onPractise={onPractise} />
       <h2 className="dr-group-title">{t("drills.menu.groups.hearing")}</h2>
       <div className="dr-cards">
         <section className="dr-card">

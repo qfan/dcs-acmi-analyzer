@@ -679,6 +679,90 @@ kbd {
   color: var(--d-good);
 }
 
+/* All cases: one square per sub-case, coloured by its Leitner box. */
+.dr-map {
+  margin-bottom: 14px;
+}
+
+.dr-map summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dr-map-legend {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--d-muted);
+}
+
+.dr-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dr-map-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--d-border);
+}
+
+.dr-map-row h3 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.dr-map-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dr-map-case {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--d-border);
+  background: transparent;
+  color: var(--d-text);
+  cursor: pointer;
+}
+
+.dr-map .b1 {
+  background: color-mix(in srgb, var(--d-bad) 45%, transparent);
+  border-color: var(--d-bad);
+}
+
+.dr-map .b2 {
+  background: color-mix(in srgb, var(--d-warn) 35%, transparent);
+  border-color: var(--d-warn);
+}
+
+.dr-map .b3 {
+  background: var(--d-surface-2);
+}
+
+.dr-map .b4 {
+  background: color-mix(in srgb, var(--d-good) 20%, transparent);
+  border-color: color-mix(in srgb, var(--d-good) 60%, transparent);
+}
+
+.dr-map .b5 {
+  background: color-mix(in srgb, var(--d-good) 40%, transparent);
+  border-color: var(--d-good);
+}
+
+.dr-map .bunseen {
+  border-style: dashed;
+  color: var(--d-muted);
+}
+
 .dr-weak-session {
   margin-top: 10px;
 }
