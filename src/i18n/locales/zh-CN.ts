@@ -1635,6 +1635,8 @@ export const zhCN = {
       practise: "练习“{{name}}”",
       keysAgain: "按键：Enter 再来一组 · Esc 菜单。",
       keysNext: "按键：Enter 下一组 · Esc 菜单。",
+      keysAgainRetry: "按键：Enter 再来一组 · R 重做答错的题 · Esc 菜单。",
+      keysNextRetry: "按键：Enter 下一组 · R 重做答错的题 · Esc 菜单。",
     },
     picture: {
       promptPlace: "按播报顺序，在 SA 页上点击第 {{k}}/{{n}} 个编组的位置。",

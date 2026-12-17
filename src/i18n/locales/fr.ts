@@ -1683,6 +1683,8 @@ export const fr = {
       practise: "S'entraîner : {{name}}",
       keysAgain: "Touches : Entrée recommencer · Échap menu.",
       keysNext: "Touches : Entrée série suivante · Échap menu.",
+      keysAgainRetry: "Touches : Entrée recommencer · R reprendre les ratés · Échap menu.",
+      keysNextRetry: "Touches : Entrée série suivante · R reprendre les ratés · Échap menu.",
     },
     picture: {
       promptPlace: "Cliquez où se trouve le groupe {{k}} sur {{n}} sur la page SA, dans l'ordre annoncé.",

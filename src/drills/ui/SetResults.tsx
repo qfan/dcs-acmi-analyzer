@@ -36,19 +36,28 @@ export function SetResults({
   const session = ctx.session;
   const next = session?.next;
   const primary = next && session ? session.advance : onAgain;
+  const canRetry = !!retry && retry.missed > 0;
+  const startRetry = retry?.start;
 
-  // Enter takes the main action. A focused button handles its own Enter, and a key held down from
-  // the last item doesn't carry over.
+  // Enter takes the main action and R retries the misses. A focused button handles its own Enter,
+  // and a key held down from the last item doesn't carry over.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat) return;
-      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement) return;
+      // R retries the misses, where the set offers it.
+      if ((e.key === "r" || e.key === "R") && canRetry && startRetry) {
+        e.preventDefault();
+        startRetry();
+        return;
+      }
+      if (e.key !== "Enter" || e.target instanceof HTMLButtonElement) return;
       e.preventDefault();
       primary();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [primary]);
+  }, [primary, canRetry, startRetry]);
   return (
     <div className="dr-results">
       <h2>{t(retry?.active ? "drills.results.retryTitle" : "drills.results.title")}</h2>
@@ -95,7 +104,7 @@ export function SetResults({
         <button type="button" className={next ? undefined : "dr-primary"} onClick={onAgain}>
           {t("drills.results.again")}
         </button>
-        {retry && retry.missed > 0 && (
+        {canRetry && retry && (
           <button type="button" onClick={retry.start}>
             {t("drills.results.retry", { n: retry.missed })}
           </button>
@@ -113,7 +122,17 @@ export function SetResults({
           {t("drills.results.menu")}
         </button>
       </div>
-      <p className="dr-keys">{t(next ? "drills.results.keysNext" : "drills.results.keysAgain")}</p>
+      <p className="dr-keys">
+        {t(
+          next
+            ? canRetry
+              ? "drills.results.keysNextRetry"
+              : "drills.results.keysNext"
+            : canRetry
+              ? "drills.results.keysAgainRetry"
+              : "drills.results.keysAgain",
+        )}
+      </p>
     </div>
   );
 }

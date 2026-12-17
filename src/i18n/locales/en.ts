@@ -1673,6 +1673,8 @@ export const en = {
       practise: "Practise {{name}}",
       keysAgain: "Keys: Enter again · Esc menu.",
       keysNext: "Keys: Enter next set · Esc menu.",
+      keysAgainRetry: "Keys: Enter again · R retry the misses · Esc menu.",
+      keysNextRetry: "Keys: Enter next set · R retry the misses · Esc menu.",
     },
     picture: {
       promptPlace: "Click where group {{k}} of {{n}} is on the SA page, in the order called.",
