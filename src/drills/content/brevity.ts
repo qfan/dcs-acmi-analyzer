@@ -97,14 +97,16 @@ export const BREVITY: BrevityTerm[] = [
   { term: "SKIP IT", tier: 1, meaning: "Cancel that request or directive." },
   { term: "JOKER", tier: 1, meaning: "Fuel state at which the briefed exit from the fight should begin." },
   { term: "BINGO", tier: 1, meaning: "Fuel state needed to get home with the required reserve." },
-  { term: "BUSTER", tier: 1, meaning: "Fly at maximum speed without afterburner (vTF-77 usage)." },
-  { term: "GATE", tier: 1, meaning: "Fly at maximum power, afterburner (vTF-77 usage)." },
+  // BUSTER, GATE and FLOW follow the vTF-77 AIC briefs' usage. Meanings never name a source or
+  // group: among four choices, such a tag would give the answer away.
+  { term: "BUSTER", tier: 1, meaning: "Fly at maximum speed without afterburner." },
+  { term: "GATE", tier: 1, meaning: "Fly at maximum power, afterburner." },
   { term: "SAUNTER", tier: 1, meaning: "Set speed and altitude for maximum endurance." },
   { term: "LINER", tier: 1, meaning: "Set speed and altitude for maximum range." },
   {
     term: "FLOW",
     tier: 1,
-    meaning: "Fly the stated heading or direction; speed at the flight's discretion (vTF-77 usage).",
+    meaning: "Fly the stated heading or direction; speed at the flight's discretion.",
   },
   // Tier 2: Type 2 control additions.
   { term: "MUSIC", tier: 2, meaning: "Own electronic jamming is on." },
