@@ -48,6 +48,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
 
 /** Calls in a set: 10, or 12 with 3–4 calls per picture so pictures come out whole. */
 export const itemsPerSet = (callsPerPicture: number): number => (callsPerPicture >= 3 ? 12 : 10);
@@ -172,7 +173,8 @@ export function CockpitDrill({
   // Aspect-only items have no call, so each is its own picture.
   const perPicture = aspectMode ? 1 : d.callsPerPicture;
   const ITEMS_PER_SET = itemsPerSet(perPicture);
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
 
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
@@ -201,7 +203,7 @@ export function CockpitDrill({
     (index: number) => {
       const token = ++tokenRef.current;
       dc.voice.stopAll();
-      const seed = baseSeed + index * 7919;
+      const seed = baseSeed.current + index * 7919;
       const prev = runRef.current;
       // Another call on the same picture, while it has calls left and an uncalled group suits. A set
       // always opens on a new picture.
@@ -331,7 +333,7 @@ export function CockpitDrill({
         window.setTimeout(begin, (lo + Math.random() * (hi - lo)) * 1000);
       }
     },
-    [baseSeed, kind, mixed, d, perPicture, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
+    [kind, mixed, d, perPicture, dc, progress, ropts, aspectMode, reverseMode, showSubsLive],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -867,6 +869,7 @@ export function CockpitDrill({
         best={summary.best}
         results={results}
         onAgain={() => {
+          baseSeed.current = newSeed();
           setResults([]);
           setSummary(null);
           runRef.current = null;

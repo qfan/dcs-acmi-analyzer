@@ -3,7 +3,7 @@
  * the SA page in the order called, then answer one question about the picture. Either part can be
  * turned off. The world is frozen at the controller's picture.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { subtitle } from "../calls/script.ts";
 import { Ddi } from "../cockpit/Ddi.tsx";
@@ -36,6 +36,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
 import { type Replay, useRetry } from "./useRetry.ts";
 
 export const PICTURES_PER_SET = 8;
@@ -81,7 +82,8 @@ export function PictureDrill({
 }) {
   const { t } = useTranslation();
   const d = dc.difficulty.picture;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
@@ -109,7 +111,7 @@ export function PictureDrill({
 
   const startItem = useCallback(
     (index: number, replay?: Replay) => {
-      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
       const weights = replay?.weights ?? subCaseWeights(progress, "picture", FORMATIONS.length, dc.focus);
       const token = ++tokenRef.current;
       dc.voice.stopAll();
@@ -158,7 +160,7 @@ export function PictureDrill({
         window.setTimeout(begin, (lo + Math.random() * (hi - lo)) * 1000);
       }
     },
-    [baseSeed, d, dc, progress],
+    [d, dc, progress],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -364,6 +366,7 @@ export function PictureDrill({
         best={summary.best}
         results={results}
         onAgain={() => {
+          baseSeed.current = newSeed();
           setResults([]);
           setSummary(null);
           runRef.current = null;

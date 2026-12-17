@@ -7,7 +7,7 @@
  * the SA page; the placed picture is graded by the label it reads as from ownship and by the
  * dimensions the call gives.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ddi } from "../cockpit/Ddi.tsx";
 import { drawRadarAttack } from "../cockpit/hornet/radarAttack.ts";
@@ -32,6 +32,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
 import { type Replay, useRetry } from "./useRetry.ts";
 
 export const LABELS_PER_SET = 10;
@@ -76,7 +77,8 @@ export function LabelsDrill({
 }) {
   const { t } = useTranslation();
   const d = dc.difficulty.labels;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
@@ -90,7 +92,7 @@ export function LabelsDrill({
 
   const startItem = useCallback(
     (index: number, replay?: Replay) => {
-      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
       const weights = replay?.weights ?? subCaseWeights(progress, "labels", FORMATIONS.length, dc.focus);
       const item = makeLabelItem(seed, d, dc.names, dc.sop, weights);
       runRef.current = {
@@ -108,7 +110,7 @@ export function LabelsDrill({
       setBuilt(null);
       setTick((x) => x + 1);
     },
-    [baseSeed, d, dc, progress],
+    [d, dc, progress],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -279,6 +281,7 @@ export function LabelsDrill({
         best={summary.best}
         results={results}
         onAgain={() => {
+          baseSeed.current = newSeed();
           setSummary(null);
           setResults([]);
           retry.stop();

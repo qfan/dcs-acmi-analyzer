@@ -8,7 +8,7 @@
  * coverage and azimuth limits, set wrong, and the player moves the antenna, the scan and the cursor
  * until the called group is in coverage.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { makeRng } from "../../game/sim/rng.ts";
 import { subtitle } from "../calls/script.ts";
@@ -48,6 +48,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
 import { type Replay, useRetry } from "./useRetry.ts";
 
 export const CORRELATE_PER_SET = 10;
@@ -105,7 +106,8 @@ export function CorrelateDrill({
 }) {
   const { t } = useTranslation();
   const d = dc.difficulty.correlate;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const saRef = useRef<HTMLCanvasElement>(null);
   const radRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
@@ -138,7 +140,7 @@ export function CorrelateDrill({
 
   const startItem = useCallback(
     (index: number, replay?: Replay) => {
-      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
       const weights =
         replay?.weights ?? subCaseWeights(progress, "correlate", CORRELATE_CASES.length, dc.focus);
       const token = ++tokenRef.current;
@@ -163,7 +165,7 @@ export function CorrelateDrill({
       setTick((x) => x + 1);
       playCall(item, token);
     },
-    [baseSeed, d, dc, progress, playCall],
+    [d, dc, progress, playCall],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: start once per mounted set
@@ -402,6 +404,7 @@ export function CorrelateDrill({
         best={summary.best}
         results={results}
         onAgain={() => {
+          baseSeed.current = newSeed();
           setSummary(null);
           setResults([]);
           retry.stop();

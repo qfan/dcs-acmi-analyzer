@@ -3,7 +3,7 @@
  * sometimes a call from the other fighter. Click the contacts you shoot (none to hold), then pick
  * your call, inside the time limit.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { subtitle } from "../calls/script.ts";
 import { Ddi } from "../cockpit/Ddi.tsx";
@@ -31,6 +31,7 @@ import { fitCanvas } from "./canvas.ts";
 import type { DrillContext } from "./context.ts";
 import { SetCounter } from "./SetCounter.tsx";
 import { SetResults } from "./SetResults.tsx";
+import { newSeed } from "./seed.ts";
 import { type Replay, useRetry } from "./useRetry.ts";
 
 export const SORTS_PER_SET = 12;
@@ -100,7 +101,8 @@ export function SortDrill({
   const { t } = useTranslation();
   const d = dc.difficulty.sort;
   const comms = d.cases === "basic" ? BASIC_COMMS : SORT_COMMS;
-  const baseSeed = useMemo(() => Math.floor(Math.random() * 1e9), []);
+  // Each set draws from a new seed, so Again doesn't repeat the set just played.
+  const baseSeed = useRef(newSeed());
   const radRef = useRef<HTMLCanvasElement>(null);
   const saRef = useRef<HTMLCanvasElement>(null);
   const runRef = useRef<Run | null>(null);
@@ -147,7 +149,7 @@ export function SortDrill({
 
   const startItem = useCallback(
     (index: number, replay?: Replay) => {
-      const seed = replay?.seed ?? baseSeed + index * 7919;
+      const seed = replay?.seed ?? baseSeed.current + index * 7919;
       const weights = replay?.weights ?? subCaseWeights(progress, "sort", SORT_CASES.length, dc.focus);
       dc.voice.stopAll();
       const item = makeSortItem(seed, d, dc.names, weights);
@@ -173,7 +175,7 @@ export function SortDrill({
         setPhase("brief");
       } else go(run);
     },
-    [baseSeed, d, dc, progress, go],
+    [d, dc, progress, go],
   );
 
   const ready = () => {
@@ -343,6 +345,7 @@ export function SortDrill({
         best={summary.best}
         results={results}
         onAgain={() => {
+          baseSeed.current = newSeed();
           setResults([]);
           setSummary(null);
           runRef.current = null;
