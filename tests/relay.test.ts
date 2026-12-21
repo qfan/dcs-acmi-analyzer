@@ -229,6 +229,39 @@ describe("relay", () => {
     expect(text).toContain("message too large");
   });
 
+  it("kicks a peer whose message is nested too deeply to relay, and keeps running", async () => {
+    const r = await relay();
+    const { host, guest } = await hostAndGuest(r);
+    // About 12 KB, under the guest size limit, but deep enough to overflow JSON.stringify.
+    const deep = 6000;
+    guest.send(`{"t":"send","d":${"[".repeat(deep)}${"]".repeat(deep)}}`);
+    expect(await guest.next("error")).toMatchObject({ code: "bad-message" });
+    expect(await host.next("peer-left")).toMatchObject({ id: 1 });
+    host.send({ t: "send", d: "still here" });
+    const again = await hostAndGuest(r);
+    again.host.send({ t: "send", d: "hi" });
+    expect(await again.guest.next("msg")).toMatchObject({ d: "hi" });
+  });
+
+  it("closes a connection that sends a flood of empty fragments", async () => {
+    const r = await relay();
+    const sock = connect(r.port, "127.0.0.1");
+    const got: Buffer[] = [];
+    sock.on("data", (c: Buffer) => got.push(c));
+    sock.on("error", () => {});
+    const closed = new Promise<void>((res) => sock.on("close", () => res()));
+    sock.write(
+      "GET /ws HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+        `Origin: ${ORIGIN}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`,
+    );
+    // A text frame that isn't final, then empty continuation frames that never finish it.
+    const first = Buffer.from([0x01, 0x80, 0, 0, 0, 0]);
+    const cont = Buffer.from([0x00, 0x80, 0, 0, 0, 0]);
+    sock.write(Buffer.concat([first, ...Array<Buffer>(1000).fill(cont)]));
+    await closed;
+    expect(Buffer.concat(got).toString("latin1")).toContain("too many fragments");
+  });
+
   it("lets a dropped player resume the same seat with its token", async () => {
     const r = await relay();
     const { host, guest, room, gw } = await hostAndGuest(r);

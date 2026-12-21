@@ -206,7 +206,14 @@ export class Room {
       this.kick(peer, "bad-message", "already in a room");
       return;
     }
-    const out = JSON.stringify({ t: "msg", from: peer.id, d: msg.d } satisfies RelayMessage);
+    let out: string;
+    try {
+      out = JSON.stringify({ t: "msg", from: peer.id, d: msg.d } satisfies RelayMessage);
+    } catch {
+      // Nesting deep enough to overflow the stack.
+      this.kick(peer, "bad-message", "message can't be relayed");
+      return;
+    }
     if (peer.id === this.hostId) {
       if (msg.to === undefined) this.broadcastRaw(out, peer.id);
       else this.peers.get(msg.to)?.sock?.sendText(out);
