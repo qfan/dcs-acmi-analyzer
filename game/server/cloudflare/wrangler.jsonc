@@ -18,7 +18,9 @@
     // Pages allowed to connect; ":*" matches any port (local development).
     "ALLOWED_ORIGINS": "https://acmi.qfan.ca,http://localhost:*,http://127.0.0.1:*",
     "ALLOW_NO_ORIGIN": "0",
-    "MAX_ROOMS": "20"
+    "MAX_ROOMS": "20",
+    // Rooms one client address may have open at once (players behind one router share an address).
+    "MAX_ROOMS_PER_IP": "3"
   },
   // The relay's address. The qfan.ca zone must be on the same Cloudflare account as this Worker.
   "routes": [{ "pattern": "bvr-mini-game-server-cf.qfan.ca", "custom_domain": true }],

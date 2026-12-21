@@ -90,8 +90,9 @@ The relay's behaviour is the same everywhere (`game/server/shared/`):
 - **Privacy:** players talk only to the relay, so nobody sees another player's IP. No accounts, no
   stored names, nothing kept after a room closes.
 - **Limits** (`shared/protocol.ts`): message sizes and rates per guest and host, a 60 s resume
-  window, idle and total room lifetimes, relay-wide caps on rooms and connections, and a lockout
-  after repeated wrong room codes. A peer that breaks a limit is removed.
+  window, idle and total room lifetimes, relay-wide caps on rooms and connections, at most 3 open
+  rooms per address (players behind one router share an address; an IPv6 address counts by its /64
+  network), and a lockout after repeated wrong room codes. A peer that breaks a limit is removed.
 - **Origin allowlist** for the game's own pages, and a kill switch that refuses every connection.
 
 The worst a stranger can do with the relay is pass small messages between two of their own machines,

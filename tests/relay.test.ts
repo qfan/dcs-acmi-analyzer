@@ -1,7 +1,7 @@
 import { connect } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { configFromEnv, type RelayConfig, type RunningRelay, startRelay } from "../game/server/node/relay.ts";
-import { LIMITS, type Limits } from "../game/server/shared/protocol.ts";
+import { addressKey, LIMITS, type Limits } from "../game/server/shared/protocol.ts";
 
 const ORIGIN = "http://localhost:5173";
 const running: RunningRelay[] = [];
@@ -319,6 +319,40 @@ describe("relay", () => {
 
     const off = await relay({ enabled: false });
     expect(await new Client(off.port).opened).toBe(false);
+  });
+
+  it("lets one address open 3 rooms at once, and another once one closes", async () => {
+    const r = await relay({ maxRooms: 10 });
+    expect(configFromEnv({}).maxRoomsPerIp).toBe(3);
+    const hosts: Client[] = [];
+    for (let i = 0; i < 3; i++) {
+      const h = new Client(r.port);
+      h.send({ t: "create", name: `H${i}` });
+      await h.next("welcome");
+      hosts.push(h);
+    }
+    const fourth = new Client(r.port);
+    fourth.send({ t: "create", name: "H4" });
+    const err = await fourth.next<{ code: string; message: string }>("error");
+    expect(err.code).toBe("too-many-rooms");
+    expect(err.message).toMatch(/3 rooms open/);
+    // Joining someone's room is still fine.
+    const guest = new Client(r.port);
+    guest.send({ t: "join", room: [...r.rooms.keys()][0] });
+    await guest.next("welcome");
+
+    hosts[0]?.send({ t: "leave" });
+    await hosts[0]?.waitClosed();
+    const again = new Client(r.port);
+    again.send({ t: "create", name: "H5" });
+    expect(await again.next("welcome")).toBeDefined();
+  });
+
+  it("counts an IPv6 network by its first 64 bits", () => {
+    expect(addressKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(addressKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(addressKey("2001:db8:1:2:3:4:5:6")).toBe(addressKey("2001:DB8:0001:0002::9"));
+    expect(addressKey("2001:db8:1:2::1")).not.toBe(addressKey("2001:db8:1:3::1"));
   });
 
   it("limits connections per address", async () => {

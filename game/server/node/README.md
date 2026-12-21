@@ -22,6 +22,7 @@ WebSocket endpoint is `/ws`, and everything else is a 404.
 | `RELAY_MAX_ROOMS` | `20` | Rooms open at once. |
 | `RELAY_MAX_CONNECTIONS` | `200` | Connections at once. |
 | `RELAY_MAX_PER_IP` | `8` | Connections at once from one address. |
+| `RELAY_MAX_ROOMS_PER_IP` | `3` | Rooms one address may have open at once. Players behind one router share an address, so keep it above 1. An IPv6 address counts by its /64 network. |
 | `RELAY_TRUST_PROXY` | `0` | `1` reads the client address from `X-Forwarded-For` (only behind your own proxy, such as Caddy). |
 | `RELAY_MONTHLY_EGRESS_GB` | `200` | Monthly outgoing-data budget; when spent, the relay closes all rooms and refuses connections until the next calendar month (UTC). `0` disables it. |
 | `RELAY_STATE_DIR` | `relay-state` (or systemd's `STATE_DIRECTORY`) | Where the egress counter is saved. |
@@ -66,4 +67,4 @@ open/close lines (the relay logs no IP addresses or player names).
 
 `pnpm test` in the repo root runs `tests/relay.test.ts`, which starts real relays on random ports
 and covers forwarding, origins, room codes, size and rate limits, oversized frames, resume, timeouts,
-the room cap, the egress budget, the kill switch and the per-address limit.
+the room cap, the egress budget, the kill switch and the per-address limits.

@@ -9,6 +9,7 @@
  * relay protocol (game/server/shared/protocol.ts), handled by RelayRoom.
  */
 import {
+  addressKey,
   DEFAULT_ORIGINS,
   type HealthState,
   healthHeaders,
@@ -42,6 +43,18 @@ export function newRoomCode(): string {
   return code;
 }
 
+/**
+ * The client's address for the per-address room cap: its `addressKey`, hashed so that neither the
+ * room nor the counter ever stores an IP address. Cloudflare sets CF-Connecting-IP itself and
+ * replaces any value a client sends.
+ */
+export async function addressTag(req: Request): Promise<string> {
+  const ip = req.headers.get("CF-Connecting-IP");
+  if (!ip) return "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(addressKey(ip)));
+  return [...new Uint8Array(digest).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 const text = (body: string, status: number, headers: Record<string, string> = {}) =>
   new Response(body, { status, headers: { "content-type": "text/plain", ...headers } });
 
@@ -71,10 +84,12 @@ export default {
     if (origin === undefined ? env.ALLOW_NO_ORIGIN !== "1" : !originMatches(allowed, origin))
       return text("forbidden\n", 403);
 
+    const addr = await addressTag(req);
     const forward = (code: string, intent: "create" | "join") => {
       const headers = new Headers(req.headers);
       headers.set("x-relay-room", code);
       headers.set("x-relay-intent", intent);
+      headers.set("x-relay-addr", addr);
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       return stub.fetch(req.url, { method: "GET", headers });
     };
