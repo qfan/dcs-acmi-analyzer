@@ -95,7 +95,7 @@ export class Outbox {
 }
 
 /** Least time (ms) between two host replies of one kind to one guest. */
-export const REPLY_MIN_MS = { flash: 1000, pong: 900, sync: 5000 } as const;
+export const REPLY_MIN_MS = { flash: 1000, refused: 300, pong: 900, sync: 5000 } as const;
 
 export class ReplyLimiter {
   private readonly last = new Map<string, number>();

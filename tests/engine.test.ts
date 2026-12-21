@@ -214,6 +214,37 @@ describe("engine: multiplayer through the relay", () => {
     expect((await lost.until("ended")).reason).toBe("No room with that code on any server.");
   });
 
+  it("refuses malformed orders on both ends and tells the guest why", async () => {
+    const { host, guest } = await room();
+    guest.engine.handle({ t: "lobby", action: { a: "take", jetId: "R1" } });
+    guest.engine.handle({ t: "lobby", action: { a: "ready", ready: true } });
+    await host.until("lobby", (m) => m.lobby.players.find((p) => p.id === 1)?.ready === true);
+    host.engine.handle({ t: "lobby", action: { a: "start" } });
+    await guest.until("match");
+
+    // The guest's own game catches it before sending.
+    let from = guest.mark();
+    guest.engine.handle({
+      t: "cmd",
+      cmd: { type: "steer", jetId: "R1", steer: { mode: "heading", hdg: Number.NaN } },
+    });
+    expect((await guest.until("flash", () => true, 1000, from)).text).toMatch(/Order refused: the heading/);
+
+    // A modified game that sends it anyway hears back from the host.
+    from = guest.mark();
+    const relay = (guest.engine as unknown as { relay: { send(m: unknown): void } }).relay;
+    relay.send({ k: "cmd", cmd: { type: "altitude", jetId: "R1", altM: "high" } });
+    expect((await guest.until("flash", () => true, 3000, from)).text).toMatch(/Order refused: the altitude/);
+    from = guest.mark();
+    await new Promise((r) => setTimeout(r, 350));
+    relay.send({ k: "teleport" });
+    expect((await guest.until("flash", () => true, 3000, from)).text).toMatch(/didn't understand/);
+
+    const s = await guest.until("snap", (m) => m.snap.t > 1);
+    const r1 = s.snap.jets.find((j) => j.id === "R1");
+    expect(Number.isFinite(r1?.pos.x)).toBe(true);
+  });
+
   it("keeps a guest connected while it spams orders, and still delivers the latest", async () => {
     const { host, guest, relay } = await room();
     guest.engine.handle({ t: "lobby", action: { a: "take", jetId: "R1" } });

@@ -19,6 +19,7 @@ import {
   scenarioById,
   scenarioSlots,
 } from "../sim/scenarios.ts";
+import { checkCommand } from "../sim/orders.ts";
 import type { Command } from "../sim/world.ts";
 import {
   type FromEngine,
@@ -269,7 +270,10 @@ export class Engine {
 
   private onCommand(cmd: Command): void {
     if (this.mode === "guest") {
-      this.toHost({ k: "cmd", cmd });
+      // Say so here rather than send an order the host would refuse.
+      const bad = checkCommand(cmd);
+      if (bad) this.post({ t: "flash", text: bad });
+      else this.toHost({ k: "cmd", cmd });
       return;
     }
     const s = this.session;
@@ -285,11 +289,25 @@ export class Engine {
     if (this.mode === "host") this.hostCommand(this.you, cmd);
   }
 
-  private hostCommand(from: number, cmd: Command): void {
+  /** Applies a player's order; tells that player why when it is refused. */
+  private hostCommand(from: number, cmd: unknown): void {
     const s = this.session;
-    if (!s) return;
-    const err = this.owners.get(cmd.jetId) !== from ? "That is not your jet." : s.applyCommand(cmd);
-    if (err) this.flashTo(from, err);
+    if (!s) {
+      this.refuse(from, "Order refused: the match hasn't started.");
+      return;
+    }
+    const err =
+      checkCommand(cmd) ??
+      (this.owners.get((cmd as Command).jetId) !== from
+        ? "Order refused: that is not your jet."
+        : s.applyCommand(cmd as Command));
+    if (err) this.refuse(from, err);
+  }
+
+  /** Tells a player their order or message was refused (rate-limited apart from other flashes). */
+  private refuse(peer: number, text: string): void {
+    if (peer === this.you) this.post({ t: "flash", text });
+    else if (this.replies.allow(peer, "refused")) this.toPeer(peer, { k: "flash", text });
   }
 
   // ---------------------------------------------------------------- multiplayer: common
@@ -516,7 +534,10 @@ export class Engine {
   }
 
   private hostMessage(from: number, m: GuestMsg): void {
-    if (!m || typeof m !== "object") return;
+    if (!m || typeof m !== "object") {
+      this.refuse(from, "The host couldn't read a message from your game.");
+      return;
+    }
     switch (m.k) {
       case "lobby":
         this.lobbyAction(from, m.action);
@@ -545,6 +566,8 @@ export class Engine {
         }
         return;
       }
+      default:
+        this.refuse(from, "The host didn't understand a message from your game. Is it the same version?");
     }
   }
 
