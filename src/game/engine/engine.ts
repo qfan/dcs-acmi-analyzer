@@ -10,6 +10,7 @@ import { AI_SKILL_CHOICES } from "../ai/doctrine.ts";
 import { Outbox, ReplyLimiter } from "../net/outbox.ts";
 import { RelayClient } from "../net/relayClient.ts";
 import type { Side } from "../sim/aircraft.ts";
+import { checkCommand } from "../sim/orders.ts";
 import type { GameParams } from "../sim/params.ts";
 import {
   buildMultiplayer,
@@ -19,7 +20,6 @@ import {
   scenarioById,
   scenarioSlots,
 } from "../sim/scenarios.ts";
-import { checkCommand } from "../sim/orders.ts";
 import type { Command } from "../sim/world.ts";
 import {
   type FromEngine,
