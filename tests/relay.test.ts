@@ -1,7 +1,7 @@
 import { connect } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import { configFromEnv, type RelayConfig, type RunningRelay, startRelay } from "../game/server/node/relay.ts";
-import { LIMITS, type Limits } from "../game/server/shared/protocol.ts";
+import { addressKey, LIMITS, type Limits } from "../game/server/shared/protocol.ts";
 
 const ORIGIN = "http://localhost:5173";
 const running: RunningRelay[] = [];
@@ -229,6 +229,39 @@ describe("relay", () => {
     expect(text).toContain("message too large");
   });
 
+  it("kicks a peer whose message is nested too deeply to relay, and keeps running", async () => {
+    const r = await relay();
+    const { host, guest } = await hostAndGuest(r);
+    // About 12 KB, under the guest size limit, but deep enough to overflow JSON.stringify.
+    const deep = 6000;
+    guest.send(`{"t":"send","d":${"[".repeat(deep)}${"]".repeat(deep)}}`);
+    expect(await guest.next("error")).toMatchObject({ code: "bad-message" });
+    expect(await host.next("peer-left")).toMatchObject({ id: 1 });
+    host.send({ t: "send", d: "still here" });
+    const again = await hostAndGuest(r);
+    again.host.send({ t: "send", d: "hi" });
+    expect(await again.guest.next("msg")).toMatchObject({ d: "hi" });
+  });
+
+  it("closes a connection that sends a flood of empty fragments", async () => {
+    const r = await relay();
+    const sock = connect(r.port, "127.0.0.1");
+    const got: Buffer[] = [];
+    sock.on("data", (c: Buffer) => got.push(c));
+    sock.on("error", () => {});
+    const closed = new Promise<void>((res) => sock.on("close", () => res()));
+    sock.write(
+      "GET /ws HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+        `Origin: ${ORIGIN}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`,
+    );
+    // A text frame that isn't final, then empty continuation frames that never finish it.
+    const first = Buffer.from([0x01, 0x80, 0, 0, 0, 0]);
+    const cont = Buffer.from([0x00, 0x80, 0, 0, 0, 0]);
+    sock.write(Buffer.concat([first, ...Array<Buffer>(1000).fill(cont)]));
+    await closed;
+    expect(Buffer.concat(got).toString("latin1")).toContain("too many fragments");
+  });
+
   it("lets a dropped player resume the same seat with its token", async () => {
     const r = await relay();
     const { host, guest, room, gw } = await hostAndGuest(r);
@@ -286,6 +319,40 @@ describe("relay", () => {
 
     const off = await relay({ enabled: false });
     expect(await new Client(off.port).opened).toBe(false);
+  });
+
+  it("lets one address open 3 rooms at once, and another once one closes", async () => {
+    const r = await relay({ maxRooms: 10 });
+    expect(configFromEnv({}).maxRoomsPerIp).toBe(3);
+    const hosts: Client[] = [];
+    for (let i = 0; i < 3; i++) {
+      const h = new Client(r.port);
+      h.send({ t: "create", name: `H${i}` });
+      await h.next("welcome");
+      hosts.push(h);
+    }
+    const fourth = new Client(r.port);
+    fourth.send({ t: "create", name: "H4" });
+    const err = await fourth.next<{ code: string; message: string }>("error");
+    expect(err.code).toBe("too-many-rooms");
+    expect(err.message).toMatch(/3 rooms open/);
+    // Joining someone's room is still fine.
+    const guest = new Client(r.port);
+    guest.send({ t: "join", room: [...r.rooms.keys()][0] });
+    await guest.next("welcome");
+
+    hosts[0]?.send({ t: "leave" });
+    await hosts[0]?.waitClosed();
+    const again = new Client(r.port);
+    again.send({ t: "create", name: "H5" });
+    expect(await again.next("welcome")).toBeDefined();
+  });
+
+  it("counts an IPv6 network by its first 64 bits", () => {
+    expect(addressKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(addressKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(addressKey("2001:db8:1:2:3:4:5:6")).toBe(addressKey("2001:DB8:0001:0002::9"));
+    expect(addressKey("2001:db8:1:2::1")).not.toBe(addressKey("2001:db8:1:3::1"));
   });
 
   it("limits connections per address", async () => {

@@ -21,7 +21,9 @@ How it works:
   wake-up. Timeouts (a dropped player's 60 s, idle rooms, the 3-hour limit) run on the object's
   alarm.
 - **`src/counter.ts` (`RoomCounter`)** is one object for the whole relay that counts open rooms, so
-  `MAX_ROOMS` caps them. Each room registers with its latest possible end, so a room that vanishes
+  `MAX_ROOMS` caps them, and `MAX_ROOMS_PER_IP` (3) caps the rooms one client address has open. The
+  Worker hashes the address (an IPv6 address by its /64 network) before passing it on, so no IP
+  address is stored. Each room registers with its latest possible end, so a room that vanishes
   stops counting by itself.
 
 ## Cost and safety

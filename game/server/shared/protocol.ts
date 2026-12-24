@@ -44,6 +44,11 @@ export const LIMITS = {
   roomMaxAgeMs: 3 * 60 * 60_000,
   /** Longest player name shown to others (characters). */
   maxNameLength: 24,
+  /**
+   * Rooms one network address may have open at once. Several players behind one home or office
+   * router share an address, so this is more than one.
+   */
+  maxRoomsPerAddress: 3,
 } as const;
 
 export type Limits = { readonly [K in keyof typeof LIMITS]: number };
@@ -64,6 +69,7 @@ export type ErrorCode =
   | "room-closed"
   | "host-left"
   | "server-busy"
+  | "too-many-rooms"
   | "not-in-room";
 
 export type ClientMessage =
@@ -152,6 +158,30 @@ export function parseClientMessage(text: string): ClientMessage | null {
       return null;
   }
 }
+
+/**
+ * The key a client's address is counted under for per-address limits. An IPv6 home or office
+ * network usually gets a whole /64 (and can pick any address in it), so IPv6 addresses count by
+ * their first 64 bits; IPv4-mapped IPv6 addresses count as the IPv4 address.
+ */
+export function addressKey(ip: string): string {
+  const s = ip.trim().toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+  if (mapped) return mapped[1] as string;
+  if (!s.includes(":")) return s;
+  // Expand "::" to the zero groups it stands for, then keep the first four groups.
+  const [head = "", tail] = s.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  const groups = [...left, ...Array<string>(zeros).fill("0"), ...right];
+  const first4 = groups.slice(0, 4).map((g) => g.replace(/^0+/, "") || "0");
+  return `${first4.join(":")}::/64`;
+}
+
+/** What a client sees when its address already has `max` rooms open. */
+export const tooManyRoomsMessage = (max: number) =>
+  `Your network already has ${max} rooms open on this relay. Close one, or join a friend's room with its code.`;
 
 /**
  * Pages allowed to connect, by default. Entries ending in ":*" match any port (local development

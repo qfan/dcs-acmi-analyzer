@@ -13,6 +13,7 @@ import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import { fileURLToPath } from "node:url";
 import {
+  addressKey,
   DEFAULT_ORIGINS,
   type ErrorCode,
   type HealthState,
@@ -24,6 +25,7 @@ import {
   type RelayMessage,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  tooManyRoomsMessage,
 } from "../shared/protocol.ts";
 import { type Peer, type PeerSocket, Room } from "../shared/room.ts";
 
@@ -42,6 +44,8 @@ export interface RelayConfig {
   maxRooms: number;
   maxConnections: number;
   maxConnectionsPerIp: number;
+  /** Rooms one address (an IPv6 /64) may have open at once. */
+  maxRoomsPerIp: number;
   /** Take the client address from the last X-Forwarded-For entry (only behind your own proxy). */
   trustProxy: boolean;
   monthlyEgressGb: number;
@@ -71,6 +75,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): RelayConfig
     maxRooms: num("RELAY_MAX_ROOMS", 20),
     maxConnections: num("RELAY_MAX_CONNECTIONS", 200),
     maxConnectionsPerIp: num("RELAY_MAX_PER_IP", 8),
+    maxRoomsPerIp: num("RELAY_MAX_ROOMS_PER_IP", LIMITS.maxRoomsPerAddress),
     trustProxy: flag("RELAY_TRUST_PROXY", false),
     monthlyEgressGb: num("RELAY_MONTHLY_EGRESS_GB", 200),
     stateDir: env.RELAY_STATE_DIR || env.STATE_DIRECTORY || "relay-state",
@@ -97,6 +102,9 @@ export function startRelay(cfg: RelayConfig): Promise<RunningRelay> {
   const rooms = new Map<string, Room>();
   const perIp = new Map<string, number>();
   const failedJoins = new Map<string, { n: number; since: number }>();
+  /** Open rooms per address key (see `addressKey`), and which key opened each room. */
+  const roomsByAddress = new Map<string, number>();
+  const roomAddress = new Map<Room, string>();
   const budget = new EgressBudget(cfg.stateDir, cfg.monthlyEgressGb);
   let connections = 0;
   /** Every open WebSocket, so shutdown can close the ones not in a room yet. */
@@ -145,6 +153,13 @@ export function startRelay(cfg: RelayConfig): Promise<RunningRelay> {
   const closeRoom = (room: Room, code: ErrorCode, message: string) => {
     room.close(code, message);
     if (rooms.get(room.code) === room) rooms.delete(room.code);
+    const addr = roomAddress.get(room);
+    if (addr !== undefined) {
+      roomAddress.delete(room);
+      const n = (roomsByAddress.get(addr) ?? 1) - 1;
+      if (n <= 0) roomsByAddress.delete(addr);
+      else roomsByAddress.set(addr, n);
+    }
     cfg.log(`room ${room.code} closed (${room.closeCode ?? code}); ${rooms.size} open`);
   };
 
@@ -211,8 +226,13 @@ export function startRelay(cfg: RelayConfig): Promise<RunningRelay> {
           if (!msg || size > 1024) return sendError("bad-message", "expected create, join or resume");
           if (msg.t === "create") {
             if (rooms.size >= cfg.maxRooms) return sendError("server-busy", "the relay is full; try later");
+            const addr = addressKey(ip);
+            if ((roomsByAddress.get(addr) ?? 0) >= cfg.maxRoomsPerIp)
+              return sendError("too-many-rooms", tooManyRoomsMessage(cfg.maxRoomsPerIp));
             const r = new Room(newCode(), t, newToken, cfg.limits);
             rooms.set(r.code, r);
+            roomAddress.set(r, addr);
+            roomsByAddress.set(addr, (roomsByAddress.get(addr) ?? 0) + 1);
             room = r;
             peer = r.join(sock, msg.name, t);
             cfg.log(`room ${r.code} created; ${rooms.size} open`);

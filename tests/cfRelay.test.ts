@@ -98,7 +98,10 @@ function namespace<T>(make: (ctx: FakeCtx) => T) {
 }
 
 const limits = { ...LIMITS, resumeGraceMs: 40, helloTimeoutMs: 40 };
-let env: Env & { rooms: ReturnType<typeof namespace<RelayRoom>> };
+let env: Env & {
+  rooms: ReturnType<typeof namespace<RelayRoom>>;
+  COUNTER: ReturnType<typeof namespace<RoomCounter>>;
+};
 const realRuntime = { ...runtime };
 
 beforeEach(() => {
@@ -116,14 +119,14 @@ beforeEach(() => {
 afterEach(() => Object.assign(runtime, realRuntime));
 
 const ORIGIN = "https://acmi.qfan.ca";
-const wsRequest = (query = "", origin = ORIGIN) =>
+const wsRequest = (query = "", origin = ORIGIN, headers: Record<string, string> = {}) =>
   new Request(`https://relay.example/ws${query}`, {
-    headers: { Upgrade: "websocket", ...(origin ? { Origin: origin } : {}) },
+    headers: { Upgrade: "websocket", ...(origin ? { Origin: origin } : {}), ...headers },
   });
 
 /** Opens a socket through the Worker; returns the room's server end for it and the room object. */
-async function connect(query = "") {
-  const res = await worker.fetch(wsRequest(query), env);
+async function connect(query = "", headers: Record<string, string> = {}) {
+  const res = await worker.fetch(wsRequest(query, ORIGIN, headers), env);
   expect(res.status).toBe(200);
   const entry = [...env.rooms.objects.values()].find((o) => o.ctx.sockets.length > 0 && o.ctx.sockets.at(-1));
   const room = [...env.rooms.objects.values()].find((o) =>
@@ -235,5 +238,36 @@ describe("cloudflare relay", () => {
     const third = await connect();
     await say(third.room, third.ws, { t: "create", name: "H3" });
     expect(third.ws.last("error")).toMatchObject({ code: "server-busy" });
+  });
+
+  it("lets one address open 3 rooms at once, and never stores the address", async () => {
+    env.MAX_ROOMS = "10";
+    const create = async (headers: Record<string, string>) => {
+      const h = await connect("", headers);
+      await say(h.room, h.ws, { t: "create", name: "H" });
+      return h;
+    };
+    const home = { "CF-Connecting-IP": "2001:db8:1:2::10" };
+    const opened: Awaited<ReturnType<typeof create>>[] = [];
+    for (let i = 0; i < 3; i++) {
+      const h = await create(i === 1 ? { "CF-Connecting-IP": "2001:db8:1:2::99" } : home); // same /64
+      expect(h.ws.last("welcome")).toBeDefined();
+      opened.push(h);
+    }
+    // A client can't pick its own address tag.
+    const fourth = await create({ ...home, "x-relay-addr": "someone-else" });
+    expect(fourth.ws.last("error")).toMatchObject({ code: "too-many-rooms" });
+    expect(String(fourth.ws.last("error")?.message)).toMatch(/3 rooms open/);
+    expect((await create({ "CF-Connecting-IP": "198.51.100.4" })).ws.last("welcome")).toBeDefined();
+
+    const stored = JSON.stringify([...env.COUNTER.objects.values()].map((o) => [...o.ctx.data]));
+    expect(stored).not.toContain("2001:db8");
+    expect(stored).not.toContain("198.51.100.4");
+
+    // Once a room closes, the address may open another.
+    const [first] = opened;
+    if (!first) throw new Error("no room opened");
+    await say(first.room, first.ws, { t: "leave" });
+    expect((await create(home)).ws.last("welcome")).toBeDefined();
   });
 });

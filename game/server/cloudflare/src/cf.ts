@@ -50,6 +50,8 @@ export interface Env {
   ALLOW_NO_ORIGIN?: string;
   /** Rooms open at once across the whole relay. */
   MAX_ROOMS?: string;
+  /** Rooms one client address (an IPv6 /64) may have open at once. */
+  MAX_ROOMS_PER_IP?: string;
 }
 
 /**

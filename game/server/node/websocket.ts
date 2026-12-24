@@ -19,6 +19,8 @@ const OP_PONG = 0xa;
 
 /** Stop reading from a client whose unsent output piles up beyond this (bytes): it is too slow. */
 const MAX_BUFFERED_OUT = 1024 * 1024;
+/** Most frames one fragmented message may arrive in; stops floods of empty continuation frames. */
+const MAX_FRAGMENTS = 64;
 
 export interface WsHandlers {
   onText(text: string, size: number): void;
@@ -230,6 +232,10 @@ export class WsConnection {
           this.fail(1002, "continuation without a message");
           return;
         }
+        if (this.fragments.length >= MAX_FRAGMENTS) {
+          this.fail(1009, "too many fragments");
+          return;
+        }
         this.fragments.push(payload);
         this.fragmentBytes += payload.length;
         if (fin) {
@@ -247,6 +253,15 @@ export class WsConnection {
   }
 
   private deliver(op: number, payload: Buffer): void {
+    try {
+      this.dispatch(op, payload);
+    } catch {
+      // A handler that throws must not take the whole relay down with it.
+      this.fail(1011, "internal error");
+    }
+  }
+
+  private dispatch(op: number, payload: Buffer): void {
     if (op === OP_BINARY) {
       this.handlers.onBinary(new Uint8Array(payload.buffer, payload.byteOffset, payload.length));
       return;

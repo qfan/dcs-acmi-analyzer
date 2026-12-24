@@ -13,12 +13,15 @@ import {
   type Limits,
   parseClientMessage,
   type RelayMessage,
+  tooManyRoomsMessage,
 } from "../../shared/protocol.ts";
 import { type Peer, type PeerSocket, Room, type RoomState } from "../../shared/room.ts";
 import { type CfWebSocket, type DurableObjectState, type Env, randomToken, runtime } from "./cf.ts";
 
 /** What each socket remembers across hibernation. */
-type Attachment = { pending: true; since: number; intent: "create" | "join" } | { peerId: number };
+type Attachment =
+  | { pending: true; since: number; intent: "create" | "join"; addr?: string }
+  | { peerId: number };
 
 const ROOM_KEY = "room";
 const CODE_KEY = "code";
@@ -110,7 +113,8 @@ export class RelayRoom {
     }
     const [client, server] = runtime.webSocketPair();
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ pending: true, since: Date.now(), intent } satisfies Attachment);
+    const addr = req.headers.get("x-relay-addr") ?? "unknown";
+    server.serializeAttachment({ pending: true, since: Date.now(), intent, addr } satisfies Attachment);
     await this.schedule();
     return runtime.upgradeResponse(client);
   }
@@ -158,7 +162,10 @@ export class RelayRoom {
     if (msg.t === "create") {
       if (a.intent !== "create" || this.room)
         return this.fail(sock, "bad-message", "create needs a new room");
-      if (!(await this.register(now))) return this.fail(sock, "server-busy", "the relay is full; try later");
+      const refused = await this.register(now, a.addr ?? "unknown");
+      if (refused === "too-many-rooms")
+        return this.fail(sock, "too-many-rooms", tooManyRoomsMessage(this.maxRoomsPerAddress));
+      if (refused) return this.fail(sock, "server-busy", "the relay is full; try later");
       this.room = new Room(this.code, now, randomToken, this.limits);
       peer = this.room.join(sock, msg.name, now);
     } else {
@@ -248,12 +255,28 @@ export class RelayRoom {
     await this.counter(`/close?code=${encodeURIComponent(code)}`);
   }
 
-  /** Registers this room with the relay-wide counter; false when the relay is full. */
-  private async register(now: number): Promise<boolean> {
+  private get maxRoomsPerAddress(): number {
+    return Number(this.env.MAX_ROOMS_PER_IP ?? "") || this.limits.maxRoomsPerAddress;
+  }
+
+  /**
+   * Registers this room with the relay-wide counter. Null when it may open; otherwise why not:
+   * "too-many-rooms" (this address has its share open) or "busy" (the relay is full or unreachable).
+   */
+  private async register(now: number, addr: string): Promise<"too-many-rooms" | "busy" | null> {
     const max = Number(this.env.MAX_ROOMS ?? "20") || 20;
     const until = now + this.limits.roomMaxAgeMs;
-    const res = await this.counter(`/open?code=${encodeURIComponent(this.code)}&max=${max}&until=${until}`);
-    return !!res && ((await res.json()) as { ok: boolean }).ok;
+    const q = new URLSearchParams({
+      code: this.code,
+      max: String(max),
+      until: String(until),
+      addr,
+      perAddr: String(this.maxRoomsPerAddress),
+    });
+    const res = await this.counter(`/open?${q}`);
+    if (!res) return "busy";
+    const r = (await res.json()) as { ok: boolean; reason?: string };
+    return r.ok ? null : r.reason === "too-many-rooms" ? "too-many-rooms" : "busy";
   }
 
   private async counter(path: string): Promise<Response | null> {

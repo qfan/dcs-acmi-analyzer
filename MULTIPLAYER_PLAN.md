@@ -28,7 +28,9 @@ a dependency-free Node.js program for self-hosting, a LAN or a small VM.
   - Each player has five pauses, and anyone can resume. Only the host can compress time.
   - In turn mode the fight waits for every player.
   - A player who drops has 60 s to come back, and the fight waits; after that an NPC flies their jet.
-  - Orders for jets a player doesn't own are refused.
+  - The host refuses orders for jets a player doesn't own, and malformed orders (an unknown order
+    type, a heading or altitude that isn't a number, an overlong label), and tells the player why.
+    A guest's game checks its own orders before sending them.
 - **Choosing a relay** (`src/game/net/relays.ts`). The game knows two public relays (Cloudflare and
   Oracle) and, on localhost, the relay on the same computer. While the multiplayer tab is open it
   reads each relay's `/healthz` (`ok`, `busy` or `disabled`). "Automatic" hosts on the quickest open
@@ -88,8 +90,9 @@ The relay's behaviour is the same everywhere (`game/server/shared/`):
 - **Privacy:** players talk only to the relay, so nobody sees another player's IP. No accounts, no
   stored names, nothing kept after a room closes.
 - **Limits** (`shared/protocol.ts`): message sizes and rates per guest and host, a 60 s resume
-  window, idle and total room lifetimes, relay-wide caps on rooms and connections, and a lockout
-  after repeated wrong room codes. A peer that breaks a limit is removed.
+  window, idle and total room lifetimes, relay-wide caps on rooms and connections, at most 3 open
+  rooms per address (players behind one router share an address; an IPv6 address counts by its /64
+  network), and a lockout after repeated wrong room codes. A peer that breaks a limit is removed.
 - **Origin allowlist** for the game's own pages, and a kill switch that refuses every connection.
 
 The worst a stranger can do with the relay is pass small messages between two of their own machines,

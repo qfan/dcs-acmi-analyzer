@@ -22,6 +22,7 @@ import {
   stepMissileFast,
   type TargetTruth,
 } from "./missile.ts";
+import { checkCommand } from "./orders.ts";
 import type { GameParams } from "./params.ts";
 import { makeRng, type Rng } from "./rng.ts";
 import { add, bearing, len, scale, sub, type V3, wrap2Pi, wrapPi } from "./vec.ts";
@@ -560,6 +561,8 @@ function emit(w: World, e: Omit<GameEvent, "t">): void {
 
 /** Applies a command. Returns an error message when it cannot be done (e.g. no radar track). */
 export function command(w: World, c: Command): string | null {
+  const bad = checkCommand(c);
+  if (bad) return bad;
   const j = jetById(w, c.jetId);
   if (!j?.alive) return "That jet is not flying.";
   switch (c.type) {
@@ -567,7 +570,7 @@ export function command(w: World, c: Command): string | null {
       if (c.steer.mode === "notch") {
         const brg = resolveNotchBearing(w, j, c.steer.threatId);
         if (brg === null) {
-          j.steer = { mode: "heading", hdg: c.steer.hdg };
+          j.steer = { mode: "heading", hdg: wrap2Pi(c.steer.hdg) };
         } else {
           j.steer = {
             mode: "notch",
@@ -580,12 +583,20 @@ export function command(w: World, c: Command): string | null {
         }
       } else if (c.steer.mode === "relative") {
         const steer = c.steer;
-        const next: Steer = { ...steer };
+        // Copy only the known fields: the order may have come from the network.
+        const next: Steer = {
+          mode: "relative",
+          threatId: steer.threatId,
+          offsetDeg: steer.offsetDeg,
+          dir: steer.dir,
+          label: steer.label,
+          ...(steer.lastHdg !== undefined ? { lastHdg: steer.lastHdg } : {}),
+        };
         const rwr = rwrContacts(w, j).find((x) => x.kind === "missile" && x.sourceId === steer.threatId);
         if (rwr) next.lastHdg = wrap2Pi(rwr.bearing + steer.dir * steer.offsetDeg * DEG);
         j.steer = next;
       } else {
-        j.steer = c.steer;
+        j.steer = { mode: "heading", hdg: wrap2Pi(c.steer.hdg) };
       }
       return null;
     }
